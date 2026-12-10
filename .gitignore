@@ -56,3 +56,4 @@ code/elliptic/census/check/setup.txt
 code/elliptic/census/check/reps.txt
 code/elliptic/census/check/l2_*
 !code/elliptic/census/check/check.log
+!code/elliptic/census/check/mutation_test.log

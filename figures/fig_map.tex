@@ -1,0 +1,33 @@
+% map of the results and of how each is established (written by hand)
+\begin{tikzpicture}[x=1cm,y=1cm,
+  box/.style={draw=black!70,line width=0.6pt,rounded corners=2pt,align=center,text width=2.75cm,minimum height=1.3cm,inner sep=3pt,font=\footnotesize,text=figink},
+  hand/.style={box,fill=white},
+  lean/.style={box,fill=figblue!14,double,double distance=1.2pt},
+  cert/.style={box,fill=figorange!16,line width=1.2pt},
+  dep/.style={-{Stealth[length=5pt]},draw=black!65,line width=0.7pt},
+  how/.style={font=\scriptsize,text=figmute}]
+\node[hand] (lem)  at (0,0)    {\cref{lem:odd,lem:mermin,lem:collinear,lem:sylvester}\\[1pt]{\scriptsize grids are odd;\\ ten grids per doily}};
+\node[hand] (doi)  at (3.25,0) {\cref{prop:doily}\\[1pt]{\scriptsize a doily has\\ degree $\ge3$}};
+\node[lean] (main) at (6.5,0)  {\cref{thm:main}\\[1pt]{\scriptsize $\dg\Qp(7,2)=315$}};
+\node[hand] (rul)  at (9.75,0) {\cref{prop:ruling}\\[1pt]{\scriptsize optima violate one\\ ruling per doily}};
+\node[cert] (dw)   at (13,0)   {\cref{thm:dw}\\[1pt]{\scriptsize $240$ optimal sets,\\ all $\cong DW(5,2)$}};
+\node[hand] (gen)  at (6.5,-1.95) {\cref{thm:general}\\[1pt]{\scriptsize $\dg\ge\lceil L/5\rceil$,\\ quadrics and $W$}};
+\node[cert] (srch) at (0.1,-3.65) {First proof, \cref{sec:elliptic}\\[1pt]{\scriptsize complement search}};
+\node[cert] (cens) at (0.1,-5.25) {Second proof, \cref{sec:census}\\[1pt]{\scriptsize census, after Jonah}};
+\node[cert] (ell)  at (4.6,-4.45) {\cref{thm:elliptic}\\[1pt]{\scriptsize $\dg\Qm(7,2)=315$\\ $\dg W(7,2)=1575$}};
+\node[hand] (rat)  at (8.8,-4.45) {\cref{thm:ratio}\\[1pt]{\scriptsize $\dg\ge\lceil5L/17\rceil$ for\\ larger configurations}};
+\node[hand] (five) at (13,-4.45) {\cref{cor:fivequbit}\\[1pt]{\scriptsize $\dg\Qp(9,2)=6975$}};
+\draw[dep] (lem) -- (doi); \draw[dep] (doi) -- (main); \draw[dep] (main) -- (rul); \draw[dep] (rul) -- (dw);
+\draw[dep] (doi.south) |- (gen.west);
+\draw[dep] ([xshift=-12pt]doi.south) -- ++(0,-1.95) -| (srch.north);
+\draw[dep] (srch.east) -- ++(0.55,0) |- ([yshift=4pt]ell.west);
+\draw[dep] (cens.east) -- ++(0.55,0) |- ([yshift=-4pt]ell.west);
+\draw[dep] (ell) -- (rat); \draw[dep] (rat) -- (five);
+% legend
+\node[hand,text width=0.5cm,minimum height=0.36cm,inner sep=0pt] (l1) at (1.7,-6.65) {};
+\node[how,anchor=west] at (l1.east) {\ proof by hand};
+\node[lean,text width=0.5cm,minimum height=0.36cm,inner sep=0pt] (l2) at (4.9,-6.65) {};
+\node[how,anchor=west] at (l2.east) {\ by hand, kernel-checked in Lean};
+\node[cert,text width=0.5cm,minimum height=0.36cm,inner sep=0pt] (l3) at (10.0,-6.65) {};
+\node[how,anchor=west] at (l3.east) {\ computer-assisted, certified};
+\end{tikzpicture}
