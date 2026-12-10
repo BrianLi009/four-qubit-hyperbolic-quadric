@@ -16,7 +16,7 @@ The lower bound has a short proof with no computation: Peres–Mermin parity, Sy
 | Path | What it is |
 |---|---|
 | `main.tex`, `refs.bib` | The paper (build with `tectonic -X compile main.tex`, or with pdflatex + bibtex) |
-| `figures/` | The figures of the paper as TikZ files, read by `main.tex`. `make_figures.py` generates the three that show data (violated fractions, the Peres–Mermin square, the Heawood graph) and asserts every fact it draws |
+| `figures/` | The figures of the paper as TikZ files, read by `main.tex`. `make_figures.py` generates the three that show data (violated fractions, the Peres–Mermin square, the Heawood graph) and asserts every fact it draws. `make_blueprint.py` generates the appendix "Proof blueprint" (dependency graph and table) from the blueprint source; it needs graphviz |
 | `code/` | Python checks of every finite fact in the paper, the witness, and the SAT enumeration of the optimal assignments (see `code/README.md`) |
 | `lean/` | The Lean 4 proof of `degree 0 = 315` and the scripts that generate its data files (see `lean/README.md`) |
 | `lean/blueprint/` | A proof blueprint of the whole paper: one dependency graph of every definition and result, with the Lean declarations of the formalised ones and the certificate and checker of the computer-assisted ones. Read `lean/blueprint/blueprint.pdf`, or build the web version with `sh lean/blueprint/build.sh` |
