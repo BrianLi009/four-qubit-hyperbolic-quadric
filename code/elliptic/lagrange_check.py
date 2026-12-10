@@ -1,6 +1,8 @@
 """Separately written check of inner_bb.c on sampled leaves: the inner problem is rebuilt from the instance lines
 (leafinfo.py, not zdata.txt), and the Lagrangian bound over the doily family of hdata.txt is recomputed in NumPy
-with its own subgradient loop.  A leaf counts as confirmed when the bound exceeds TARGET - 1.
+with its own subgradient loop.  A leaf counts as confirmed when the bound exceeds TARGET - 1.  The Polyak step aims
+at TARGET + 3 first and, if that overshoots and stalls, at TARGET + 0.5.  The leaves are sorted before sampling, so
+the sample does not depend on how many processes wrote leaves.txt.
     python lagrange_check.py hdata.txt leaves.txt N_SAMPLES [TARGET]"""
 import sys, random
 import numpy as np
@@ -32,6 +34,15 @@ VI *= lam
 
 
 def bound(z, rm, iters=300):
+    best = -1e9
+    for aim in (TARGET + 3, TARGET + 0.5):
+        best = max(best, bound_aim(z, rm, aim, iters))
+        if best > TARGET - 1 + 1e-6:
+            break
+    return best
+
+
+def bound_aim(z, rm, aim, iters):
     u = unary(z, rm)
     c0 = np.array([a[0] for a in u], float); c1 = np.array([a[1] for a in u], float)
     beta = (c1 - c0)[P] / pc[0]
@@ -49,11 +60,11 @@ def bound(z, rm, iters=300):
         n2 = (g ** 2).sum()
         if n2 == 0:
             break
-        beta += max((TARGET + 3 - lb) / n2, 1e-4) * g
+        beta += max((aim - lb) / n2, 1e-4) * g
     return best
 
 
-rows = [tuple(map(int, x.split()[:3])) for x in open(sys.argv[2])]
+rows = sorted(tuple(map(int, x.split()[:3])) for x in open(sys.argv[2]))
 random.seed(3)
 sample = random.sample(rows, min(int(sys.argv[3]), len(rows)))
 bad = 0
