@@ -16,17 +16,18 @@ The lower bound has a short proof with no computation: Peres–Mermin parity, Sy
 | Path | What it is |
 |---|---|
 | `main.tex`, `refs.bib` | The paper (build with `tectonic -X compile main.tex`, or with pdflatex + bibtex) |
+| `figures/` | The figures of the paper as TikZ files, read by `main.tex`. `make_figures.py` generates the three that show data (violated fractions, the Peres–Mermin square, the Heawood graph) and asserts every fact it draws |
 | `code/` | Python checks of every finite fact in the paper, the witness, and the SAT enumeration of the optimal assignments (see `code/README.md`) |
 | `lean/` | The Lean 4 proof of `degree 0 = 315` and the scripts that generate its data files (see `lean/README.md`) |
 
 ## Building the paper (Overleaf or locally)
 
-The paper is the single LaTeX root `main.tex`, with its bibliography `refs.bib`, both at the top level. No other `.tex`, `.cls` or `.sty` files are in the repository, so Overleaf detects the main document automatically.
+The paper is the single LaTeX root `main.tex`, with its bibliography `refs.bib`, both at the top level. The only other `.tex` files are the figures in `figures/`, which `main.tex` reads with `\input`; there are no `.cls` or `.sty` files, so Overleaf detects the main document automatically.
 
 - **Overleaf:** New Project → Import from GitHub → this repository. Use the default compiler, pdfLaTeX. The `code/` and `lean/` folders come along as ordinary files and do not affect the build.
 - **Locally:** `latexmk -pdf main.tex` (pdfLaTeX + BibTeX), or `tectonic -X compile main.tex`.
 
-Packages used: amsmath, amssymb, amsthm, booktabs, graphicx, enumitem, xcolor, hyperref, cleveref and geometry, all standard in TeX Live.
+Packages used: amsmath, amssymb, amsthm, booktabs, graphicx, tikz, enumitem, xcolor, hyperref, cleveref and geometry, all standard in TeX Live.
 
 ## Quick start
 
@@ -43,6 +44,7 @@ sh elliptic/run_exact.sh                      # deg Q-(7,2) = 315 and deg W(7,2)
 sh elliptic/certificate/run_check.sh          # its integer certificate and the separately written checker (3 cores)
 sh elliptic/census/run.sh                     # second proof of deg Q-(7,2) >= 315: the section census (2 minutes; needs cvxpy)
 sh elliptic/census/check/run_check.sh         # its separately written checker (under 2 minutes)
+sh elliptic/census/check/mutation_test.sh     # eight corrupted certificates, each rejected by the checker (5 minutes)
 cd five_qubit
 ../../.venv/bin/python invariant.py 5         # the GL(5,2)-invariant configuration with 6975 lines (seconds)
 ../../.venv/bin/python sections.py +          # deg Q+(9,2) >= 6975 by averaging over 19 840 sections (2 minutes)

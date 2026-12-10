@@ -1,0 +1,22 @@
+% the section, its complement, and the two proofs (written by hand)
+\begin{tikzpicture}[x=1cm,y=1cm,
+  region/.style={draw=black!70,line width=0.7pt,rounded corners=5pt,align=center,font=\footnotesize,text=figink},
+  pstep/.style={align=center,font=\footnotesize,text=figink,text width=5.5cm,inner sep=2pt},
+  flowA/.style={-{Stealth[length=6pt]},draw=figblue,line width=1.3pt},
+  flowB/.style={-{Stealth[length=6pt]},draw=figaqua!85!black,line width=1.3pt,dash pattern=on 5pt off 2pt},
+  tag/.style={font=\footnotesize\bfseries,text=figink,fill=white,inner sep=2pt}]
+% the quadric
+\draw[draw=black!35,line width=0.6pt,rounded corners=8pt] (-0.4,-1.35) rectangle (13.6,1.35);
+\node[region,minimum width=4.4cm,minimum height=1.9cm] (S) at (2.2,0) {section $S=p^\perp\cap E$\\ $63$ points, $315$ lines\\ a copy of $W(5,2)$};
+\node[region,minimum width=4.4cm,minimum height=1.9cm] (O) at (11,0) {the points outside $S$\\ $56$ points};
+\foreach \y in {-0.6,-0.2,0.2,0.6} \draw[draw=black!45,line width=0.6pt] (S.east|-0,\y) -- (O.west|-0,\y);
+\node[font=\footnotesize,text=figink,fill=white,align=center,inner sep=2pt] at (6.6,0) {$756$ lines, each with\\ one point in $S$\\ and two outside};
+% first proof: enumerate outside, bound the section
+\node[pstep] (A1) at (11.2,2.35) {\emph{enumerate} the outside assignments:\\ $2^{28}$ parity vectors, $467$ orbits,\\ $425\,298$ leaves};
+\node[pstep] (A2) at (2.0,2.35) {\emph{bound} the section:\\ Lagrangian decomposition\\ over $336$ doilies};
+\draw[flowA] (A1.west) -- node[tag,above=2pt] {first proof} node[tag,below=2pt,font=\footnotesize] {\cref{sec:elliptic}} (A2.east);
+% second proof: enumerate the section, bound outside
+\node[pstep] (B1) at (2.0,-2.35) {\emph{enumerate} the carriers with $n\le92$:\\ $2^{25}$ hyperplane classes,\\ $34\,224$ carriers, $42$ orbits};
+\node[pstep] (B2) at (11.2,-2.35) {\emph{bound} the outside lines:\\ $42$ exact semidefinite\\ certificates};
+\draw[flowB] (B1.east) -- node[tag,above=2pt] {second proof} node[tag,below=2pt,font=\footnotesize] {\cref{sec:census}} (B2.west);
+\end{tikzpicture}

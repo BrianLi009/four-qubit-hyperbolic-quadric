@@ -8,6 +8,7 @@
 \usepackage{booktabs}
 \usepackage{graphicx}
 \usepackage{tikz}
+\usetikzlibrary{arrows.meta}
 \usepackage{enumitem}
 \usepackage{xcolor}
 \usepackage[hidelinks]{hyperref}
@@ -51,6 +52,32 @@
 \newcommand{\GO}{\mathrm{O}}
 \newcommand{\obs}[1]{\texttt{#1}}
 \newcommand{\lean}{Lean}
+% colours and styles of the figures (figures/*.tex)
+\definecolor{figblue}{HTML}{257DE0}
+\definecolor{figorange}{HTML}{F47230}
+\definecolor{figaqua}{HTML}{00B894}
+\definecolor{figink}{HTML}{191919}
+\definecolor{figmute}{HTML}{5C5C5C}
+\tikzset{
+  figline/.style={draw=black!45,line width=0.7pt},
+  figgridline/.style={draw=figblue,line width=1.2pt},
+  figviol/.style={draw=figorange,line width=1.7pt,dash pattern=on 4pt off 2pt},
+  figobs/.style={font=\footnotesize,fill=white,inner sep=2pt,text=figink},
+  figduad/.style={font=\scriptsize,text=figink,fill=white,inner sep=0.8pt},
+  figsign/.style={font=\small,text=figink},
+  figmid/.style={circle,fill=figorange,draw=white,line width=0.4pt,inner sep=0pt,minimum size=4.2pt},
+  figmidlabel/.style={font=\tiny,text=figmute,inner sep=0pt},
+  figptU/.style={circle,fill=figblue,draw=white,line width=0.8pt,inner sep=0pt,minimum size=7.5pt},
+  figptW/.style={rectangle,fill=white,draw=figblue,line width=1.2pt,inner sep=0pt,minimum size=5.8pt},
+  figguide/.style={draw=black!35,line width=0.5pt,dash pattern=on 2pt off 2pt},
+  figaxisline/.style={draw=black!55,line width=0.5pt},
+  figaxis/.style={font=\footnotesize,text=figmute},
+  figlabel/.style={font=\footnotesize,text=figink},
+  figexactold/.style={circle,fill=white,draw=black!60,line width=1pt,inner sep=0pt,minimum size=5.6pt},
+  figexactnew/.style={circle,fill=figblue,inner sep=0pt,minimum size=6.6pt},
+  figopen/.style={draw=figorange,line width=2pt},
+  figopencap/.style={draw=figorange,line width=1pt},
+}
 \newcommand{\repo}{\url{https://github.com/BrianLi009/four-qubit-hyperbolic-quadric}}
 
 \title{Contextuality Degrees of the Four-Qubit Pauli Space and Its Quadrics}
@@ -74,15 +101,16 @@
 
 \begin{abstract}
 The contextuality degree of a set of Pauli contexts is the least number of contexts that every noncontextual $\pm1$ assignment violates.
-For the four-qubit hyperbolic quadric $\Qp(7,2)$, with $135$ points and $1575$ lines as contexts, Muller \emph{et al.}\ conjectured from heuristic searches that the degree is $315$ and that the violated contexts of every optimal assignment form a dual polar space $DW(5,2)$.
+For the four-qubit hyperbolic quadric $\Qp(7,2)$, with $135$ points and $1575$ lines as contexts, Muller \emph{et al.}\ conjectured that the degree is $315$ and that the violated contexts of every optimal assignment form a dual polar space $DW(5,2)$.
 We prove both conjectures.
-The lower bound has a short proof by hand: every doily ($GQ(2,2)$) of the quadric contains ten Peres--Mermin grids covering each of its lines four times, so every assignment violates at least three of its fifteen lines, and averaging over the doilies gives $1575/5=315$.
-The equality case is local: an assignment is optimal exactly when it violates one ruling of one grid in every doily.
-Using this as a SAT encoding, we show that there are exactly $240$ optimal violated sets, one orbit of $\GO^+(8,2)$, each isomorphic to $DW(5,2)$.
-The same argument gives the first lower bounds $\lceil L/5\rceil$ for all quadrics with $L$ lines in $N\ge4$ qubits.
-For the four-qubit elliptic quadric $\Qm(7,2)$ the doily bound is not tight: a computer-assisted search, which combines an orbit enumeration with Lagrangian bounds over doilies, shows that its degree is $315$, a fraction $5/17$ of its $1071$ lines. Averaging over elliptic sections then gives $\dg W(7,2)=1575$ and $\dg\Qp(9,2)=6975$, two further values conjectured from heuristic searches by Muller \emph{et al.}, and the lower bound $\lceil 5L/17\rceil$ for all quadrics with $N\ge5$ and all symplectic spaces with $N\ge4$. The optimum $6975$ is attained by the smallest unsatisfied configuration invariant under the CNOT group $\mathrm{GL}(5,2)$, built on the point--hyperplane incidence graph of $\mathrm{PG}(4,2)$.
-These three values were obtained independently, and shortly before us, by Jonah, with a different computer-assisted proof; we re-implement his proof with a separately written checker, and the two proofs agree.
-The degree theorem for $\Qp(7,2)$ is kernel-checked in Lean~4, and the completeness of the enumeration is certified by a DRAT proof checked by the verified checker \texttt{cake\_lpr}.
+The lower bound has a short proof by hand: every doily of the quadric contains ten Peres--Mermin grids that cover each of its lines four times, so every assignment violates at least three of its fifteen lines, and averaging over the doilies gives $1575/5=315$.
+An assignment is optimal exactly when, in every doily, the lines it violates are the three lines of one ruling of one grid.
+With this as a SAT encoding, we show that there are exactly $240$ optimal violated sets, one orbit of $\GO^+(8,2)$, each isomorphic to $DW(5,2)$.
+The same argument gives the lower bound $\lceil L/5\rceil$ for every quadric with $L$ lines in $N\ge3$ qubits.
+For the elliptic quadric $\Qm(7,2)$ this bound is not tight: a computer-assisted search with an integer certificate shows that its degree is $315$, a fraction $5/17$ of its lines.
+Averaging over elliptic sections then gives $\dg W(7,2)=1575$, $\dg\Qp(9,2)=6975$, and the bound $\lceil5L/17\rceil$ for all larger quadrics and symplectic spaces.
+The values $315$, $1575$ and $6975$ were obtained independently, and shortly before us, by Jonah, with a different computer-assisted proof; we re-implement his proof with a separately written checker and reproduce his census orbit by orbit.
+The theorem for $\Qp(7,2)$ is kernel-checked in Lean~4, and the classification of the optima is certified by a DRAT proof checked by the verified checker \texttt{cake\_lpr}.
 \end{abstract}
 
 \section{Introduction}
@@ -106,12 +134,22 @@ Saniga, Holweck, Kelleher, Muller, Giorgetti and de Boutray~\cite[p.~24]{Saniga2
 Muller and Giorgetti~\cite[\S5.3]{MullerGiorgetti24} and Muller's thesis~\cite{MullerThesis} list $315$ as an upper bound only.
 
 \paragraph{Results.}
-We prove this conjecture and settle several neighbouring cases.
-For the four-qubit hyperbolic quadric we prove that the degree is $315$ and classify the optimal assignments.
-For the four-qubit elliptic quadric and the whole four-qubit space we determine the degrees, $315$ and $1575$.
-From these we obtain the degree $6975$ of the five-qubit hyperbolic quadric and new lower bounds for all larger quadrics and symplectic spaces.
-The three values $315$, $1575$ and $6975$ of the last two sentences were also obtained by Jonah~\cite{JonahAnswers,JonahSection}, independently and shortly before us, by a different computer-assisted proof (\cref{sec:related}); we re-implement and check his proof in \cref{sec:census}.
+We prove this conjecture, and we determine the degrees of three neighbouring configurations: the four-qubit elliptic quadric, the whole four-qubit space and the five-qubit hyperbolic quadric.
+\begin{itemize}[leftmargin=*]
+\item \emph{The four-qubit hyperbolic quadric.} Its degree is $315$. The violated sets of its optimal assignments are exactly $240$ copies of $DW(5,2)$, which form one orbit of the orthogonal group.
+\item \emph{The four-qubit elliptic quadric and the whole four-qubit space.} Their degrees are $315$ and $1575$.
+\item \emph{Five qubits and beyond.} The five-qubit hyperbolic quadric has degree $6975$, and every larger quadric or symplectic space with $L$ lines has degree at least $\lceil5L/17\rceil$.
+\end{itemize}
+The three values $315$, $1575$ and $6975$ of the last two items were also obtained by Jonah~\cite{JonahAnswers,JonahSection}, independently and shortly before us, by a different computer-assisted proof (\cref{sec:related}); we re-implement and check his proof in \cref{sec:census}.
+\Cref{fig:ratios} shows where each configuration now stands.
 \Cref{sec:contributions} lists the contributions one by one, says how each is established, and compares them with what was known (\cref{tab:contributions}).
+
+\begin{figure}[ht]
+\centering
+\input{figures/fig_ratios.tex}
+\caption{The minimum violated fraction $\dg/L$ of the quadrics of $N=3$ to $7$ qubits and of the spaces $W(5,2)$ and $W(7,2)$. A dot is an exact degree; a bar is the interval between our lower bound (\cref{thm:ratio}) and the best known upper bound. Up to $\Qp(7,2)$, every configuration sits on the doily bound $1/5$ (\cref{thm:general}). Every configuration that contains a four-qubit elliptic quadric sits at or above $5/17$. The three exact values at $5/17$ were also obtained by Jonah~\cite{JonahAnswers,JonahSection}.}
+\label{fig:ratios}
+\end{figure}
 
 For the hyperbolic quadric, the proof of the lower bound is short and needs no computation, and we regard this as its main point: a value that resisted solver-based attacks follows from three classical ingredients.
 These are the parity argument behind the Peres--Mermin square; Sylvester's model of the generalised quadrangle $GQ(2,2)$, which shows that a doily contains ten grids covering each of its lines four times; and Witt's theorem, which makes the orthogonal group transitive on the lines of the quadric.
@@ -132,7 +170,8 @@ The present case is an extreme instance of that pattern: the mathematics settles
 \paragraph{Outline.}
 \Cref{sec:contributions} summarises the contributions, \cref{sec:related} reviews related work and \cref{sec:prelim} sets up the geometry and the symmetries of the problem.
 \Cref{sec:doily} proves that every doily of a quadric has degree at least $3$.
-\Cref{sec:main} proves the main theorem, \cref{sec:optimal} studies the optimal assignments, \cref{sec:general} extends the lower bound to all quadrics, and \cref{sec:beyond} determines the degree of the four-qubit elliptic quadric and deduces the degrees of $W(7,2)$ and of the five-qubit hyperbolic quadric.
+\Cref{sec:main} proves the main theorem, \cref{sec:optimal} studies the optimal assignments, and \cref{sec:general} extends the lower bound to all quadrics.
+\Cref{sec:beyond} determines the degree of the four-qubit elliptic quadric, by two proofs, and deduces the degrees of $W(7,2)$ and of the five-qubit hyperbolic quadric.
 \Cref{sec:physics} discusses the physical consequences, \cref{sec:lean} the Lean proof, \cref{sec:computations} the encodings, certificates and running times, and \cref{sec:open} open problems.
 
 \section{Contributions}\label{sec:contributions}
@@ -186,23 +225,31 @@ Its result is certified: integer Lagrangian multipliers for every case are check
 An optimum is built on the point--line incidence graph of $\mathrm{PG}(2,2)$ and is invariant under $\mathrm{GL}(3,2)\times C_3$.
 The same values were found independently by Jonah~\cite{JonahAnswers,JonahSection}, whose proof is a census of the assignments of one parabolic section; we re-implement it as a second proof, with its own certificate and checker, and it confirms both his census and our theorem (\cref{sec:census}).
 \item \textbf{Five qubits and beyond} (\cref{thm:ratio,cor:fivequbit,prop:invariant}).
-Averaging over elliptic sections gives $\dg\Qp(9,2)=6975$; in every optimal assignment, each of the $19\,840$ elliptic sections contains exactly $315$ violated lines.
+Averaging over elliptic sections gives $\dg\Qp(9,2)=6975$, a value also obtained by Jonah~\cite{JonahAnswers}; in every optimal assignment, each of the $19\,840$ elliptic sections contains exactly $315$ violated lines.
 The optimum is attained by a configuration invariant under the CNOT group $\mathrm{GL}(5,2)$, whose core is the point--hyperplane incidence graph that~\cite{Muller24} conjectured.
 Every larger quadric and every $W(2N-1,2)$ with $N\ge4$ has degree at least $\lceil5L/17\rceil$.
 So the minimum violated fraction jumps from $1/5$ to $5/17$ once a configuration contains an elliptic $\Qm(7,2)$.
 \item \textbf{Noncontextuality inequalities with exact classical bounds} (\cref{cor:inequality}, \cref{sec:physics}).
 For the $1575$ contexts of $\Qp(7,2)$ the classical bound is exactly $945$, against the quantum value $1575$.
-For $\Qm(7,2)$, $W(7,2)$ and $\Qp(9,2)$ the bounds are exactly $441$, $2205$ and $9765$, a classical-to-quantum ratio of $7/17$ instead of $3/5$.
+For $\Qm(7,2)$, $W(7,2)$ and $\Qp(9,2)$ the bounds are exactly $441$, $2205$ and $9765$, a classical-to-quantum ratio of $7/17$ instead of $3/5$ (also in~\cite{JonahAnswers}).
 \item \textbf{Verification} (\cref{sec:lean,sec:computations}).
 The results are established at three levels of assurance:
 \begin{itemize}[leftmargin=*]
 \item C1 is kernel-checked in Lean~4.
 \item The completeness of the enumeration in C2 is certified by a DRAT proof checked by \texttt{drat-trim} and by the verified checker \texttt{cake\_lpr}.
-\item The search behind C4 and C5 comes with a certificate in integer arithmetic, checked by a separately written checker of about $450$ lines (\cref{sec:ellcert}). The checker and the reduction it relies on are not formalised.
-\item The second proof of C4 has a certificate in rational arithmetic and its own separately written checker, which repeats the census with other choices (\cref{sec:census}). It is not formalised either.
+\item The search behind C4 and C5 comes with a certificate in integer arithmetic, checked by a separately written checker of about $450$ lines (\cref{sec:ellcert}). The second proof of C4 has a certificate in rational arithmetic and its own separately written checker, which repeats the census with other choices (\cref{sec:census}). Neither checker, and neither reduction, is formalised.
 \end{itemize}
 All code is in the repository; \cref{app:computations} gives the commands and \cref{tab:costs} the running times.
 \end{enumerate}
+
+\Cref{fig:map} shows how the results depend on one another.
+
+\begin{figure}[ht]
+\centering
+\input{figures/fig_map.tex}
+\caption{The results and how each is established. An arrow means ``is used in the proof of''. The lower bounds of \cref{thm:ratio,cor:fivequbit} are proved by hand from \cref{thm:elliptic}, so they are as reliable as its two computer-assisted proofs; the upper bound $6975$ is an explicit assignment (\cref{prop:invariant}). The certificates and their checkers are described in \cref{sec:elliptic,sec:census,sec:computations}.}
+\label{fig:map}
+\end{figure}
 
 \section{Related work}\label{sec:related}
 
@@ -227,18 +274,18 @@ Saniga \emph{et al.}\ explained the value $63$ by averaging over doilies and sho
 Our lower bound uses the same averaging principle as~\cite{Saniga24hex,Muller24}; what is new is that, applied to the doilies of a quadric, it is tight, and that its equality case characterises the optimal assignments.
 
 \paragraph{Concurrent and subsequent work.}
-The first version of this paper (arXiv:2610.26465v1, 19 October 2026) contained the results on the hyperbolic quadric $\Qp(7,2)$ and the bound $\lceil L/5\rceil$; it listed the degrees of $\Qm(7,2)$ and $W(7,2)$, and the question whether $\dg\Qp(9,2)=4743$, as open problems.
-Jonah answered them in two notes dated 20 October 2026~\cite{JonahAnswers,JonahSection}: $\dg\Qm(7,2)=315$, $\dg W(7,2)=1575$ and $\dg\Qp(9,2)=6975$.
+The first version of this paper (arXiv:2610.26465v1, 19 October 2026) contained the results on the hyperbolic quadric $\Qp(7,2)$ and the bound $\lceil L/5\rceil$; it listed two open problems: the degrees of $\Qm(7,2)$ and $W(7,2)$, and whether $\dg\Qp(9,2)=4743$.
+Jonah answered both in two notes dated 20 October 2026~\cite{JonahAnswers,JonahSection}: $\dg\Qm(7,2)=315$, $\dg W(7,2)=1575$ and $\dg\Qp(9,2)=6975$.
 His proof of the first value is computer-assisted and differs from ours.
 He uses the averaging over the $136$ parabolic sections in the opposite direction, to find a section with at most $92$ violated lines; an exhaustive census classifies the assignments of such a section into $42$ orbits, and an exact semidefinite certificate bounds the extensions of each orbit.
 We found \cref{thm:elliptic} independently, by the search over the complement of a section described in \cref{sec:beyond}, and learned of his notes afterwards; the priority for the three values is his.
-The two proofs have no computation in common, so each confirms the other.
+The two proofs share only Clifford transport and the gauge; neither the enumerations nor the bounds have a step in common, so they are independent checks of the value.
 In \cref{sec:census} we re-implement his proof from the definitions, with a separately written checker, and find the same census, orbit by orbit.
 Jonah also classifies the optimal assignments: $391\,680$ classes modulo gauge, forming one orbit, for $\Qm(7,2)$, and, from computations that he describes as exploratory, single orbits of $1\,175\,040$ and $2\,350\,080$ classes for $W(7,2)$ and $\Qp(9,2)$~\cite{JonahAnswers}.
 We have not verified these classifications.
 Donahue~\cite{Donahue26} formalises in Lean~4 a spectral bound, due to Jonah, on the number of satisfied minus violated contexts of an arbitrary set of Pauli observables, with configurations that attain it, and reports a further independent census with integer certificates that reproduces the three values.
-Bodor, Homa, Naszvadi and Koniorczyk~\cite{Bodor26} study nonlocal games built on these configurations, in which the degree determines the classical winning probability, and compute degrees by mixed-integer programming with certificates of optimality; for the four-qubit elliptic quadric they leave the degree between $215$ and $315$, the gap that \cref{thm:elliptic} closes.
-The notes of Jonah and the preprint of Donahue are computer-assisted and, at the time of writing, not peer reviewed; both authors state that their computations were carried out with AI assistants.
+Bodor, Homa, Naszvadi and Koniorczyk~\cite{Bodor26} study nonlocal games built on these configurations, in which the degree determines the classical winning probability, and compute degrees by mixed-integer programming with certificates of optimality; for the four-qubit elliptic quadric they leave the degree between $215$ and $315$, the gap closed by Jonah's theorem and by \cref{thm:elliptic}.
+The notes of Jonah and the preprint of Donahue are computer-assisted and, like the present version of this paper, not peer reviewed at the time of writing.
 
 \paragraph{SAT solving and formal proof in mathematics.}
 SAT solvers have settled several long-open combinatorial problems, among them the Boolean Pythagorean triples problem~\cite{Heule16}, Schur number five~\cite{Heule18} and the last open dimension of Keller's conjecture~\cite{Brakensiek20}.
@@ -281,13 +328,14 @@ It \emph{violates} $C$ if $x(u)+x(v)+x(u+v)\neq s(C)$, and the \emph{contextuali
 \end{definition}
 
 A noncontextual hidden-variable model assigns to each observable a fixed outcome, and quantum mechanics requires the outcomes of $P(u),P(v),P(u+v)$ to multiply to $(-1)^{s(C)}$; so $\dg\mathcal C$ is the least number of these constraints that any such model must break.
-For the configuration $\mathcal H_a$ of all points and lines of the quadric $Q_a$ we write $\dg\mathcal H_a$.
 
-Two kinds of symmetry leave the degree unchanged.
+Two kinds of symmetry leave the degree unchanged, and a third leaves every violated context unchanged.
 
 \begin{lemma}[Re-signing]\label{lem:resign}
 Replacing the observable $P(p)$ by $-P(p)$ toggles the sign of every context through $p$. The assignment $x+\delta_p$ (which changes the value at $p$ only) violates, after the replacement, exactly the contexts that $x$ violates before it. Hence the replacement preserves the degree.
 \end{lemma}
+
+A third, simpler freedom is the \emph{gauge}. A \emph{cocycle} of a configuration is a function $g$ from its points to $\F_2$ with $g(u)+g(v)+g(u+v)=0$ on every context; adding a cocycle to an assignment changes no violated context. The restriction of a linear functional on $V$ is a cocycle.
 
 \begin{lemma}[Clifford transport]\label{lem:clifford}
 Let $U$ be a Clifford unitary, with $UP(v)U^\dagger=(-1)^{\tau(v)}P(gv)$ for a symplectic map $g$ of $V$ and a function $\tau$.
@@ -315,6 +363,9 @@ The $136$ hyperbolic quadrics fall into three classes by their number of negativ
 
 \section{Grids, doilies and their degree}\label{sec:doily}
 
+This section proves that every doily of a quadric has degree at least $3$ (\cref{prop:doily}), the only ingredient of the main theorem that is not a count.
+The argument has two parts: every grid of Pauli observables is violated an odd number of times (\cref{lem:odd,lem:mermin}), and a doily contains ten grids that cover its lines evenly (\cref{lem:collinear,lem:sylvester}).
+
 \begin{lemma}[Odd sets]\label{lem:odd}
 Let $\mathcal F$ be a family of contexts in which every point occurs an even number of times and whose signs have odd sum. Then every assignment violates an odd number, and in particular at least one, of the contexts of $\mathcal F$.
 \end{lemma}
@@ -336,7 +387,7 @@ It also equals $(-1)^{c_1+c_2+c_3}I$, so $\sum r_i+\sum c_j$ is odd.
 \end{proof}
 
 By \cref{lem:odd} (each point lies on one row and one column), every assignment violates an odd number of the six lines of such a grid.
-This is the familiar argument for the Peres--Mermin square~\cite{Peres90,Mermin90}; it also shows that every grid of $W(2N-1,2)$ is contextual~\cite{Holweck17}.
+This is the familiar argument for the Peres--Mermin square~\cite{Peres90,Mermin90}, shown in \cref{fig:doily}(a); it applies to every grid of $W(2N-1,2)$ in which non-collinear points anticommute~\cite{Holweck17}. The hypothesis matters: for $N\ge4$ a totally isotropic solid contains grids of nine commuting observables, which are satisfiable. \Cref{lem:collinear} below shows that the grids of a doily satisfy it.
 
 A \emph{doily} of a quadric $Q$ of $W(2N-1,2)$ is the configuration of singular points and lines of $Q$ inside a $5$-dimensional subspace $U\le V$ on which $Q$ is nondegenerate. Since $\dim U$ is odd and the characteristic is $2$, the restriction of $B$ to $U$ is always degenerate; nondegenerate means that its radical $U\cap U^\perp$ is one-dimensional, spanned by a vector $r$ with $Q(r)=1$, so that $Q$ is a parabolic form on $U$.
 It is a parabolic quadric $\mathcal Q(4,2)$, a generalised quadrangle $GQ(2,2)$ with $15$ points and $15$ lines~\cite{PayneThas09,HirschfeldThas16}.
@@ -357,7 +408,7 @@ So in $D$ the point $p$ is collinear with two points $q,m$ of the line $M$, cont
 A doily contains ten grids such that every line of the doily lies in exactly four of them and any two intersecting lines lie in exactly two of them.
 \end{lemma}
 \begin{proof}
-$GQ(2,2)$ is unique up to isomorphism and has Sylvester's model~\cite{PayneThas09} (\cref{fig:doily}): the points are the $15$ two-element subsets (duads) of $\{1,\dots,6\}$ and the lines are the $15$ partitions of $\{1,\dots,6\}$ into three duads (synthemes), with inclusion as incidence.
+$GQ(2,2)$ is unique up to isomorphism and has Sylvester's model~\cite{PayneThas09} (\cref{fig:doily}(b)): the points are the $15$ two-element subsets (duads) of $\{1,\dots,6\}$ and the lines are the $15$ partitions of $\{1,\dots,6\}$ into three duads (synthemes), with inclusion as incidence.
 For a partition $\{A,B\}$ of $\{1,\dots,6\}$ into two triples, the $9$ duads meeting both $A$ and $B$ correspond to $A\times B$, and the synthemes made of such duads to the $6$ bijections $A\to B$.
 Two bijections $\pi,\rho$ share $|\{a:\pi(a)=\rho(a)\}|$ duads. Identifying $A$ and $B$ with $\{1,2,3\}$, this is $0$ when $\rho^{-1}\pi$ is a $3$-cycle and $1$ when it is a transposition.
 So the even bijections are three pairwise disjoint lines covering the nine duads, and so are the odd ones, and every even bijection meets every odd one in exactly one duad: the nine duads and six synthemes form a grid.
@@ -368,59 +419,15 @@ Two synthemes sharing the duad $ab$, say $\{ab,cd,ef\}$ and $\{ab,ce,df\}$, both
 
 \begin{figure}[ht]
 \centering
-\begin{tikzpicture}[scale=0.95,
- line/plain/.style={black!35,line width=0.6pt},
- line/grid/.style={blue!70!black,line width=1.1pt},
- line/viol/.style={red!80!black,line width=1.8pt,dash pattern=on 4pt off 2pt},
- pt/grid/.style={circle,fill=blue!70!black,inner sep=0pt,minimum size=5.5pt},
- pt/plain/.style={circle,fill=white,draw=black!60,inner sep=0pt,minimum size=5pt}]
-\draw[line/plain] (2.853,0.927) -- (0.000,3.000);
-\draw[line/plain] (0.999,-0.324) arc[start angle=39.19, end angle=-219.19, radius=1.288];
-\draw[line/plain] (1.763,-2.427) -- (-1.763,-2.427);
-\draw[line/plain] (1.427,1.964) -- (-1.763,-2.427);
-\draw[line/plain] (-1.763,-2.427) -- (-2.853,0.927);
-\draw[line/plain] (-0.617,0.849) arc[start angle=-176.81, end angle=-435.19, radius=1.288];
-\draw[line/plain] (-2.853,0.927) -- (0.000,3.000);
-\draw[line/plain] (0.000,-2.427) -- (0.000,3.000);
-\draw[line/plain] (2.308,-0.750) -- (-2.853,0.927);
-\draw[line/grid] (0.617,0.849) arc[start angle=111.19, end angle=-147.19, radius=1.288];
-\draw[line/grid] (-1.427,1.964) -- (1.763,-2.427);
-\draw[line/grid] (-2.308,-0.750) -- (2.853,0.927);
-\draw[line/viol] (0.617,0.849) arc[start angle=-3.19, end angle=255.19, radius=1.288];
-\draw[line/viol] (2.853,0.927) -- (1.763,-2.427);
-\draw[line/viol] (-0.617,0.849) arc[start angle=68.81, end angle=327.19, radius=1.288];
-\node[pt/plain] at (0.000,3.000) {};
-\node[font=\scriptsize] at (0.000,3.300) {12};
-\node[pt/grid] at (2.853,0.927) {};
-\node[font=\scriptsize] at (3.138,1.020) {34};
-\node[pt/grid] at (1.763,-2.427) {};
-\node[font=\scriptsize] at (1.940,-2.670) {15};
-\node[pt/plain] at (-1.763,-2.427) {};
-\node[font=\scriptsize] at (-1.940,-2.670) {23};
-\node[pt/plain] at (-2.853,0.927) {};
-\node[font=\scriptsize] at (-3.138,1.020) {45};
-\node[pt/plain] at (1.427,1.964) {};
-\node[font=\scriptsize] at (1.603,2.206) {56};
-\node[pt/grid] at (0.617,0.849) {};
-\node[font=\scriptsize] at (0.782,1.076) {14};
-\node[pt/grid] at (2.308,-0.750) {};
-\node[font=\scriptsize] at (2.594,-0.843) {26};
-\node[pt/plain] at (0.999,-0.324) {};
-\node[font=\scriptsize] at (1.265,-0.411) {13};
-\node[pt/plain] at (0.000,-2.427) {};
-\node[font=\scriptsize] at (0.000,-2.727) {46};
-\node[pt/grid] at (0.000,-1.050) {};
-\node[font=\scriptsize] at (0.000,-1.330) {35};
-\node[pt/grid] at (-2.308,-0.750) {};
-\node[font=\scriptsize] at (-2.594,-0.843) {16};
-\node[pt/grid] at (-0.999,-0.324) {};
-\node[font=\scriptsize] at (-1.265,-0.411) {25};
-\node[pt/grid] at (-1.427,1.964) {};
-\node[font=\scriptsize] at (-1.603,2.206) {36};
-\node[pt/grid] at (-0.617,0.849) {};
-\node[font=\scriptsize] at (-0.782,1.076) {24};
-\end{tikzpicture}
-\caption{A doily in Sylvester's model: the points are the duads $ij$ of $\{1,\dots,6\}$ and the lines the synthemes (\cref{lem:sylvester}). The filled points and the coloured lines form the grid of the partition $\{1,2,3\}\mid\{4,5,6\}$; the three dashed lines are one of its rulings. By \cref{prop:ruling}, an optimal assignment violates exactly such a ruling in every doily of the quadric.}
+\begin{minipage}[c]{0.4\linewidth}\centering
+\input{figures/fig_grid.tex}\\[4pt]
+{\small (a)}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.58\linewidth}\centering
+\input{figures/fig_doily.tex}\\[2pt]
+{\small (b)}
+\end{minipage}
+\caption{(a) A Peres--Mermin square. Each row and each column is a context, and the sign of its product is shown at its end: five products are $+I$ and one is $-I$ (dashed), so no assignment satisfies all six contexts (\cref{lem:odd,lem:mermin}). (b) A doily in Sylvester's model: the points are the duads $ij$ of $\{1,\dots,6\}$ and the lines the synthemes (\cref{lem:sylvester}). The filled points and the coloured lines form the grid of the partition $\{1,2,3\}\mid\{4,5,6\}$; the three dashed lines are one of its rulings and the three solid coloured lines the other. By \cref{prop:ruling}, an optimal assignment violates exactly such a ruling in every doily of the quadric.}
 \label{fig:doily}
 \end{figure}
 
@@ -555,7 +562,7 @@ $N$ & configuration & points & lines $L$ & $\lceil L/5\rceil$ & $\lceil 5L/17\rc
 3 & $\Qm(5,2)$ & 27 & 45 & 9 & -- & $=9$~\cite{deBoutray22} \\
 3 & $W(5,2)$ & 63 & 315 & 63 & -- & $=63$~\cite{Muller23,Saniga24hex} \\
 4 & $\Qp(7,2)$ & 135 & 1\,575 & 315 & -- & $=315$ (\cref{thm:main}) \\
-4 & $\Qm(7,2)$ & 119 & 1\,071 & 215 & -- & $=315$ (\cref{thm:elliptic}) \\
+4 & $\Qm(7,2)$ & 119 & 1\,071 & 215 & 315 & $=315$ (\cref{thm:elliptic}) \\
 4 & $W(7,2)$ & 255 & 5\,355 & 1\,071 & 1\,575 & $=1\,575$ (\cref{thm:elliptic}) \\
 5 & $\Qp(9,2)$ & 527 & 23\,715 & 4\,743 & 6\,975 & $=6\,975$ (\cref{cor:fivequbit}) \\
 5 & $\Qm(9,2)$ & 495 & 19\,635 & 3\,927 & 5\,775 & $\le7\,087$~\cite{Muller24} \\
@@ -565,11 +572,11 @@ $N$ & configuration & points & lines $L$ & $\lceil L/5\rceil$ & $\lceil 5L/17\rc
 7 & $\Qm(13,2)$ & 8\,127 & 5\,458\,635 & 1\,091\,727 & 1\,605\,481 & $\le2\,294\,580$~\cite{Muller24} \\
 \bottomrule
 \end{tabular}
-\caption{The doily bound of \cref{thm:general} and the bound of \cref{thm:ratio} against the known values. The quadric bounds for $N\ge5$ are, to our knowledge, the first lower bounds stated for these configurations. The values for $\Qm(7,2)$, $W(7,2)$ and $\Qp(9,2)$ and the bounds $\lceil 5L/17\rceil$ rest on the computer-assisted \cref{thm:elliptic}. The table omits $W(2N-1,2)$ for $N\ge5$, for which \cref{thm:ratio} gives, for example, $\dg W(9,2)\ge25\,575$.}
+\caption{The doily bound of \cref{thm:general} and the bound of \cref{thm:ratio} against the known values. The bounds $\lceil L/5\rceil$ for the quadrics with $N\ge5$ were, to our knowledge, the first lower bounds stated for these configurations. The values for $\Qm(7,2)$, $W(7,2)$ and $\Qp(9,2)$ and the bounds $\lceil 5L/17\rceil$ rest on the computer-assisted \cref{thm:elliptic}. The table omits $W(2N-1,2)$ for $N\ge5$, for which \cref{thm:ratio} gives, for example, $\dg W(9,2)\ge25\,575$.}
 \label{tab:general}
 \end{table}
 
-The doily bound is tight in the four cases where the degree was known.
+The doily bound is tight for the three configurations with $N=3$ and for $\Qp(7,2)$.
 \Cref{sec:beyond} shows that it is not tight for $\Qm(7,2)$, $W(7,2)$ or any configuration with $N\ge5$: the degrees of $\Qm(7,2)$, $W(7,2)$ and $\Qp(9,2)$ are $5/17$ of their lines, and every larger configuration has degree at least $\lceil 5L/17\rceil$.
 In the remaining cases the heuristic upper bounds are still much larger, between $0.36L$ and $0.42L$.
 
@@ -577,10 +584,11 @@ In the remaining cases the heuristic upper bounds are still much larger, between
 
 The averaging argument of \cref{thm:main} works with any family of sub-configurations that covers the lines uniformly, provided the degree of the sub-configurations is known.
 In this section we determine the degree of the four-qubit elliptic quadric, the smallest configuration for which the doily bound fails, and then use it as the sub-configuration.
-This settles three values that Muller \emph{et al.}~\cite{Muller24} found as upper bounds by heuristic search, those of $\Qm(7,2)$, $W(7,2)$ and $\Qp(9,2)$, all equal to $5/17$ of the number of lines, and gives the lower bound $\lceil 5L/17\rceil$ for every larger configuration.
+Muller \emph{et al.}~\cite{Muller24} found upper bounds for $\Qm(7,2)$, $W(7,2)$ and $\Qp(9,2)$ by heuristic search, all equal to $5/17$ of the number of lines.
+Jonah proved that these three values are exact~\cite{JonahAnswers,JonahSection}; we prove the same, independently and shortly after him, and add the lower bound $\lceil 5L/17\rceil$ for every larger configuration.
 For five qubits, the optimum is attained by a configuration invariant under the CNOT group, built on the point--hyperplane incidence graph that~\cite{Muller24} conjectured to be the core of the unsatisfied configurations.
 
-\subsection{The four-qubit elliptic quadric}
+\subsection{The four-qubit elliptic quadric}\label{sec:elliptic}
 
 Let $Q$ be an elliptic form on $V=\F_2^8$ with polar form $B$, with its $119$ singular points and $1071$ lines.
 
@@ -589,9 +597,20 @@ $\dg\Qm(7,2)=315$ and $\dg W(7,2)=1575$.
 \end{theorem}
 
 The upper bounds are those of~\cite{Muller24}, and the repository contains explicit assignments of $\Qm(7,2)$ and of $W(7,2)$ with $315$ and $1575$ violated lines; the doily bound gives only $215$ and $1071$ (\cref{thm:general}).
-Every parabolic section of $\Qm(7,2)$ has degree $315/5=63$, and the tangent sections have ratio below $1/5$ as well; this is why the doily bound stops at $215$.
+Every parabolic section of $\Qm(7,2)$ is a signed copy of $W(5,2)$ and has degree $63=315/5$: at least $63$ by its doilies, and at most $63$ by the assignment with $n=63$ of \cref{prop:completion}. So bounding each of the $136$ sections separately and averaging gives no more than $\lceil136\cdot63/40\rceil=215$, the doily bound.
+To do better, a proof must treat a section together with the points outside it.
+We give two such proofs (\cref{fig:split}): the one below, and in \cref{sec:census} the one of Jonah~\cite{JonahAnswers,JonahSection}.
+
+\begin{figure}[ht]
+\centering
+\input{figures/fig_split.tex}
+\caption{The two proofs of the lower bound of \cref{thm:elliptic}. Both split the elliptic quadric $E$ into a parabolic section $S$ and the $56$ points outside it. The first proof enumerates the assignments of the outside points and bounds what remains on the section. The second, due to Jonah, enumerates the assignments of the section and bounds what remains outside.}
+\label{fig:split}
+\end{figure}
 
 \begin{proof}
+The proof has three steps: a reduction to the values on the points outside a parabolic section, an exhaustive search over these values up to symmetry, and a lower bound on the section for each case that the search leaves.
+
 Fix a vector $v$ with $Q(v)=1$.
 The hyperplane $v^\perp$ meets the quadric in a parabolic section $H_v$ with $63$ points and $315$ lines, a copy of $W(5,2)=v^\perp/\langle v\rangle$; the remaining $756$ lines, the \emph{complement} $C_v$, each have exactly one point in $H_v$ and two points among the $56$ singular points outside $v^\perp$.
 
@@ -612,6 +631,7 @@ The $12$ lines at $a$ form $6$ pairs $\{a,b,c\}$, $\{a,b+v,c+v\}$; for fixed $z$
 So $f=P(z)+2G(z,r)$, where $P(z)$ counts the split pairs and $G$ is a two-variable XOR problem in $r$.
 Adding a linear functional to an assignment changes no violated line; the functionals that vanish at $v$ fix $7$ of the $28$ bits of $r$, and one that does not vanish at $v$ complements $z$.
 The stabiliser of $v$ in $\GO(Q)$, with the sign corrections of \cref{lem:clifford}, acts on $z$.
+By \cref{lem:clifford} these symmetries preserve the number of violated lines, so it suffices to treat one $z$ from each orbit.
 We enumerate the $467$ orbits of this action, together with the complementation, on all $2^{28}$ vectors $z$, using signed orthogonal reflections as generators, and for each orbit representative we list, by branch and bound over the $2^{21}$ remaining $r$, all $r$ with $f\le251$.
 The minimum of $f$ is $216$, attained by a single orbit; $294$ orbits have $f\le251$ somewhere, and there are $425\,298$ pairs $(z,r)$ with $f\le251$, which we call \emph{leaves}.
 
@@ -620,7 +640,7 @@ For a leaf, \eqref{eq:split} is a problem on $H_v$ alone: a signed $W(5,2)$ with
 For any real numbers $\beta_{D,a}$, $a\in D$, with $\sum_{D\ni a}\beta_{D,a}=c_1(a)-c_0(a)$ for every $a$, \eqref{eq:split} equals
 \[\sum_a c_0(a)+\sum_D\Bigl(\tfrac1{16}\,\bigl|\{\text{violated lines of }D\}\bigr|+\sum_{a\in D}\beta_{D,a}\,x(a)\Bigr),\]
 and each bracket is at least its minimum over the $2^{15}$ assignments of $D$, which we compute by enumeration.
-Starting from the uniform split $\beta_{D,a}=(c_1(a)-c_0(a))/80$, this bound exceeds $314$ for $409\,368$ leaves; for the others we improve $\beta$ by subgradient steps, which settles all but $7$ leaves, and these $7$, all in the orbit with $f=228$, are settled by branching on one or two points of $H_v$ (forbidding a value by a large cost), with three bound computations each.
+Starting from the uniform split $\beta_{D,a}=(c_1(a)-c_0(a))/80$, this bound exceeds $314$ for $409\,368$ leaves; for the others we improve $\beta$ by subgradient steps, which settles all but $7$ leaves, and these $7$, all in the orbit with $f=228$, are settled by branching on a point of $H_v$ (forbidding a value by a large cost); in the certified run each of them needs one branching, that is three bound computations.
 So every assignment violates at least $315$ lines.
 
 \emph{The whole space.}
@@ -649,14 +669,14 @@ What remains trusted is the reduction itself: \eqref{eq:split}, the gauge argume
 
 Before the certificate, we cross-checked the search in three ways, which we keep as independent evidence:
 \begin{itemize}[leftmargin=*]
-\item The whole search was repeated with another vector $v$, other random generators, and the $1008$ quadratic doilies of $H_v$ instead of the linear ones (each line in $48$, each point in $240$). It again finds $467$ orbits and $425\,298$ leaves, and settles all of them.
+\item The whole search was repeated with another vector $v$, other random generators, and the $1008$ quadratic doilies of $H_v$ (the parabolic sections of the $5$-dimensional subspaces of $v^\perp/\langle v\rangle$) instead of the linear ones (each line in $48$, each point in $240$). It again finds $467$ orbits and $425\,298$ leaves, and settles all of them.
 \item A separately written NumPy program recounts the leaves of the $294$ orbits.
 \item Another separately written NumPy program recomputes the Lagrangian bounds of $1000$ leaves.
 \end{itemize}
 Every doily of both families has degree exactly $3$, by enumeration.
 
 The optimum has the same shape as for five qubits (\cref{prop:invariant} below), with the incidence graph of a projective plane at its core.
-Let $U$ and $W$ be two disjoint generators of $\Qm(7,2)$, two planes $\mathrm{PG}(2,2)$, with dual bases $u_i\in U$, $w_j\in W$, $B(u_i,w_j)=\delta_{ij}$, and let $\{e,f,e+f\}$ be the anisotropic line $(U+W)^\perp$.
+Let $U$ and $W$ be two disjoint generators (maximal totally singular subspaces) of $\Qm(7,2)$, two planes $\mathrm{PG}(2,2)$, with dual bases $u_i\in U$, $w_j\in W$, $B(u_i,w_j)=\delta_{ij}$, and let $\{e,f,e+f\}$ be the anisotropic line $(U+W)^\perp$.
 The group $G=\mathrm{GL}(3,2)\times C_3$ acts by $u\mapsto Au$, $w\mapsto A^{-\mathsf T}w$ and by the rotation $e\mapsto f\mapsto e+f$.
 
 \begin{proposition}[computer-assisted]\label{prop:ellinvariant}
@@ -679,14 +699,14 @@ For a point $p$ with $Q_c(p)=1$ let $S_p=p^\perp\cap E$ be the parabolic section
 There are $136$ such points, and every line of $E$ lies in $40$ of the sections.
 Bounding every section from below by its degree $63$ gives no more than $\lceil136\cdot63/40\rceil=215$.
 The census uses the same count in the other direction.
-A \emph{cocycle} of a configuration is a function $g$ from its points to $\F_2$ with $g(a)+g(b)+g(c)=0$ on every line; adding a cocycle to an assignment changes no violated line.
+Recall from \cref{sec:prelim} that adding a cocycle to an assignment changes no violated line.
 
 \begin{lemma}[reduction]\label{lem:census}
 \leavevmode
 \begin{enumerate}[label=\textup{(\roman*)},leftmargin=*]
 \item An assignment of $E$ that violates at most $314$ lines violates at most $92$ lines of some section, since $40\cdot314<136\cdot93$.
-\item For $Q_c(r)=1$ the transvection $t_r$ preserves $E$. With the sign correction of \cref{lem:clifford} it carries every assignment to one with the same number of violated lines. These $136$ maps are transitive on the sections.
-\item The $63$ of them with $r\perp p$, $r\ne p$, fix $p$. So they preserve $S_p$ and the $56$ points of $E$ outside it, and they are transitive on the points of $S_p$.
+\item For $Q_c(r)=1$ the transvection $t_r$ preserves $E$. With the sign correction of \cref{lem:clifford} it carries every assignment to one with the same number of violated lines. The group they generate is transitive on the sections.
+\item The $63$ of them with $r\perp p$, $r\ne p$, fix $p$. So they preserve $S_p$ and the $56$ points of $E$ outside it, and the group they generate is transitive on the points of $S_p$.
 \item The cocycles of $S_p$ form a space of dimension $7$, and each is the restriction of a cocycle of $E$.
 \item Every line of $S_p$ lies in $15$ of the $63$ hyperplanes $u^\perp\cap S_p$, $u\in S_p$, each with $31$ points and $75$ lines. So an assignment of $S_p$ that violates at most $92$ lines violates at most $21$ lines of some hyperplane, since $15\cdot92<63\cdot22$.
 \end{enumerate}
@@ -697,6 +717,7 @@ The counts, the transitivity and (iv) are finite statements, which the checker v
 \end{proof}
 
 By (i) and (ii) we may assume that the section $S=S_p$ with $p=\obs{XIII}$ has at most $92$ violated lines.
+In the notation of the first proof, $p$ is the vector $v$, the section $S$ is $H_v$, and the $756$ lines outside $S$ form the complement $C_v$.
 Following Jonah, call an assignment $\sigma$ of $S$ a \emph{carrier}.
 Let $n(\sigma)$ be its number of violated lines, and $F(\sigma)$ the least number of violated lines, among the $756$ lines of $E$ not in $S$, over all extensions of $\sigma$ to the $56$ outside points.
 Every extension of $\sigma$ violates at least $n(\sigma)+F(\sigma)$ lines.
@@ -709,8 +730,8 @@ The carriers with $n\le92$ form $42$ orbits of $\Gamma$, which contain $17\,652\
 \begin{proof}
 By (v) and (iii) it suffices to find the carriers that violate at most $21$ lines of a fixed hyperplane $H=u_0^\perp\cap S$.
 The cocycles of $S$ restrict to $2^6$ functions on $H$, so the assignments of $H$ form $2^{25}$ classes.
-Of these, $18\,752$ violate at most $21$ lines of $H$, and they form $18$ orbits under the maps of (iii) that fix $u_0$.
-Modulo the two cocycles that vanish on $H$, a carrier with a given restriction to $H$ is determined by its values at $31$ of the $32$ points outside $H$.
+Of these, $18\,752$ violate at most $21$ lines of $H$, and they form $18$ orbits under the group generated by the $31$ maps of (iii) with $r\perp u_0$.
+Modulo the one nonzero cocycle that vanishes on $H$, a carrier with a given restriction to $H$ is determined by its values at $31$ of the $32$ points outside $H$.
 For one representative of each of the $18$ orbits we enumerate all $2^{31}$ of these carriers, without pruning; $34\,224$ of them have $n\le92$.
 Their closure under $\Gamma$ consists of $42$ orbits.
 \end{proof}
@@ -737,7 +758,7 @@ Since also $40\cdot315<136\cdot93$, every optimal assignment has a section whose
 The orbit with $n=63$ consists of the optimal assignments of the section, a copy of $W(5,2)$, whose violated lines form a split Cayley hexagon~\cite{Saniga24hex}.
 
 \paragraph{The two proofs.}
-Both proofs split the quadric into a parabolic section and its complement, and they work from opposite sides.
+Both proofs split the quadric into a parabolic section and its complement, and they work from opposite sides (\cref{fig:split}).
 The proof of \cref{thm:elliptic} enumerates the assignments of the $56$ outside points, up to symmetry, and bounds what remains on the section by Lagrangian decomposition over doilies.
 The census enumerates the assignments of the section, which the averaging of \cref{lem:census} restricts to those with $n\le92$, and bounds what remains outside by a semidefinite relaxation.
 They share \cref{lem:clifford} and the gauge, but neither the enumerations nor the bounds have a step in common.
@@ -753,7 +774,7 @@ It verifies the following:
 \item \emph{Census.} The checker repeats the census with another hyperplane ($u_0=\obs{IIIZ}$ instead of $\obs{IXII}$), another gauge normalisation and another enumeration scheme. It again finds $18\,752$ classes in $18$ orbits and $34\,224$ carriers, and it checks that each of these carriers lies in the closure of the $42$ listed representatives under $\Gamma$. It checks that the $42$ orbits are pairwise disjoint, that they have the listed sizes, $17\,652\,160$ classes in all, and that $n$ is constant on each. As a recount, the closure contains $9\,017\,680$ classes with at most $21$ violated lines in $H$, which is the sum over the $18$ orbits of the orbit size times the number of carriers found.
 \item \emph{Certificates.} For each representative the checker rebuilds $M$, checks the conditions on the triangles and the multipliers, checks positive definiteness by exact rational elimination, and evaluates the listed extension. This gives $n+F=315$ for the two tight orbits and $n+F\ge316$ for the other $40$.
 \end{itemize}
-Each of eight faults injected into the list makes the checker fail: a removed, an altered and a repeated representative, a wrong orbit size, a decreased diagonal entry, a negative multiplier, a triangle with the wrong signs, and an altered witness.
+Each of eight faults injected into the list makes the checker fail (\texttt{check/mutation\_test.sh}): a removed, an altered and a repeated representative, a wrong orbit size, a decreased diagonal entry, a negative multiplier, a triangle with the wrong signs, and an altered witness.
 
 All these numbers agree with those of Jonah~\cite{JonahAnswers,JonahSection}: the counts $18\,752$, $18$, $34\,224$, $42$, $17\,652\,160$ and $9\,017\,680$, the size of each of the $42$ orbits, the kind of certificate each orbit needs, and the two tight orbits.
 For each orbit, the best extension found by a local search has exactly the number of violated lines that he reports as the exact minimum.
@@ -800,8 +821,16 @@ Muller \emph{et al.}~\cite[Fig.~15]{Muller24} conjectured that the core of an un
 In Pauli terms this structure is explicit.
 The $X$-type observables (those with $z=0$) and the $Z$-type observables ($x=0$) span two disjoint generators $U$ and $W$ of the real quadric $Q_0$, each a copy of $\mathrm{PG}(N-1,2)$, and $B$ identifies $W$ with the dual of $U$.
 A point $X^a$ of $U$ and a point $Z^b$ of $W$ are collinear on $Q_0$ exactly when $a\cdot b=0$, that is when the hyperplane $b^\perp$ contains $a$; the line through them is $\{X^a,Z^b,X^aZ^b\}$, and its third point is a \emph{midpoint}.
-So the incidence graph has $2(2^N-1)$ vertices and $(2^N-1)(2^{N-1}-1)$ edges, and for $N=3,4,5$ the vertices and midpoints are all the points of $Q_0$: $14+21=35$, $30+105=135$ and $62+465=527$.
+So the incidence graph has $2(2^N-1)$ vertices and $(2^N-1)(2^{N-1}-1)$ edges, and the vertices and midpoints together are all the points of $Q_0$; for $N=3,4,5$ this reads $14+21=35$, $30+105=135$ and $62+465=527$.
 The group $\mathrm{GL}(N,2)$ acts by $(x\mid z)\mapsto(Ax\mid A^{-\mathsf T}z)$; it is induced by the circuits of CNOT gates, and it preserves $U$, $W$ and the incidence graph.
+\Cref{fig:heawood} shows the case $N=3$.
+
+\begin{figure}[ht]
+\centering
+\input{figures/fig_heawood.tex}
+\caption{The point--hyperplane incidence graph for $N=3$, the Heawood graph. The seven observables of $X$ type (discs) and the seven of $Z$ type (squares) are joined when they commute, and the third point of each such line is the midpoint $X^aZ^b$ (small dots). These $21$ lines are the violated lines of an assignment of $\Qp(5,2)$, whose degree is $21$. For $N=4$ and $N=5$ the same graph on $\mathrm{PG}(3,2)$ and $\mathrm{PG}(4,2)$ is the core of an optimal configuration (\cref{prop:invariant}), and an optimum of $\Qm(7,2)$ has the Heawood graph itself at its core (\cref{prop:ellinvariant}).}
+\label{fig:heawood}
+\end{figure}
 
 \begin{proposition}[computer-assisted]\label{prop:invariant}
 For $N=3,4,5$, the smallest unsatisfied configuration of $Q_0$ that is invariant under $\mathrm{GL}(N,2)$ has $21$, $315$ and $6975$ lines respectively.
@@ -851,7 +880,7 @@ exactly when $\eta>3/5$, as for the doily.
 Its interest is rather that the classical bound is known exactly for a configuration this large, and that for $Q_0$ all observables are real, so the test needs only real-amplitude (rebit) measurements.
 By \cref{thm:general}, every quadric of $N\ge3$ qubits violates at least a fifth of its contexts in every noncontextual model, so its ratio is at most $3/5$.
 Among the quadrics and the spaces $W(2N-1,2)$, \cref{sec:beyond} shows that the violated fraction is strictly larger exactly when the configuration contains an elliptic $\Qm(7,2)$, that is for all of them except $\Qp(5,2)$, $\Qm(5,2)$, $W(5,2)$ and $\Qp(7,2)$.
-For $\Qm(7,2)$, $W(7,2)$ and $\Qp(9,2)$ it is exactly $5/17$, so the classical bounds are $441$, $2205$ and $9765$ for $1071$, $5355$ and $23\,715$ contexts: a ratio of $7/17\approx0.41$ instead of $3/5$, and a violation for every visibility $\eta>7/17$.
+For $\Qm(7,2)$, $W(7,2)$ and $\Qp(9,2)$ it is exactly $5/17$, so the classical bounds are $441$, $2205$ and $9765$ for $1071$, $5355$ and $23\,715$ contexts: a ratio of $7/17\approx0.41$ instead of $3/5$, and a violation for every visibility $\eta>7/17$; Jonah states the same bounds~\cite{JonahAnswers}.
 For all larger quadrics and symplectic spaces, \cref{thm:ratio} bounds the ratio by $7/17$ from above.
 
 \paragraph{Where the contextuality sits.}
@@ -887,7 +916,7 @@ Nothing produced by the scripts that generate the data is trusted: every propert
 \paragraph{Making the kernel computation fit on a laptop.}
 All finite checks are discharged by \texttt{decide +kernel}, which evaluates a decidable proposition in the kernel.
 The kernel caches intermediate terms, so its memory grows with the number of reduction steps.
-Three naive checks did not fit: evaluating \texttt{contexts 0} (a filter over $256^2$ pairs) in one check exceeded a $4$\,GB limit, and a single sort-and-compare of all $37\,800$ keys was estimated, from the measured growth, at about $10$\,GB.
+Two naive checks did not fit: evaluating \texttt{contexts 0} (a filter over $256^2$ pairs) in one check exceeded a $4$\,GB limit, and a single sort-and-compare of all $37\,800$ keys was estimated, from the measured growth, at about $10$\,GB.
 We restructured the proof so that no check is large:
 \begin{itemize}[leftmargin=*]
 \item \texttt{Q8PlusContexts.lean} states the contexts as $64$ literal chunks and proves \texttt{contexts\_eq : contexts 0 = (List.range 64).flatMap cchunk} by $64$ separate kernel checks; every later check rewrites with it instead of recomputing the filter.
@@ -1045,7 +1074,7 @@ axiom report & Lean~4 & 15\,s \\
 
 \section{Open problems}\label{sec:open}
 \begin{enumerate}[leftmargin=*]
-\item \emph{A formal proof of \cref{thm:elliptic}.} The bound has an integer certificate, checked by a separately written program, but it is not formalised. A Lean proof would need the reduction to the leaves and a verified checker for $425\,298$ Lagrangian bounds, each a pass over $336$ doilies. The census of \cref{sec:census} may be the easier route: it needs an exhaustive enumeration of $2^{25}+18\cdot2^{31}$ cases, for which Jonah gives LRAT proofs~\cite{JonahAnswers}, and $42$ positive-definiteness checks of size $56$. A conceptual proof would be better still: is there a family of sub-configurations of ratio $5/17$, whose degree is known, that covers the lines of $\Qm(7,2)$ uniformly?
+\item \emph{A formal proof of \cref{thm:elliptic}.} The bound has an integer certificate, checked by a separately written program, but it is not formalised. A Lean proof would need the reduction to the leaves and a verified checker for $425\,298$ Lagrangian bounds, each a pass over $336$ doilies. The census of \cref{sec:census} may be the easier route: it needs an exhaustive enumeration of $2^{25}+18\cdot2^{31}$ cases, which Jonah certifies by LRAT proofs (the larger of them are not in his deposit)~\cite{JonahAnswers}, and $42$ positive-definiteness checks of size $56$. A conceptual proof would be better still: is there a family of sub-configurations of ratio $5/17$, whose degree is known, that covers the lines of $\Qm(7,2)$ uniformly?
 \item \emph{Five qubits.} Are the optimal configurations of $\Qp(9,2)$, as for $N=4$, a single orbit, here of the configuration of \cref{prop:invariant}? Jonah reports a single orbit of $2\,350\,080$ classes, from exploratory computations~\cite{JonahAnswers}; a certified classification is open. What is the geometric meaning of its orbit of $6510$ lines? For the elliptic quadric, $5775\le\dg\Qm(9,2)\le7087$.
 \item \emph{A conceptual proof of \cref{thm:dw}.} \Cref{prop:ruling} characterises the optimal violated sets by local conditions on doilies. Is there a direct proof that these conditions force a $DW(5,2)$, for instance through the Lagrangian Grassmannian map from the planes of $W(5,2)$ to the points of $\Qp(7,2)$~\cite{Holweck14,Muller24}?
 \item \emph{Higher rank.} The ratio $\dg/L$ of the hyperbolic quadrics jumps from $1/5$ for $N\le4$ to $5/17$ for $N=5$, and the known upper bounds suggest that it keeps growing. Averaging over elliptic sections gives $\dg\Qp(2N+1,2)/L\ge\dg\Qm(2N-1,2)/L'$ for the respective numbers of lines; is this always an equality, with every optimal assignment optimal on every elliptic section, as for $N=3$ ($1/5$) and $N=4$ ($5/17$)? For $N=5$ the best known upper bounds, $7087/19\,635\approx0.361$ and $132\,391/365\,211\approx0.363$, do not match, and equality would require $5\mid\dg\Qm(9,2)$. What is the limit of the ratio?
