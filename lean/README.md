@@ -26,7 +26,7 @@ None of the generated data is trusted. Every property the proof uses is re-evalu
 
 ## Blueprint
 
-`blueprint/` is a proof blueprint of the whole paper in the format of [leanblueprint](https://github.com/PatrickMassot/leanblueprint). Every definition and result of the paper is a node of one dependency graph. Of its 36 nodes, the 16 that are formalised name their Lean declarations (45 in all); the others say whether they are proved by hand or by a certified computation, and its last chapter lists what a formalisation of each would need.
+`blueprint/` is a proof blueprint of the whole paper, online at <https://brianli009.github.io/four-qubit-hyperbolic-quadric/>, in the format of [leanblueprint](https://github.com/PatrickMassot/leanblueprint). Every definition and result of the paper is a node of one dependency graph. Of its 36 nodes, the 16 that are formalised name their Lean declarations (45 in all); the others say whether they are proved by hand or by a certified computation, and its last chapter lists what a formalisation of each would need.
 
 | File | Content |
 |---|---|
