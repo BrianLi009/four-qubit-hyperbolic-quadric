@@ -1,0 +1,4 @@
+rep 2 (nH=15): 1540 carriers with n<=92, min n=79
+rep 6 (nH=18): 248 carriers with n<=92, min n=86
+rep 10 (nH=21): 0 carriers with n<=92, min n=93
+rep 14 (nH=20): 32 carriers with n<=92, min n=88
