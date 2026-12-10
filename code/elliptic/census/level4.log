@@ -1,0 +1,71 @@
+n= 63 size=     120 completion found with F=252, need F>=252  eig bound  252.000  OK
+n= 72 size=    7560 completion found with F=252, need F>=244  eig bound  241.576  needs SDP
+n= 79 size=   90720 completion found with F=252, need F>=237  eig bound  230.540  needs SDP
+n= 81 size=  120960 completion found with F=252, need F>=235  eig bound  239.520  OK
+n= 83 size=   22680 completion found with F=252, need F>=233  eig bound  232.356  OK
+n= 84 size=   30240 completion found with F=252, need F>=232  eig bound  233.475  OK
+n= 84 size=  241920 completion found with F=240, need F>=232  eig bound  224.367  needs SDP
+n= 86 size=  362880 completion found with F=252, need F>=230  eig bound  227.782  needs SDP
+n= 86 size=  725760 completion found with F=252, need F>=230  eig bound  227.782  needs SDP
+n= 87 size=   60480 completion found with F=228, need F>=228  eig bound  216.060  needs SDP
+n= 88 size=   30240 completion found with F=256, need F>=228  eig bound  247.456  OK
+n= 88 size=  362880 completion found with F=252, need F>=228  eig bound  231.190  OK
+n= 88 size=  725760 completion found with F=252, need F>=228  eig bound  231.190  OK
+n= 88 size=  362880 completion found with F=252, need F>=228  eig bound  231.018  OK
+n= 88 size=   90720 completion found with F=252, need F>=228  eig bound  220.917  needs SDP
+n= 89 size=  725760 completion found with F=248, need F>=227  eig bound  228.532  OK
+n= 89 size=  725760 completion found with F=244, need F>=227  eig bound  222.082  needs SDP
+n= 89 size=  362880 completion found with F=244, need F>=227  eig bound  222.082  needs SDP
+n= 89 size=  362880 completion found with F=244, need F>=227  eig bound  222.082  needs SDP
+n= 90 size=    4480 completion found with F=264, need F>=226  eig bound  239.005  OK
+n= 90 size=  241920 completion found with F=252, need F>=226  eig bound  239.005  OK
+n= 90 size=  362880 completion found with F=252, need F>=226  eig bound  239.005  OK
+n= 90 size=  725760 completion found with F=252, need F>=226  eig bound  229.721  OK
+n= 90 size=   40320 completion found with F=252, need F>=226  eig bound  239.005  OK
+n= 91 size=  241920 completion found with F=252, need F>=225  eig bound  235.418  OK
+n= 91 size=  362880 completion found with F=252, need F>=225  eig bound  235.418  OK
+n= 91 size= 1451520 completion found with F=244, need F>=225  eig bound  224.408  OK
+n= 91 size=  725760 completion found with F=248, need F>=225  eig bound  229.115  OK
+n= 91 size= 1451520 completion found with F=244, need F>=225  eig bound  224.408  OK
+n= 91 size=  725760 completion found with F=252, need F>=225  eig bound  224.244  OK
+n= 91 size=  362880 completion found with F=252, need F>=225  eig bound  224.244  OK
+n= 91 size=  725760 completion found with F=240, need F>=225  eig bound  221.521  needs SDP
+n= 92 size=  725760 completion found with F=248, need F>=224  eig bound  223.702  OK
+n= 92 size=  725760 completion found with F=248, need F>=224  eig bound  223.702  OK
+n= 92 size=  362880 completion found with F=236, need F>=224  eig bound  222.303  needs SDP
+n= 92 size=  362880 completion found with F=252, need F>=224  eig bound  231.126  OK
+n= 92 size=  362880 completion found with F=252, need F>=224  eig bound  232.994  OK
+n= 92 size=  725760 completion found with F=244, need F>=224  eig bound  219.150  needs SDP
+n= 92 size=  725760 completion found with F=232, need F>=224  eig bound  216.162  needs SDP
+n= 92 size=  725760 completion found with F=232, need F>=224  eig bound  216.162  needs SDP
+n= 92 size=   90720 completion found with F=252, need F>=224  eig bound  222.430  needs SDP
+n= 92 size=    7560 completion found with F=256, need F>=224  eig bound  224.000  OK
+#1 n=72 need 244  eig 241.576  SDP 241.616  -> needs cuts
+#2 n=79 need 237  eig 230.540  SDP 235.706  -> needs cuts
+#6 n=84 need 232  eig 224.367  SDP 230.899  -> needs cuts
+#7 n=86 need 230  eig 227.782  SDP 234.674  -> sdp
+#8 n=86 need 230  eig 227.782  SDP 234.108  -> sdp
+#9 n=87 need 228  eig 216.060  SDP 220.075  -> needs cuts
+#14 n=88 need 228  eig 220.917  SDP 233.600  -> sdp
+#16 n=89 need 227  eig 222.082  SDP 228.634  -> sdp
+#17 n=89 need 227  eig 222.082  SDP 230.612  -> sdp
+#18 n=89 need 227  eig 222.082  SDP 231.042  -> sdp
+#31 n=91 need 225  eig 221.521  SDP 229.417  -> sdp
+#34 n=92 need 224  eig 222.303  SDP 229.973  -> sdp
+#37 n=92 need 224  eig 219.150  SDP 226.514  -> sdp
+#38 n=92 need 224  eig 216.162  SDP 221.948  -> needs cuts
+#39 n=92 need 224  eig 216.162  SDP 220.161  -> needs cuts
+#40 n=92 need 224  eig 222.430  SDP 240.539  -> sdp
+#1 n=72 need 244  iter 0: bound 241.616, cuts 0, violated 2304
+#1 n=72 need 244  iter 1: bound 246.993, cuts 300, violated 3159
+#2 n=79 need 237  iter 0: bound 235.706, cuts 0, violated 9216
+#2 n=79 need 237  iter 1: bound 240.414, cuts 300, violated 5152
+#6 n=84 need 232  iter 0: bound 230.899, cuts 0, violated 22140
+#6 n=84 need 232  iter 1: bound 236.947, cuts 300, violated 8262
+#9 n=87 need 228  iter 0: bound 220.075, cuts 0, violated 14592
+#9 n=87 need 228  iter 1: bound 228.000, cuts 300, violated 0
+#38 n=92 need 224  iter 0: bound 221.948, cuts 0, violated 26388
+#38 n=92 need 224  iter 1: bound 229.038, cuts 300, violated 24032
+#39 n=92 need 224  iter 0: bound 220.161, cuts 0, violated 26424
+#39 n=92 need 224  iter 1: bound 229.420, cuts 300, violated 21860
+{'eig': 26, 'sdp': 10, 'tri': 6, 'FAILED': 0}

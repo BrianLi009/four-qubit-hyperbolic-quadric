@@ -1,0 +1,81 @@
+== check_setup.py
+L1: 136 sections of 315 lines, each line in 40; 40*314 = 12560 < 136*93 = 12648
+L2: 136 unitaries (I + iP(r))/sqrt2 are sign-consistent automorphisms of the quadric, transitive on sections
+L3: 63 of them fix p0 = XIII, preserve S0 and its 56 outside points, and are transitive on the 63 points of S0
+L4: 63 hyperplanes of 75 lines, each line of S0 in 15; 15*92 = 1380 < 63*22 = 1386
+gauge: 2^7 line cocycles of S0, each the restriction of one of the 2^8 line cocycles of the quadric
+witness: an assignment violating exactly 315 lines
+setup written: u0 = IIIZ, r0 = IIIX, 63 generators (31 commute with u0), 42 carriers
+== check_census level1
+level 1: 18752 of the 2^25 classes on H have nH <= 21, in 18 orbits of the stabiliser
+== check_census level2
+level 2, representative 0 (nH = 12, orbit of 20): 2648 completions with n <= 92, minimum n = 84
+level 2, representative 1 (nH = 19, orbit of 240): 0 completions with n <= 92, minimum n = 95
+level 2, representative 2 (nH = 15, orbit of 360): 1540 completions with n <= 92, minimum n = 79
+level 2, representative 3 (nH = 20, orbit of 1440): 32 completions with n <= 92, minimum n = 88
+level 2, representative 4 (nH = 16, orbit of 60): 72 completions with n <= 92, minimum n = 88
+level 2, representative 5 (nH = 19, orbit of 720): 8 completions with n <= 92, minimum n = 91
+level 2, representative 6 (nH = 18, orbit of 1440): 248 completions with n <= 92, minimum n = 86
+level 2, representative 7 (nH = 21, orbit of 2880): 28 completions with n <= 92, minimum n = 89
+level 2, representative 8 (nH = 20, orbit of 720): 114 completions with n <= 92, minimum n = 84
+level 2, representative 9 (nH = 20, orbit of 72): 0 completions with n <= 92, minimum n = 100
+level 2, representative 10 (nH = 20, orbit of 720): 32 completions with n <= 92, minimum n = 88
+level 2, representative 11 (nH = 16, orbit of 360): 3366 completions with n <= 92, minimum n = 72
+level 2, representative 12 (nH = 21, orbit of 5760): 168 completions with n <= 92, minimum n = 81
+level 2, representative 13 (nH = 19, orbit of 1440): 638 completions with n <= 92, minimum n = 79
+level 2, representative 14 (nH = 21, orbit of 960): 0 completions with n <= 92, minimum n = 93
+level 2, representative 15 (nH = 20, orbit of 1440): 2314 completions with n <= 92, minimum n = 72
+level 2, representative 16 (nH = 15, orbit of 60): 22818 completions with n <= 92, minimum n = 63
+level 2, representative 17 (nH = 19, orbit of 60): 198 completions with n <= 92, minimum n = 83
+== check_census final
+closure: 42 carriers have pairwise disjoint orbits with 17652160 classes in all, each orbit with constant n <= 92
+coverage: all 34224 completions of the 18 representatives lie in the closure
+recount: 9017680 classes with nH <= 21 and n <= 92, both in the closure and from level 2
+CENSUS CHECKED: every assignment of the section with at most 92 violated lines is, up to the group and the gauge, one of the 42 carriers
+== check_cert.py
+carrier  0: n = 63, orbit of     120 classes,   0 triangle multipliers, 252 <= F <= 252 (bound 251.9998), n + F = 315
+carrier  1: n = 72, orbit of    7560 classes, 294 triangle multipliers, 247 <= F <= 252 (bound 246.9931), n + F >= 319
+carrier  2: n = 79, orbit of   90720 classes, 300 triangle multipliers, 241 <= F <= 252 (bound 240.4135), n + F >= 320
+carrier  3: n = 81, orbit of  120960 classes,   0 triangle multipliers, 240 <= F <= 252 (bound 239.5197), n + F >= 321
+carrier  4: n = 83, orbit of   22680 classes,   0 triangle multipliers, 233 <= F <= 252 (bound 232.3561), n + F >= 316
+carrier  5: n = 84, orbit of  241920 classes,  84 triangle multipliers, 237 <= F <= 240 (bound 236.9463), n + F >= 321
+carrier  6: n = 84, orbit of   30240 classes,   0 triangle multipliers, 234 <= F <= 252 (bound 233.4750), n + F >= 318
+carrier  7: n = 86, orbit of  362880 classes,   0 triangle multipliers, 235 <= F <= 252 (bound 234.6734), n + F >= 321
+carrier  8: n = 86, orbit of  725760 classes,   0 triangle multipliers, 235 <= F <= 252 (bound 234.1081), n + F >= 321
+carrier  9: n = 87, orbit of   60480 classes, 300 triangle multipliers, 228 <= F <= 228 (bound 227.9998), n + F = 315
+carrier 10: n = 88, orbit of  362880 classes,   0 triangle multipliers, 232 <= F <= 252 (bound 231.1896), n + F >= 320
+carrier 11: n = 88, orbit of  362880 classes,   0 triangle multipliers, 232 <= F <= 252 (bound 231.0181), n + F >= 320
+carrier 12: n = 88, orbit of  725760 classes,   0 triangle multipliers, 232 <= F <= 252 (bound 231.1896), n + F >= 320
+carrier 13: n = 88, orbit of   90720 classes,   0 triangle multipliers, 234 <= F <= 252 (bound 233.5995), n + F >= 322
+carrier 14: n = 88, orbit of   30240 classes,   0 triangle multipliers, 248 <= F <= 256 (bound 247.4561), n + F >= 336
+carrier 15: n = 89, orbit of  725760 classes,   0 triangle multipliers, 229 <= F <= 244 (bound 228.6338), n + F >= 318
+carrier 16: n = 89, orbit of  725760 classes,   0 triangle multipliers, 229 <= F <= 248 (bound 228.5322), n + F >= 318
+carrier 17: n = 89, orbit of  362880 classes,   0 triangle multipliers, 231 <= F <= 244 (bound 230.6115), n + F >= 320
+carrier 18: n = 89, orbit of  362880 classes,   0 triangle multipliers, 232 <= F <= 244 (bound 231.0415), n + F >= 321
+carrier 19: n = 90, orbit of    4480 classes,   0 triangle multipliers, 240 <= F <= 264 (bound 239.0050), n + F >= 330
+carrier 20: n = 90, orbit of   40320 classes,   0 triangle multipliers, 240 <= F <= 252 (bound 239.0050), n + F >= 330
+carrier 21: n = 90, orbit of  725760 classes,   0 triangle multipliers, 230 <= F <= 252 (bound 229.7204), n + F >= 320
+carrier 22: n = 90, orbit of  362880 classes,   0 triangle multipliers, 240 <= F <= 252 (bound 239.0050), n + F >= 330
+carrier 23: n = 90, orbit of  241920 classes,   0 triangle multipliers, 240 <= F <= 252 (bound 239.0050), n + F >= 330
+carrier 24: n = 91, orbit of 1451520 classes,   0 triangle multipliers, 225 <= F <= 244 (bound 224.4082), n + F >= 316
+carrier 25: n = 91, orbit of  725760 classes,   0 triangle multipliers, 225 <= F <= 252 (bound 224.2434), n + F >= 316
+carrier 26: n = 91, orbit of 1451520 classes,   0 triangle multipliers, 225 <= F <= 244 (bound 224.4082), n + F >= 316
+carrier 27: n = 91, orbit of  725760 classes,   0 triangle multipliers, 230 <= F <= 240 (bound 229.4167), n + F >= 321
+carrier 28: n = 91, orbit of  362880 classes,   0 triangle multipliers, 225 <= F <= 252 (bound 224.2434), n + F >= 316
+carrier 29: n = 91, orbit of  725760 classes,   0 triangle multipliers, 230 <= F <= 248 (bound 229.1145), n + F >= 321
+carrier 30: n = 91, orbit of  241920 classes,   0 triangle multipliers, 236 <= F <= 252 (bound 235.4176), n + F >= 327
+carrier 31: n = 91, orbit of  362880 classes,   0 triangle multipliers, 236 <= F <= 252 (bound 235.4176), n + F >= 327
+carrier 32: n = 92, orbit of  362880 classes,   0 triangle multipliers, 233 <= F <= 252 (bound 232.9941), n + F >= 325
+carrier 33: n = 92, orbit of  362880 classes,   0 triangle multipliers, 232 <= F <= 252 (bound 231.1257), n + F >= 324
+carrier 34: n = 92, orbit of  725760 classes,   0 triangle multipliers, 224 <= F <= 248 (bound 223.7020), n + F >= 316
+carrier 35: n = 92, orbit of  362880 classes,   0 triangle multipliers, 230 <= F <= 236 (bound 229.9724), n + F >= 322
+carrier 36: n = 92, orbit of  725760 classes,   0 triangle multipliers, 224 <= F <= 248 (bound 223.7020), n + F >= 316
+carrier 37: n = 92, orbit of   90720 classes,   0 triangle multipliers, 241 <= F <= 252 (bound 240.5391), n + F >= 333
+carrier 38: n = 92, orbit of  725760 classes, 156 triangle multipliers, 230 <= F <= 232 (bound 229.0381), n + F >= 322
+carrier 39: n = 92, orbit of  725760 classes, 240 triangle multipliers, 230 <= F <= 232 (bound 229.4202), n + F >= 322
+carrier 40: n = 92, orbit of  725760 classes,   0 triangle multipliers, 227 <= F <= 244 (bound 226.5137), n + F >= 319
+carrier 41: n = 92, orbit of    7560 classes,   0 triangle multipliers, 224 <= F <= 256 (bound 223.9998), n + F >= 316
+CERTIFICATES CHECKED: n + F >= 315 for all 42 carriers, with equality for exactly 2 of them (n = 63, 120 classes; n = 87, 60480 classes) and n + F >= 316 for the others
+== certificate file (SHA-256)
+5bb4a61534653dfe9da117c99d92318031e378679fc6eee216e4873b8345d372
+CHECKED: every assignment of Q-(7,2) violates at least 315 lines

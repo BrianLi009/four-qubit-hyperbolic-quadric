@@ -1,0 +1,43 @@
+# 0 n=63 eig need 252  exact bound 251.9998 -> ceil 252  PD=True  OK
+# 1 n=72 tri need 244  exact bound 246.9931 -> ceil 247  PD=True  OK
+# 2 n=79 tri need 237  exact bound 240.4135 -> ceil 241  PD=True  OK
+# 3 n=81 eig need 235  exact bound 239.5197 -> ceil 240  PD=True  OK
+# 4 n=83 eig need 233  exact bound 232.3561 -> ceil 233  PD=True  OK
+# 5 n=84 eig need 232  exact bound 233.4750 -> ceil 234  PD=True  OK
+# 6 n=84 tri need 232  exact bound 236.9463 -> ceil 237  PD=True  OK
+# 7 n=86 sdp need 230  exact bound 234.6734 -> ceil 235  PD=True  OK
+# 8 n=86 sdp need 230  exact bound 234.1081 -> ceil 235  PD=True  OK
+# 9 n=87 tri need 228  exact bound 227.9998 -> ceil 228  PD=True  OK
+#10 n=88 eig need 228  exact bound 247.4561 -> ceil 248  PD=True  OK
+#11 n=88 eig need 228  exact bound 231.1896 -> ceil 232  PD=True  OK
+#12 n=88 eig need 228  exact bound 231.1896 -> ceil 232  PD=True  OK
+#13 n=88 eig need 228  exact bound 231.0181 -> ceil 232  PD=True  OK
+#14 n=88 sdp need 228  exact bound 233.5995 -> ceil 234  PD=True  OK
+#15 n=89 eig need 227  exact bound 228.5322 -> ceil 229  PD=True  OK
+#16 n=89 sdp need 227  exact bound 228.6338 -> ceil 229  PD=True  OK
+#17 n=89 sdp need 227  exact bound 230.6115 -> ceil 231  PD=True  OK
+#18 n=89 sdp need 227  exact bound 231.0415 -> ceil 232  PD=True  OK
+#19 n=90 eig need 226  exact bound 239.0050 -> ceil 240  PD=True  OK
+#20 n=90 eig need 226  exact bound 239.0050 -> ceil 240  PD=True  OK
+#21 n=90 eig need 226  exact bound 239.0050 -> ceil 240  PD=True  OK
+#22 n=90 eig need 226  exact bound 229.7204 -> ceil 230  PD=True  OK
+#23 n=90 eig need 226  exact bound 239.0050 -> ceil 240  PD=True  OK
+#24 n=91 eig need 225  exact bound 235.4176 -> ceil 236  PD=True  OK
+#25 n=91 eig need 225  exact bound 235.4176 -> ceil 236  PD=True  OK
+#26 n=91 eig need 225  exact bound 224.4082 -> ceil 225  PD=True  OK
+#27 n=91 eig need 225  exact bound 229.1145 -> ceil 230  PD=True  OK
+#28 n=91 eig need 225  exact bound 224.4082 -> ceil 225  PD=True  OK
+#29 n=91 eig need 225  exact bound 224.2434 -> ceil 225  PD=True  OK
+#30 n=91 eig need 225  exact bound 224.2434 -> ceil 225  PD=True  OK
+#31 n=91 sdp need 225  exact bound 229.4167 -> ceil 230  PD=True  OK
+#32 n=92 eig need 224  exact bound 223.7020 -> ceil 224  PD=True  OK
+#33 n=92 eig need 224  exact bound 223.7020 -> ceil 224  PD=True  OK
+#34 n=92 sdp need 224  exact bound 229.9724 -> ceil 230  PD=True  OK
+#35 n=92 eig need 224  exact bound 231.1257 -> ceil 232  PD=True  OK
+#36 n=92 eig need 224  exact bound 232.9941 -> ceil 233  PD=True  OK
+#37 n=92 sdp need 224  exact bound 226.5137 -> ceil 227  PD=True  OK
+#38 n=92 tri need 224  exact bound 229.0381 -> ceil 230  PD=True  OK
+#39 n=92 tri need 224  exact bound 229.4202 -> ceil 230  PD=True  OK
+#40 n=92 sdp need 224  exact bound 240.5391 -> ceil 241  PD=True  OK
+#41 n=92 eig need 224  exact bound 223.9998 -> ceil 224  PD=True  OK
+ALL OK 42 / 42

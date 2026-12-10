@@ -1,0 +1,8 @@
+E: 119 points, 1071 lines, 384 negative; off-points: 136
+section sizes: Counter({315: 136}) | each line in sections: Counter({40: 1071})
+all 136 transvections t_r (r off E) are sign-consistent automorphisms of E
+orbit of p0 under transvections: 136 of 136
+S0: 63 points, 315 lines
+hyperplane sizes: Counter({75: 63}) | each S0 line in hyperplanes: Counter({15: 315})
+64 transvections fix p0; their orbit on S0 points: 63 of 63
+averaging: 40*314 = 12560 < 136*93 = 12648 ; 15*92 = 1380 < 63*22 = 1386
