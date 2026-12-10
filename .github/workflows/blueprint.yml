@@ -1,0 +1,50 @@
+# Builds the web version of the proof blueprint and publishes it with GitHub Pages.
+# Pages must be enabled for the repository with "GitHub Actions" as the source.
+name: Blueprint
+
+on:
+  push:
+    branches: [main]
+    paths: ['lean/blueprint/**', '.github/workflows/blueprint.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install graphviz, kpsewhich and leanblueprint
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y graphviz libgraphviz-dev texlive-binaries
+          pip install leanblueprint
+      - name: Build the web blueprint
+        working-directory: lean/blueprint
+        run: |
+          (cd src && plastex -c plastex.cfg web.tex)
+          python links.py
+          cp blueprint.pdf web/blueprint.pdf
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: lean/blueprint/web
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -24,6 +24,18 @@ Toolchain: Lean `v4.35.0-rc2`, Mathlib at commit `045acef0` (pinned in `lakefile
 
 None of the generated data is trusted. Every property the proof uses is re-evaluated by the kernel, including the sorting of the 37 800 doily keys.
 
+## Blueprint
+
+`blueprint/` is a proof blueprint of the whole paper in the format of [leanblueprint](https://github.com/PatrickMassot/leanblueprint). Every definition and result of the paper is a node of one dependency graph. Of its 36 nodes, the 16 that are formalised name their Lean declarations (45 in all); the others say whether they are proved by hand or by a certified computation, and its last chapter lists what a formalisation of each would need.
+
+| File | Content |
+|---|---|
+| `blueprint/blueprint.pdf` | The blueprint as a PDF |
+| `blueprint/src/content.tex` | Its source: statements, `\uses` dependencies, `\lean` declarations |
+| `blueprint/build.sh` | Builds the web version (with the dependency graph) into `blueprint/web/` and the PDF. Needs `pip install leanblueprint`, graphviz and a TeX installation |
+| `blueprint/links.py` | Points every Lean link of the web version at the defining line of the source on GitHub, and writes `CheckDecls.lean` |
+| `blueprint/CheckDecls.lean` | One `#check` per declaration named in the blueprint: `lake env lean blueprint/CheckDecls.lean` fails if one does not exist |
+
 ## Build
 
 ```shell

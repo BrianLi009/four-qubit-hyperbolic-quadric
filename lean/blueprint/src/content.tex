@@ -1,0 +1,446 @@
+% The blueprint proper. Read by web.tex (plasTeX) and print.tex.
+%
+% Conventions:
+%   \lean{...}   the Lean declarations behind a statement
+%   \leanok      the statement (or, inside a proof, the proof) is checked by the Lean kernel
+%   \uses{...}   the statements a statement or a proof depends on
+% A statement without \leanok is not formalised; \status says how it is established instead.
+
+\chapter{Introduction}
+
+This blueprint accompanies the paper \emph{Contextuality Degrees of the Four-Qubit Pauli Space and Its Quadrics} (arXiv:2610.26465).
+It lists every definition and result of the paper as a node of one dependency graph, and for each node it records how the result is established:
+\begin{itemize}
+\item \textbf{Lean.} The statement and its proof are checked by the Lean~4 kernel. Each such node names its declarations in the Lean development \texttt{lean/QuadricDegree} of the repository, and is green in the dependency graph.
+\item \textbf{Proof by hand.} The proof is in the paper and is not formalised.
+\item \textbf{Certified computation.} The proof rests on a computation whose output is checked by a program written separately from the one that produced it; the blueprint names the certificate and the checker.
+\end{itemize}
+
+\paragraph{What is in Lean.}
+The Lean development proves one theorem of the paper in full: the real four-qubit quadric $Q_0$, a hyperbolic quadric $\Qp(7,2)$, has contextuality degree $315$ (Theorem~\ref{thm:lean_main}).
+It also proves that the signs it uses are those of the products of the $16\times16$ Pauli matrices over $\mathbb C$ (Theorems~\ref{thm:phase_rule} and \ref{thm:context_product}).
+The proof uses only the axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}; it has no \texttt{sorry}, no \texttt{native\_decide} and no added axiom, and its $191$ finite checks are evaluated by the kernel (\texttt{decide +kernel}).
+
+\paragraph{What is not in Lean.}
+Everything else is stated here without a Lean declaration:
+the transport of the theorem to the other $135$ hyperbolic quadrics (Corollary~\ref{cor:allquadrics}),
+the general lemmas on grids and doilies (the Lean proof checks their conclusions directly on the $2520$ doilies it uses),
+the classification of the optimal assignments (Theorem~\ref{thm:dw}),
+the degrees of the elliptic quadric and of the whole space (Theorem~\ref{thm:elliptic}),
+and the results for more qubits (Theorem~\ref{thm:general}, Theorem~\ref{thm:ratio} and Corollary~\ref{cor:fivequbit}).
+Chapter~\ref{chap:todo} says what a formalisation of each would need.
+
+\paragraph{How to read the graph.}
+A green border means that the statement is formalised, a green background that its proof is.
+A blue border or background marks a node that is not formalised although everything it depends on is.
+The numbering of this blueprint is its own; each node gives the name of the corresponding statement of the paper.
+
+\chapter{Pauli observables, contexts and the degree}\label{chap:setting}
+
+Let $V=\F_2^{8}$ with coordinates $(x_0,\dots,x_3\mid z_0,\dots,z_3)$.
+A vector $v$ stands for the four-qubit Pauli observable $P(v)$ whose factor on qubit $i$ is $I$, $X$, $Z$, $Y$ for $(x_i,z_i)=(0,0),(1,0),(0,1),(1,1)$.
+In Lean a vector is a natural number $v<256$: bit $i$ is $x_i$ and bit $i+4$ is $z_i$, and the sum of two vectors is the bitwise exclusive or.
+
+\begin{definition}[Symplectic form]\label{def:symp}
+\lean{Contextuality.Pauli.xbit, Contextuality.Pauli.zbit, Contextuality.Pauli.symp}
+\leanok
+$B(u,v)=\sum_i x_i(u)z_i(v)+z_i(u)x_i(v)\in\F_2$.
+The observables $P(u)$ and $P(v)$ commute exactly when $B(u,v)=0$.
+\end{definition}
+
+\begin{definition}[Quadratic forms and quadrics]\label{def:quadform}
+\uses{def:symp}
+\lean{Contextuality.Pauli.quadForm, Contextuality.Pauli.IsQuadricPoint}
+\leanok
+For $w\in V$ let $Q_w(v)=Q_0(v)+B(w,v)$, where $Q_0(v)=\sum_i x_i(v)z_i(v)$ is the parity of the number of factors $Y$ of $P(v)$.
+The \emph{points of the quadric} $Q_w$ are the nonzero $v$ with $Q_w(v)=0$.
+The quadric is hyperbolic when $Q_0(w)=0$ and elliptic when $Q_0(w)=1$; in particular $Q_0$, the \emph{real quadric}, is hyperbolic, and its $135$ points are the observables with an even number of $Y$'s.
+\end{definition}
+
+\begin{definition}[Phase and sign]\label{def:phase}
+\lean{Contextuality.Pauli.phase1, Contextuality.Pauli.phase, Contextuality.Pauli.negB, Contextuality.Pauli.negBit}
+\leanok
+The \emph{phase exponent} $\varphi(u,v)\in\mathbb Z/4$ is the sum over the four qubits of the single-qubit exponents $\varphi_1$, where $\sigma_a\sigma_b=i^{\varphi_1(a,b)}\sigma_{a+b}$ for the Pauli matrices $\sigma_{00}=I$, $\sigma_{10}=X$, $\sigma_{01}=Z$, $\sigma_{11}=Y$.
+For commuting $u,v$ the \emph{sign} of the triple $\{u,v,u+v\}$ is the bit $s$ with $s=1$ exactly when $\varphi(u,v)=2$.
+\end{definition}
+
+\begin{theorem}[Phase rule]\label{thm:phase_rule}
+\uses{def:phase}
+\lean{Contextuality.Pauli.sigma, Contextuality.Pauli.pauliMat, Contextuality.Pauli.sigma_mul, Contextuality.Pauli.pauliMat_mul}
+\leanok
+For the $16\times16$ complex matrices $P(v)=\sigma_{x_0z_0}\otimes\sigma_{x_1z_1}\otimes\sigma_{x_2z_2}\otimes\sigma_{x_3z_3}$,
+\[P(u)\,P(v)=i^{\varphi(u,v)}\,P(u+v).\]
+\end{theorem}
+\begin{proof}
+\leanok
+The single-qubit rule is a finite check on $2\times2$ matrices; the rule for four qubits follows from the mixed-product property of the Kronecker product.
+\end{proof}
+
+\begin{definition}[Contexts]\label{def:context}
+\uses{def:symp, def:quadform}
+\lean{Contextuality.Pauli.IsContext, Contextuality.Pauli.contexts, Contextuality.Pauli.mem_contexts}
+\leanok
+A \emph{context} (or \emph{line}) of the quadric $Q_w$ is a set $\{a,b,a+b\}$ of three points of $Q_w$ with $B(a,b)=0$.
+In Lean a context is the pair $(a,b)$ with $a<b<a+b$, and the list of all contexts of $Q_w$ is computed by filtering all $256^2$ pairs, so it is not an input of the proof.
+\end{definition}
+
+\begin{theorem}[The sign is the sign of the operator product]\label{thm:context_product}
+\uses{thm:phase_rule, def:context}
+\lean{Contextuality.Pauli.context_product, Contextuality.Pauli.phase_of_context, Contextuality.Pauli.pauliMat_mul_self}
+\leanok
+For every context $\{a,b,a+b\}$ of $Q_0$ with sign $s$,
+\[P(a)\,P(b)\,P(a+b)=(-1)^{s}\,I.\]
+\end{theorem}
+\begin{proof}
+\leanok
+By Theorem~\ref{thm:phase_rule} the product is $i^{\varphi(a,b)}P(a+b)^2=i^{\varphi(a,b)}I$, and the kernel checks that $\varphi(a,b)\in\{0,2\}$ on all $1575$ contexts.
+\end{proof}
+
+\begin{definition}[Assignments, violation, degree]\label{def:degree}
+\uses{def:context, def:phase}
+\lean{Contextuality.Pauli.Violated, Contextuality.Pauli.numViolated, Contextuality.Pauli.degree, Contextuality.Pauli.degree_eq}
+\leanok
+An \emph{assignment} is a map $x$ from the points to $\F_2$; the value $x(p)$ stands for the outcome $(-1)^{x(p)}$ of $P(p)$.
+It \emph{violates} the context $C=\{a,b,a+b\}$ of sign $s(C)$ if $x(a)+x(b)+x(a+b)\ne s(C)$.
+The \emph{contextuality degree} $\dg$ of a set of contexts is the least number of them violated by an assignment.
+In Lean, \texttt{degree w} is this number for the quadric $Q_w$ with all its lines.
+\end{definition}
+
+\begin{lemma}[Re-signing]\label{lem:resign}
+\uses{def:degree}
+Replacing the observable $P(p)$ by $-P(p)$ toggles the sign of every context through $p$, and the assignment that differs from $x$ at $p$ only violates, after the replacement, exactly the contexts that $x$ violates before it.
+So the replacement preserves the degree.
+\end{lemma}
+\begin{proof}
+Each context through $p$ changes its sign and the sum of its three values by one. (Proof by hand; Lemma ``Re-signing'' of the paper.)
+\end{proof}
+
+\begin{lemma}[Clifford transport]\label{lem:clifford}
+\uses{def:degree, lem:resign}
+Let $U$ be a Clifford unitary with $UP(v)U^\dagger=(-1)^{\tau(v)}P(gv)$ for a symplectic map $g$ of $V$.
+If $C=\{u,v,u+v\}$ is a context, then $gC$ has sign $s(C)+\tau(u)+\tau(v)+\tau(u+v)$.
+So $y(gv)=x(v)+\tau(v)$ violates $gC$ exactly when $x$ violates $C$, and $g$ preserves the degree.
+\end{lemma}
+\begin{proof}
+Conjugate $P(u)P(v)P(u+v)=(-1)^{s(C)}I$ by $U$. (Proof by hand; Lemma ``Clifford transport'' of the paper.)
+\end{proof}
+
+\begin{corollary}[All quadrics of one type have the same degree]\label{cor:allquadrics}
+\uses{lem:clifford, def:quadform}
+All $136$ hyperbolic quadrics of $W(7,2)$ have the same contextuality degree, and so do all $120$ elliptic quadrics.
+\end{corollary}
+\begin{proof}
+For $Q_0(r)=0$ the transvection $t_r(v)=v+B(v,r)r$, induced by the Clifford unitary $(I+iP(r))/\sqrt2$, carries $Q_r$ onto $Q_0$.
+For the elliptic quadrics, $\Sp(8,2)$ is transitive on the quadratic forms of a given type, and every symplectic map is induced by a Clifford unitary.
+(Proof by hand. The transported assignments with $315$ violations were also computed for all $135$ quadrics $Q_r\ne Q_0$.)
+\end{proof}
+
+\chapter{Odd sets, grids and doilies}\label{chap:doily}
+
+\begin{lemma}[Odd sets]\label{lem:odd}
+\uses{def:degree}
+\lean{Contextuality.Pauli.exists_violated_of_odd, Contextuality.Pauli.lmask, Contextuality.Pauli.xmask}
+\leanok
+Let $\mathcal F$ be a list of contexts in which every point occurs an even number of times and whose signs have odd sum.
+Then every assignment violates at least one context of $\mathcal F$.
+\end{lemma}
+\begin{proof}
+\leanok
+If no context of $\mathcal F$ were violated, the sum over $\mathcal F$ of $x(a)+x(b)+x(a+b)$ would equal the sum of the signs, which is $1$; but every point occurs an even number of times, so the sum is $0$.
+In Lean a context has a \emph{point mask} (the three bits $a$, $b$, $a+b$ of a number below $2^{256}$), and the hypothesis on the points is that the exclusive or of the masks is $0$.
+The paper's lemma gives an odd number of violated contexts; only ``at least one'' is used.
+\end{proof}
+
+\begin{lemma}[Peres--Mermin parity]\label{lem:mermin}
+\uses{def:phase}
+Let nine Pauli observables $P_{ij}$ form a $3\times3$ grid in which every row and every column is a context and in which $P_{ij}$ and $P_{kl}$ anticommute whenever $i\ne k$ and $j\ne l$.
+Then the six contexts have signs of odd sum.
+\end{lemma}
+\begin{proof}
+The product of the nine observables in row-major order is $\pm I$ with the sign of the rows; reordering it into column-major order exchanges nine pairs, each of which anticommutes, and gives the sign of the columns. (Proof by hand.)
+\end{proof}
+
+A \emph{doily} of a quadric $Q$ is the configuration of the points and lines of $Q$ inside a $5$-dimensional subspace on which $Q$ is nondegenerate: a generalised quadrangle $GQ(2,2)$ with $15$ points and $15$ lines. A \emph{grid} of a doily is a set of nine of its points and six of its lines forming a $GQ(2,1)$.
+
+\begin{lemma}[Non-collinear points of a grid anticommute]\label{lem:collinear}
+\uses{def:symp}
+Let $D$ be a doily of a quadric and $G\subseteq D$ a grid. Two points of $G$ that are not collinear in $G$ anticommute.
+\end{lemma}
+\begin{proof}
+Two points of $D$ commute exactly when they are collinear in $D$. If two points $p,q$ of $G$ that are not collinear in $G$ were collinear in $D$, then $p$ would be collinear with two points of a line of $G$ through $q$, against the axiom of a generalised quadrangle. (Proof by hand.)
+\end{proof}
+
+\begin{lemma}[The ten grids of a doily]\label{lem:sylvester}
+\lean{Contextuality.Pauli.Q8Plus.gridPos, Contextuality.Pauli.Q8Plus.sum_gridPos}
+\leanok
+Label the $15$ lines of $GQ(2,2)$ by $0,\dots,14$. There are ten sets of six lines, the \emph{grid positions}, such that every line lies in exactly four of them.
+\end{lemma}
+\begin{proof}
+\leanok
+In Sylvester's model the points of $GQ(2,2)$ are the $15$ duads and its lines the $15$ synthemes of a six-element set; the ten grids are the ten partitions of the set into two triples.
+In Lean the ten grid positions are a literal list \texttt{gridPos}, and \texttt{sum\_gridPos} is the multiplicity four; that each position is a grid in every doily of the cover is part of Theorem~\ref{thm:gridchk}.
+The paper's lemma is the statement for an arbitrary doily, and adds that two intersecting lines lie in exactly two grids, which is used only for Proposition~\ref{prop:ruling}.
+\end{proof}
+
+\begin{theorem}[Every grid of the cover is an odd set]\label{thm:gridchk}
+\uses{lem:odd, lem:sylvester, def:context}
+\lean{Contextuality.Pauli.Q8Plus.gridOK, Contextuality.Pauli.Q8Plus.gridChk, Contextuality.Pauli.Q8Plus.gridChk_all}
+\leanok
+For each of the $2520$ doilies of the cover of Theorem~\ref{thm:cover}, and each of its ten grids, the six contexts of the grid cover every point an even number of times and have signs of odd sum.
+\end{theorem}
+\begin{proof}
+\leanok
+$26$ kernel evaluations, one per chunk of about $100$ doilies.
+This replaces Lemmas~\ref{lem:mermin} and \ref{lem:collinear} in the Lean proof: instead of the general argument, the conclusion is checked on each of the $25\,200$ grids.
+\end{proof}
+
+\begin{proposition}[A doily has degree at least three]\label{prop:doily}
+\uses{lem:odd, lem:mermin, lem:collinear, lem:sylvester}
+Every doily of a quadric of $W(2N-1,2)$, with the signs inherited from the Pauli operators, has contextuality degree at least $3$.
+If an assignment violates exactly three of its lines, they are pairwise disjoint and form a ruling of one of its grids, and each of the other nine grids contains exactly one of them.
+\end{proposition}
+\begin{proof}
+By Lemmas~\ref{lem:collinear} and \ref{lem:mermin} every grid is an odd set, so by Lemma~\ref{lem:odd} each of the ten grids contains a violated line; a line lies in four grids (Lemma~\ref{lem:sylvester}), so at least $\lceil10/4\rceil=3$ lines are violated.
+(Proof by hand; Proposition on the degree of the doily in the paper. The degree is also $3$ by enumeration on all $40\,320$ doilies of $Q_0$.)
+\end{proof}
+
+\begin{theorem}[Three violated contexts in every doily of the cover]\label{thm:three_le_doily}
+\uses{thm:gridchk, lem:odd, lem:sylvester}
+\lean{Contextuality.Pauli.Q8Plus.viol, Contextuality.Pauli.Q8Plus.three_le_doily}
+\leanok
+Every assignment violates at least three contexts of each of the $2520$ doilies of the cover.
+\end{theorem}
+\begin{proof}
+\leanok
+The Lean form of Proposition~\ref{prop:doily} for the doilies that the proof uses: by Theorem~\ref{thm:gridchk} and Lemma~\ref{lem:odd} each of the ten grids contains a violated context, and by Lemma~\ref{lem:sylvester} the ten grids count every context four times, so $4\cdot(\text{violated contexts})\ge10$.
+\end{proof}
+
+\chapter{The hyperbolic quadric has degree 315}\label{chap:main}
+
+\begin{theorem}[The contexts of the real quadric]\label{thm:contexts}
+\uses{def:context}
+\lean{Contextuality.Pauli.Q8Plus.contexts_eq, Contextuality.Pauli.Q8Plus.ctxOK_all, Contextuality.Pauli.Q8Plus.contexts_length}
+\leanok
+The quadric $Q_0$ has exactly $1575$ contexts, and they are the ones listed in $64$ literal chunks.
+\end{theorem}
+\begin{proof}
+\leanok
+$64$ kernel evaluations compare the filter of Definition~\ref{def:context}, four values of $a$ at a time, with a literal list. Every later check rewrites with this equation instead of recomputing the filter.
+\end{proof}
+
+\begin{theorem}[A cover by doilies]\label{thm:cover}
+\uses{thm:contexts}
+\lean{Contextuality.Pauli.Q8Plus.doilies, Contextuality.Pauli.Q8Plus.numDoilies_eq, Contextuality.Pauli.Q8Plus.sortOK_all, Contextuality.Pauli.Q8Plus.bucketOK_all, Contextuality.Pauli.Q8Plus.keys_perm}
+\leanok
+There is a list of $2520$ doilies of $Q_0$, each a list of $15$ contexts, such that the concatenation of the doilies is a permutation of the list of contexts with every context repeated $24$ times.
+\end{theorem}
+\begin{proof}
+\leanok
+The doilies are data (generated by a script and not trusted).
+The kernel sorts the $37\,800$ context keys by a merge sort whose merges are proved to be permutations of their input, and compares the result, in $64$ buckets, with the contexts of Theorem~\ref{thm:contexts} repeated $24$ times.
+The checks are split into chunks so that the build fits in $2.2$\,GB of memory.
+\end{proof}
+
+\begin{theorem}[Lower bound]\label{thm:lower}
+\uses{thm:cover, thm:three_le_doily}
+\lean{Contextuality.Pauli.Q8Plus.le_numViolated}
+\leanok
+Every assignment violates at least $315$ contexts of $Q_0$.
+\end{theorem}
+\begin{proof}
+\leanok
+Count the pairs (doily of the cover, violated context in it).
+By Theorem~\ref{thm:cover} there are $24\,|\mathcal V|$ of them, where $\mathcal V$ is the set of violated contexts, and by Theorem~\ref{thm:three_le_doily} at least $3\cdot2520$.
+So $|\mathcal V|\ge3\cdot2520/24=315$.
+\end{proof}
+
+\begin{theorem}[Witness]\label{thm:witness}
+\uses{thm:contexts, def:degree}
+\lean{Contextuality.Pauli.Q8Plus.witness, Contextuality.Pauli.Q8Plus.witness_check}
+\leanok
+An explicit assignment violates exactly $315$ contexts of $Q_0$.
+\end{theorem}
+\begin{proof}
+\leanok
+One kernel evaluation on the $1575$ contexts. The assignment is the one printed in the appendix of the paper; the existence of such an assignment was first shown by Muller \emph{et al.}
+\end{proof}
+
+\begin{theorem}[The real quadric has degree 315]\label{thm:lean_main}
+\uses{thm:lower, thm:witness, def:degree}
+\lean{Contextuality.Pauli.Q8Plus.degree_eq_315}
+\leanok
+$\dg Q_0=315$.
+\end{theorem}
+\begin{proof}
+\leanok
+Theorems~\ref{thm:lower} and \ref{thm:witness}.
+\end{proof}
+
+\begin{theorem}[Main theorem]\label{thm:main}
+\uses{thm:lean_main, cor:allquadrics}
+Every hyperbolic quadric $\Qp(7,2)$ of the four-qubit space, with its $1575$ lines as contexts, has contextuality degree exactly $315$.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:lean_main} and Corollary~\ref{cor:allquadrics}.
+The paper also gives the proof by hand that the Lean proof mirrors: the orthogonal group is transitive on the lines by Witt's theorem, so all $40\,320$ doilies cover every line equally often ($384$ times), and Proposition~\ref{prop:doily} gives $|\mathcal V|\ge3\cdot1575/15$.
+\end{proof}
+
+\chapter{The optimal assignments}\label{chap:optimal}
+
+\begin{proposition}[Optimal assignments on a doily]\label{prop:ruling}
+\uses{thm:main, prop:doily}
+Let $x$ be an assignment of a hyperbolic quadric $\Qp(7,2)$ violating exactly $315$ lines.
+Then every one of its $40\,320$ doilies contains exactly three violated lines; they form a ruling of one of the ten grids of the doily, and each of the other nine grids contains exactly one of them.
+Conversely, if a family of doilies covers every line equally often, an assignment violating exactly three lines of every doily of the family is optimal.
+\end{proposition}
+\begin{proof}
+Equality in the double counting of Theorem~\ref{thm:main} forces equality in every doily; then apply Proposition~\ref{prop:doily}. (Proof by hand.)
+\end{proof}
+
+\begin{theorem}[The optimal assignments form one orbit of 240]\label{thm:dw}
+\uses{prop:ruling, lem:clifford, thm:main}
+For the real quadric $Q_0$ there are exactly $240$ sets of lines that are the violated set of an optimal assignment, and each is the violated set of exactly $256$ assignments.
+The $240$ sets form a single orbit of the orthogonal group $\GO^+(8,2)$, and each of them, as a point--line geometry, is isomorphic to the dual polar space $DW(5,2)$.
+\end{theorem}
+\begin{proof}
+Certified computation.
+By Proposition~\ref{prop:ruling} the optimal assignments are the models of a propositional formula (``exactly three violated lines in every doily of the cover''); the correctness of this encoding is a lemma proved by hand.
+A SAT solver enumerates $240$ violated sets, after which the formula is unsatisfiable; that unsatisfiability has a DRAT proof checked by \texttt{drat-trim} and, converted to LRAT, by the verified checker \texttt{cake\_lpr}.
+The orbit of the witness under the $120$ reflections has $240$ elements and coincides with the enumerated list, and an explicit isomorphism with $DW(5,2)$ is checked for each set.
+Scripts and certificates: \texttt{code/} of the repository.
+\end{proof}
+
+\chapter{A lower bound for all quadrics}\label{chap:general}
+
+\begin{theorem}[The doily bound]\label{thm:general}
+\uses{prop:doily, lem:clifford}
+Let $N\ge3$ and let $\mathcal C$ be a hyperbolic quadric $\Qp(2N-1,2)$, an elliptic quadric $\Qm(2N-1,2)$, or the whole space $W(2N-1,2)$, with all its $L$ lines as contexts.
+Then $\dg\mathcal C\ge\lceil L/5\rceil$.
+\end{theorem}
+\begin{proof}
+Every such quadric has doilies, its orthogonal group is transitive on its lines by Witt's theorem, and Proposition~\ref{prop:doily} applies to every doily; the double counting of Theorem~\ref{thm:main} gives $|\mathcal V|\ge3L/15$.
+For the whole space use the doilies of all its quadrics. (Proof by hand.)
+\end{proof}
+
+\chapter{The elliptic quadric and the whole space}\label{chap:elliptic}
+
+Let $E$ be an elliptic quadric $\Qm(7,2)$: $119$ points and $1071$ lines.
+For $Q(v)=1$ the hyperplane $v^\perp$ meets $E$ in a \emph{parabolic section} $S_v$ with $63$ points and $315$ lines, a signed copy of $W(5,2)$; the other $756$ lines each have one point in $S_v$ and two among the $56$ points outside it.
+There are $136$ sections and every line of $E$ lies in $40$ of them.
+
+\begin{theorem}[Upper bounds]\label{thm:ell_upper}
+\uses{def:degree}
+An explicit assignment of $\Qm(7,2)$ violates $315$ of its $1071$ lines, and an explicit assignment of $W(7,2)$ violates $1575$ of its $5355$ lines.
+\end{theorem}
+\begin{proof}
+Evaluation of two assignments (\texttt{code/elliptic/witness\_315.py}, and \texttt{witness\_W72.txt} checked by \texttt{certificate/check\_setup.py}). The values are those of Muller \emph{et al.}
+These two evaluations are within reach of the Lean development as it stands (Chapter~\ref{chap:todo}).
+\end{proof}
+
+\section{First proof: search outside a section}
+
+\begin{lemma}[Splitting at a section]\label{lem:split}
+\uses{def:degree, prop:doily}
+Fix the values $y$ of an assignment on the $56$ points outside $S_v$.
+Each point $a\in S_v$ lies on $12$ lines that leave the section; if $k_a$ of them are violated when $x(a)=0$, the number of violated lines of $E$ is
+\[\sum_{a\in S_v}c_{x(a)}(a)+\bigl|\{\text{violated lines of }S_v\}\bigr|,\qquad c_0(a)=k_a,\quad c_1(a)=12-k_a.\]
+Hence it is at least $f(y)+63$ with $f(y)=\sum_a\min(k_a,12-k_a)$, and only the $y$ with $f(y)\le251$ can give fewer than $315$ violated lines.
+\end{lemma}
+\begin{proof}
+No line that leaves the section contains two of its points. The section has degree at least $63$ because its $336$ linear doilies cover every line $16$ times and each has degree $3$. (Proof by hand.)
+\end{proof}
+
+\begin{proposition}[The search]\label{prop:leaves}
+\uses{lem:split, lem:clifford}
+Up to the symmetries of $E$ that fix $v$ and up to the addition of linear functionals, the assignments $y$ of the outside points with $f(y)\le251$ are $425\,298$ \emph{leaves}, found in $294$ of the $467$ orbits of the $2^{28}$ parity vectors $z$.
+The least value of $f$ is $216$.
+\end{proposition}
+\begin{proof}
+Certified computation: orbit enumeration over all $2^{28}$ vectors $z$ and branch and bound over the $2^{21}$ remaining values.
+The checker (\texttt{code/elliptic/certificate}) rebuilds the configuration from the Pauli matrices, verifies that the symmetries preserve violation, recomputes the $467$ orbits with other generators, and finds the leaves of every orbit representative by brute force.
+\end{proof}
+
+\begin{proposition}[Every leaf is bounded]\label{prop:lagrange}
+\uses{prop:leaves, lem:split, prop:doily}
+For every leaf, every completion to the section violates at least $315$ lines of $E$.
+\end{proposition}
+\begin{proof}
+Certified computation: a Lagrangian bound over the $336$ linear doilies of the section, each minimised over its $2^{15}$ assignments.
+The uniform multipliers settle $409\,368$ leaves; the other $15\,930$ have a certificate with integer multipliers (seven of them with one branching), and the checker recomputes every doily minimum in exact arithmetic.
+\end{proof}
+
+\section{Second proof: the section census}
+
+This is the proof of B.~W.~Jonah, who has priority for the values $315$, $1575$ and $6975$; the paper re-implements it with a separately written checker.
+A \emph{carrier} is an assignment of a section; $n$ denotes its number of violated lines in the section and $F$ the least number of violated lines outside the section over its extensions.
+
+\begin{lemma}[Reduction to carriers]\label{lem:reduction}
+\uses{lem:clifford, def:degree}
+An assignment of $E$ that violates at most $314$ lines violates at most $92$ lines of some section, since $40\cdot314<136\cdot93$.
+The reflections $t_r$ with $Q(r)=1$ preserve $E$ and violation and are transitive on the sections; those fixing $p$ are transitive on the points of $S_p$.
+An assignment of $S_p$ that violates at most $92$ lines violates at most $21$ lines of one of its $63$ hyperplanes, since $15\cdot92<63\cdot22$.
+\end{lemma}
+\begin{proof}
+Averaging and Lemma~\ref{lem:clifford}. (Proof by hand. The checker \texttt{check\_setup.py} recomputes the finite facts.)
+\end{proof}
+
+\begin{proposition}[The census]\label{prop:census}
+\uses{lem:reduction}
+The carriers with $n\le92$ form $42$ orbits, which contain $17\,652\,160$ classes modulo cocycles.
+\end{proposition}
+\begin{proof}
+Certified computation (Jonah): the $2^{25}$ classes of assignments of a hyperplane contain $18\,752$ with at most $21$ violated lines, in $18$ orbits; for each, all $2^{31}$ completions to the section are enumerated without pruning.
+Programs and logs: \texttt{code/elliptic/census}; the checker \texttt{check/check\_census.c} repeats the enumeration with its own code.
+\end{proof}
+
+\begin{proposition}[Completion bounds]\label{prop:completion}
+\uses{prop:census}
+Each of the $42$ orbits has $n+F\ge315$, with equality for exactly two of them ($n=63$, $F=252$ and $n=87$, $F=228$); the other $40$ have $n+F\ge316$.
+\end{proposition}
+\begin{proof}
+Certified computation (Jonah): an extension violates $378-\tfrac14X^{\mathsf T}MX$ outside lines for a symmetric $56\times56$ matrix $M$ and the sign vector $X$ of the outside points.
+For each orbit a rational certificate (a diagonal matrix, and for six orbits triangle multipliers) makes a matrix positive definite and bounds $X^{\mathsf T}MX$; \texttt{check/check\_cert.py} verifies positive definiteness in exact rational arithmetic.
+A fault-injection test confirms that the checker rejects eight kinds of corrupted certificate.
+\end{proof}
+
+\section{The theorem}
+
+\begin{theorem}[The elliptic quadric and the whole space]\label{thm:elliptic}
+\uses{thm:ell_upper, prop:lagrange, prop:completion, cor:allquadrics}
+$\dg\Qm(7,2)=315$ and $\dg W(7,2)=1575$.
+\end{theorem}
+\begin{proof}
+The lower bound $315$ follows from Proposition~\ref{prop:lagrange}, and independently from Lemma~\ref{lem:reduction} and Proposition~\ref{prop:completion}; either suffices.
+Every line of $W(7,2)$ lies in $24$ of the $120$ elliptic quadrics, all of degree $315$ by Corollary~\ref{cor:allquadrics}, so $\dg W(7,2)\ge120\cdot315/24=1575$.
+The upper bounds are Theorem~\ref{thm:ell_upper}.
+\end{proof}
+
+\chapter{More qubits}\label{chap:more}
+
+\begin{theorem}[The bound $5L/17$]\label{thm:ratio}
+\uses{thm:elliptic, lem:clifford, cor:allquadrics}
+Let $\mathcal C$ be an elliptic quadric $\Qm(2N-1,2)$ with $N\ge4$, a hyperbolic quadric $\Qp(2N-1,2)$ with $N\ge5$, or the whole space $W(2N-1,2)$ with $N\ge4$, with $L$ lines.
+Then $\dg\mathcal C\ge\lceil5L/17\rceil$.
+\end{theorem}
+\begin{proof}
+The sections of $\mathcal C$ by the nondegenerate $8$-dimensional subspaces on which the form is elliptic are, after a Clifford transport, elliptic quadrics of $W(7,2)$, of degree $315$ by Theorem~\ref{thm:elliptic}; by Witt's theorem they cover every line equally often, and averaging gives $315L/1071$. (Proof by hand, given Theorem~\ref{thm:elliptic}.)
+\end{proof}
+
+\begin{corollary}[The five-qubit hyperbolic quadric]\label{cor:fivequbit}
+\uses{thm:ratio}
+$\dg\Qp(9,2)=6975$, and in every optimal assignment each of the $19\,840$ elliptic sections contains exactly $315$ violated lines.
+\end{corollary}
+\begin{proof}
+Theorem~\ref{thm:ratio} gives $19\,840\cdot315/896=6975$; the upper bound is the value of Muller \emph{et al.}, attained by an explicit $\mathrm{GL}(5,2)$-invariant configuration (\texttt{code/five\_qubit}).
+\end{proof}
+
+\chapter{What a formalisation of the rest would need}\label{chap:todo}
+
+\begin{itemize}
+\item \textbf{The two upper bounds of Theorem~\ref{thm:ell_upper}.} \texttt{degree w} is already defined for every quadric $Q_w$, so $\dg\Qm(7,2)\le315$ needs only the list of contexts of one elliptic $Q_w$ (as in Theorem~\ref{thm:contexts}) and one kernel evaluation of a witness. The whole space needs a definition of its $5355$ contexts and a second evaluation.
+\item \textbf{Corollary~\ref{cor:allquadrics} for the hyperbolic quadrics.} Either the transvections $t_r$ and their sign corrections, proved once, or $135$ further instances of the proof of Theorem~\ref{thm:lean_main} with generated data.
+\item \textbf{Proposition~\ref{prop:doily} in general.} Sylvester's model and Lemmas~\ref{lem:mermin} and \ref{lem:collinear} for abstract doilies, in place of the checks of Theorem~\ref{thm:gridchk}.
+\item \textbf{Theorem~\ref{thm:dw}.} An LRAT proof of the final unsatisfiability imported into Lean, and the encoding lemma.
+\item \textbf{The lower bound of Theorem~\ref{thm:elliptic}.} The first proof needs a verified checker for $425\,298$ Lagrangian bounds; the second an exhaustive enumeration of $2^{25}+18\cdot2^{31}$ cases and $42$ positive-definiteness checks of size $56$. Neither fits in kernel evaluation as the present proof does; both need a checker verified in Lean and run on the certificate.
+\item \textbf{Theorems~\ref{thm:general} and \ref{thm:ratio}.} Witt's theorem for quadratic forms over $\F_2$ and the Clifford group for $N$ qubits.
+\end{itemize}

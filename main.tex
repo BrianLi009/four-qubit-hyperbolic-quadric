@@ -949,6 +949,11 @@ The formalisation covers the real quadric $Q_0$. The other $135$ hyperbolic quad
 The Lean proof does not formalise the general arguments of \cref{sec:doily}: instead of \cref{lem:collinear,lem:sylvester}, the kernel checks the grid structure and the odd-set property directly on each of the $2520$ doilies it uses. Likewise \cref{thm:general} for other quadrics and other $N$ is not formalised.
 \Cref{thm:dw} is not formalised; its certificate is the DRAT proof of \cref{sec:sat}, checked by \texttt{drat-trim} and by \texttt{cake\_lpr}.
 
+\paragraph{Blueprint.}
+The repository also contains a blueprint of the whole paper (\texttt{lean/blueprint}), in the format of Massot's \texttt{leanblueprint}~\cite{leanblueprint}: every definition and result is a node of one dependency graph, as in \cref{fig:map} but at the level of single lemmas.
+Of its $36$ nodes, the $16$ that are formalised name their Lean declarations, $45$ in all, and a script checks that each of them exists; every other node says whether it is proved by hand or by a certified computation, and names the certificate and its checker.
+The last chapter of the blueprint lists what a formalisation of each remaining result would need.
+
 \section{Computations: encodings, certificates and costs}\label{sec:computations}
 This section is written for readers who want to check or reuse the computations. All of them are in the repository; \cref{tab:costs} lists their running times.
 

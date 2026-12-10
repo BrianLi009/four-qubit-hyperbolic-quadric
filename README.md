@@ -19,10 +19,11 @@ The lower bound has a short proof with no computation: Peres–Mermin parity, Sy
 | `figures/` | The figures of the paper as TikZ files, read by `main.tex`. `make_figures.py` generates the three that show data (violated fractions, the Peres–Mermin square, the Heawood graph) and asserts every fact it draws |
 | `code/` | Python checks of every finite fact in the paper, the witness, and the SAT enumeration of the optimal assignments (see `code/README.md`) |
 | `lean/` | The Lean 4 proof of `degree 0 = 315` and the scripts that generate its data files (see `lean/README.md`) |
+| `lean/blueprint/` | A proof blueprint of the whole paper: one dependency graph of every definition and result, with the Lean declarations of the formalised ones and the certificate and checker of the computer-assisted ones. Read `lean/blueprint/blueprint.pdf`, or build the web version with `sh lean/blueprint/build.sh` |
 
 ## Building the paper (Overleaf or locally)
 
-The paper is the single LaTeX root `main.tex`, with its bibliography `refs.bib`, both at the top level. The only other `.tex` files are the figures in `figures/`, which `main.tex` reads with `\input`; there are no `.cls` or `.sty` files, so Overleaf detects the main document automatically.
+The paper is the single LaTeX root `main.tex`, with its bibliography `refs.bib`, both at the top level. The other `.tex` files at the top level are the figures in `figures/`, which `main.tex` reads with `\input`. The blueprint in `lean/blueprint/src` has its own two root files (`web.tex`, `print.tex`); if Overleaf picks one of them, set the main document to `main.tex` in the project menu.
 
 - **Overleaf:** New Project → Import from GitHub → this repository. Use the default compiler, pdfLaTeX. The `code/` and `lean/` folders come along as ordinary files and do not affect the build.
 - **Locally:** `latexmk -pdf main.tex` (pdfLaTeX + BibTeX), or `tectonic -X compile main.tex`.
