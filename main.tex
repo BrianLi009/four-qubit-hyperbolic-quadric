@@ -81,7 +81,8 @@ The equality case is local: an assignment is optimal exactly when it violates on
 Using this as a SAT encoding, we show that there are exactly $240$ optimal violated sets, one orbit of $\GO^+(8,2)$, each isomorphic to $DW(5,2)$.
 The same argument gives the first lower bounds $\lceil L/5\rceil$ for all quadrics with $L$ lines in $N\ge4$ qubits.
 For the four-qubit elliptic quadric $\Qm(7,2)$ the doily bound is not tight: a computer-assisted search, which combines an orbit enumeration with Lagrangian bounds over doilies, shows that its degree is $315$, a fraction $5/17$ of its $1071$ lines. Averaging over elliptic sections then gives $\dg W(7,2)=1575$ and $\dg\Qp(9,2)=6975$, two further values conjectured from heuristic searches by Muller \emph{et al.}, and the lower bound $\lceil 5L/17\rceil$ for all quadrics with $N\ge5$ and all symplectic spaces with $N\ge4$. The optimum $6975$ is attained by the smallest unsatisfied configuration invariant under the CNOT group $\mathrm{GL}(5,2)$, built on the point--hyperplane incidence graph of $\mathrm{PG}(4,2)$.
-The degree theorem is kernel-checked in Lean~4, and the completeness of the enumeration is certified by a DRAT proof checked by the verified checker \texttt{cake\_lpr}.
+These three values were obtained independently, and shortly before us, by Jonah, with a different computer-assisted proof; we re-implement his proof with a separately written checker, and the two proofs agree.
+The degree theorem for $\Qp(7,2)$ is kernel-checked in Lean~4, and the completeness of the enumeration is certified by a DRAT proof checked by the verified checker \texttt{cake\_lpr}.
 \end{abstract}
 
 \section{Introduction}
@@ -109,6 +110,7 @@ We prove this conjecture and settle several neighbouring cases.
 For the four-qubit hyperbolic quadric we prove that the degree is $315$ and classify the optimal assignments.
 For the four-qubit elliptic quadric and the whole four-qubit space we determine the degrees, $315$ and $1575$.
 From these we obtain the degree $6975$ of the five-qubit hyperbolic quadric and new lower bounds for all larger quadrics and symplectic spaces.
+The three values $315$, $1575$ and $6975$ of the last two sentences were also obtained by Jonah~\cite{JonahAnswers,JonahSection}, independently and shortly before us, by a different computer-assisted proof (\cref{sec:related}); we re-implement and check his proof in \cref{sec:census}.
 \Cref{sec:contributions} lists the contributions one by one, says how each is established, and compares them with what was known (\cref{tab:contributions}).
 
 For the hyperbolic quadric, the proof of the lower bound is short and needs no computation, and we regard this as its main point: a value that resisted solver-based attacks follows from three classical ingredients.
@@ -161,7 +163,7 @@ quadrics, $N\ge5$ & $L$ & upper bounds only~\cite{Muller24} & $\ge\lceil5L/17\rc
 $W(2N-1,2)$, $N\ge5$ & $L$ & $\ge\lceil L/5\rceil$, upper bounds~\cite{Muller24} & $\ge\lceil5L/17\rceil$ (\cref{thm:ratio}) & averaging over $W(7,2)$ \\
 \bottomrule
 \end{tabular}}
-\caption{What was known about each configuration and what this paper establishes. The last four rows rest on the computer-assisted \cref{thm:elliptic}; \cref{tab:general} gives the numbers for $N\le7$.}
+\caption{What was known about each configuration before the first version of this paper, and what this paper establishes. The last four rows rest on the computer-assisted \cref{thm:elliptic}; \cref{tab:general} gives the numbers for $N\le7$. The values for $\Qm(7,2)$, $W(7,2)$ and $\Qp(9,2)$ were obtained independently, and shortly before, by Jonah~\cite{JonahAnswers,JonahSection} (\cref{sec:related,sec:census}).}
 \label{tab:contributions}
 \end{table}
 
@@ -182,6 +184,7 @@ $\dg\Qm(7,2)=315$, the smallest case where the doily bound ($215$) fails, and he
 The proof is a computer-assisted exhaustive search of a new kind: an orbit enumeration on a parabolic section, combined with Lagrangian bounds over doilies.
 Its result is certified: integer Lagrangian multipliers for every case are checked in exact arithmetic by a separately written checker, which rebuilds the signed configuration from Pauli matrices and re-derives the symmetry reduction by brute force.
 An optimum is built on the point--line incidence graph of $\mathrm{PG}(2,2)$ and is invariant under $\mathrm{GL}(3,2)\times C_3$.
+The same values were found independently by Jonah~\cite{JonahAnswers,JonahSection}, whose proof is a census of the assignments of one parabolic section; we re-implement it as a second proof, with its own certificate and checker, and it confirms both his census and our theorem (\cref{sec:census}).
 \item \textbf{Five qubits and beyond} (\cref{thm:ratio,cor:fivequbit,prop:invariant}).
 Averaging over elliptic sections gives $\dg\Qp(9,2)=6975$; in every optimal assignment, each of the $19\,840$ elliptic sections contains exactly $315$ violated lines.
 The optimum is attained by a configuration invariant under the CNOT group $\mathrm{GL}(5,2)$, whose core is the point--hyperplane incidence graph that~\cite{Muller24} conjectured.
@@ -196,6 +199,7 @@ The results are established at three levels of assurance:
 \item C1 is kernel-checked in Lean~4.
 \item The completeness of the enumeration in C2 is certified by a DRAT proof checked by \texttt{drat-trim} and by the verified checker \texttt{cake\_lpr}.
 \item The search behind C4 and C5 comes with a certificate in integer arithmetic, checked by a separately written checker of about $450$ lines (\cref{sec:ellcert}). The checker and the reduction it relies on are not formalised.
+\item The second proof of C4 has a certificate in rational arithmetic and its own separately written checker, which repeats the census with other choices (\cref{sec:census}). It is not formalised either.
 \end{itemize}
 All code is in the repository; \cref{app:computations} gives the commands and \cref{tab:costs} the running times.
 \end{enumerate}
@@ -221,6 +225,20 @@ Muller \emph{et al.}\ enumerated the multi-qubit doilies and showed that every d
 A heuristic search then gave the upper bounds of \cref{tab:general} for four to seven qubits, together with the conjectures that we prove~\cite{Muller24}.
 Saniga \emph{et al.}\ explained the value $63$ by averaging over doilies and showed that the unsatisfied configurations of $W(5,2)$ are classically embedded split Cayley hexagons~\cite{Saniga24hex,Holweck22hex}; Muller and Giorgetti identified an abstract structure that determines the degree of observable-based proofs~\cite{MullerGiorgetti24}, and Muller's thesis collects the algorithmic side~\cite{MullerThesis}.
 Our lower bound uses the same averaging principle as~\cite{Saniga24hex,Muller24}; what is new is that, applied to the doilies of a quadric, it is tight, and that its equality case characterises the optimal assignments.
+
+\paragraph{Concurrent and subsequent work.}
+The first version of this paper (arXiv:2610.26465v1, 19 October 2026) contained the results on the hyperbolic quadric $\Qp(7,2)$ and the bound $\lceil L/5\rceil$; it listed the degrees of $\Qm(7,2)$ and $W(7,2)$, and the question whether $\dg\Qp(9,2)=4743$, as open problems.
+Jonah answered them in two notes dated 20 October 2026~\cite{JonahAnswers,JonahSection}: $\dg\Qm(7,2)=315$, $\dg W(7,2)=1575$ and $\dg\Qp(9,2)=6975$.
+His proof of the first value is computer-assisted and differs from ours.
+He uses the averaging over the $136$ parabolic sections in the opposite direction, to find a section with at most $92$ violated lines; an exhaustive census classifies the assignments of such a section into $42$ orbits, and an exact semidefinite certificate bounds the extensions of each orbit.
+We found \cref{thm:elliptic} independently, by the search over the complement of a section described in \cref{sec:beyond}, and learned of his notes afterwards; the priority for the three values is his.
+The two proofs have no computation in common, so each confirms the other.
+In \cref{sec:census} we re-implement his proof from the definitions, with a separately written checker, and find the same census, orbit by orbit.
+Jonah also classifies the optimal assignments: $391\,680$ classes modulo gauge, forming one orbit, for $\Qm(7,2)$, and, from computations that he describes as exploratory, single orbits of $1\,175\,040$ and $2\,350\,080$ classes for $W(7,2)$ and $\Qp(9,2)$~\cite{JonahAnswers}.
+We have not verified these classifications.
+Donahue~\cite{Donahue26} formalises in Lean~4 a spectral bound, due to Jonah, on the number of satisfied minus violated contexts of an arbitrary set of Pauli observables, with configurations that attain it, and reports a further independent census with integer certificates that reproduces the three values.
+Bodor, Homa, Naszvadi and Koniorczyk~\cite{Bodor26} study nonlocal games built on these configurations, in which the degree determines the classical winning probability, and compute degrees by mixed-integer programming with certificates of optimality; for the four-qubit elliptic quadric they leave the degree between $215$ and $315$, the gap that \cref{thm:elliptic} closes.
+The notes of Jonah and the preprint of Donahue are computer-assisted and, at the time of writing, not peer reviewed; both authors state that their computations were carried out with AI assistants.
 
 \paragraph{SAT solving and formal proof in mathematics.}
 SAT solvers have settled several long-open combinatorial problems, among them the Boolean Pythagorean triples problem~\cite{Heule16}, Schur number five~\cite{Heule18} and the last open dimension of Keller's conjecture~\cite{Brakensiek20}.
@@ -649,6 +667,103 @@ The $14$ points of $U\cup W$ lie on $3$ of its lines, the midpoints on $7$, and 
 
 The proof is the same linear algebra over $\F_2$ as for \cref{prop:invariant}, on the $12$ orbits of $G$ on the lines; there are two invariant configurations with $315$ lines, and an explicit assignment violating the one described is checked.
 
+\subsection{A second proof: the section census}\label{sec:census}
+
+Jonah~\cite{JonahAnswers,JonahSection} proved the lower bound of \cref{thm:elliptic} before us, by a different reduction (\cref{sec:related}).
+We re-implemented his proof from the definitions, without his code, and wrote a separate checker for it.
+This gives a second proof of \cref{thm:elliptic} and an independent confirmation of his census.
+The statements of this subsection are his; the programs, the certificate and the checker are ours.
+
+Let $E$ be the elliptic quadric $Q_c$ with $c=\obs{YIII}$.
+For a point $p$ with $Q_c(p)=1$ let $S_p=p^\perp\cap E$ be the parabolic section, with $63$ points and $315$ lines.
+There are $136$ such points, and every line of $E$ lies in $40$ of the sections.
+Bounding every section from below by its degree $63$ gives no more than $\lceil136\cdot63/40\rceil=215$.
+The census uses the same count in the other direction.
+A \emph{cocycle} of a configuration is a function $g$ from its points to $\F_2$ with $g(a)+g(b)+g(c)=0$ on every line; adding a cocycle to an assignment changes no violated line.
+
+\begin{lemma}[reduction]\label{lem:census}
+\leavevmode
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=*]
+\item An assignment of $E$ that violates at most $314$ lines violates at most $92$ lines of some section, since $40\cdot314<136\cdot93$.
+\item For $Q_c(r)=1$ the transvection $t_r$ preserves $E$. With the sign correction of \cref{lem:clifford} it carries every assignment to one with the same number of violated lines. These $136$ maps are transitive on the sections.
+\item The $63$ of them with $r\perp p$, $r\ne p$, fix $p$. So they preserve $S_p$ and the $56$ points of $E$ outside it, and they are transitive on the points of $S_p$.
+\item The cocycles of $S_p$ form a space of dimension $7$, and each is the restriction of a cocycle of $E$.
+\item Every line of $S_p$ lies in $15$ of the $63$ hyperplanes $u^\perp\cap S_p$, $u\in S_p$, each with $31$ points and $75$ lines. So an assignment of $S_p$ that violates at most $92$ lines violates at most $21$ lines of some hyperplane, since $15\cdot92<63\cdot22$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+In (ii), $Q_c(v+r)=Q_c(v)+Q_c(r)+B(v,r)=Q_c(v)$ when $B(v,r)=1$, so $t_r$ preserves $E$.
+The counts, the transitivity and (iv) are finite statements, which the checker verifies from Pauli matrices; (i) and (v) then follow by averaging.
+\end{proof}
+
+By (i) and (ii) we may assume that the section $S=S_p$ with $p=\obs{XIII}$ has at most $92$ violated lines.
+Following Jonah, call an assignment $\sigma$ of $S$ a \emph{carrier}.
+Let $n(\sigma)$ be its number of violated lines, and $F(\sigma)$ the least number of violated lines, among the $756$ lines of $E$ not in $S$, over all extensions of $\sigma$ to the $56$ outside points.
+Every extension of $\sigma$ violates at least $n(\sigma)+F(\sigma)$ lines.
+Let $\Gamma$ be the group generated by the $63$ maps of (iii) and the cocycles of $S$.
+By (iii) and (iv), $n$ and $F$ are constant on the orbits of $\Gamma$.
+
+\begin{proposition}[Jonah~\cite{JonahSection}; computer-assisted]\label{prop:census}
+The carriers with $n\le92$ form $42$ orbits of $\Gamma$, which contain $17\,652\,160$ classes modulo cocycles.
+\end{proposition}
+\begin{proof}
+By (v) and (iii) it suffices to find the carriers that violate at most $21$ lines of a fixed hyperplane $H=u_0^\perp\cap S$.
+The cocycles of $S$ restrict to $2^6$ functions on $H$, so the assignments of $H$ form $2^{25}$ classes.
+Of these, $18\,752$ violate at most $21$ lines of $H$, and they form $18$ orbits under the maps of (iii) that fix $u_0$.
+Modulo the two cocycles that vanish on $H$, a carrier with a given restriction to $H$ is determined by its values at $31$ of the $32$ points outside $H$.
+For one representative of each of the $18$ orbits we enumerate all $2^{31}$ of these carriers, without pruning; $34\,224$ of them have $n\le92$.
+Their closure under $\Gamma$ consists of $42$ orbits.
+\end{proof}
+
+\begin{proposition}[Jonah~\cite{JonahSection}; computer-assisted]\label{prop:completion}
+Each of the $42$ orbits has $n+F\ge315$.
+Equality holds for exactly two of them: one with $n=63$, $F=252$ and $120$ classes, and one with $n=87$, $F=228$ and $60\,480$ classes.
+The other $40$ orbits have $n+F\ge316$.
+\end{proposition}
+\begin{proof}
+Write $X_a=(-1)^{x(a)}$ for the outside points $a$.
+Each outside line $\{w,a,b\}$ has exactly one point $w$ in $S$, and it is violated exactly when $X_aX_b\ne(-1)^{s+\sigma(w)}$, where $s$ is its sign.
+So an extension violates $378-\tfrac14X^{\mathsf T}MX$ outside lines, where $M$ is the symmetric $56\times56$ matrix whose entry $M_{ab}$ is the sum of $(-1)^{s+\sigma(w)}$ over the lines through $a$ and $b$.
+For three outside points $a,b,c$ and signs with $s_1s_2s_3=1$, the form $T(X)=2(s_1X_aX_b+s_2X_bX_c+s_3X_aX_c)$ is at least $-2$ on sign vectors.
+If $D$ is diagonal, $u_t\ge0$ and $D-M-\sum_tu_tT_t$ is positive definite, then $X^{\mathsf T}MX\le\operatorname{tr}D+2\sum_tu_t=:\beta$ for every sign vector $X$, and so $F\ge\lceil378-\beta/4\rceil$.
+For each orbit representative we give such a certificate with rational entries.
+For $26$ orbits $D$ is a multiple of the identity and there are no triangles (the eigenvalue bound), for $10$ orbits $D$ is a general diagonal matrix, and $6$ orbits need triangle multipliers.
+For the two tight orbits an explicit extension attains the bound.
+\end{proof}
+
+The lower bound of \cref{thm:elliptic} follows.
+An assignment of $E$ with at most $314$ violated lines would have, after the transport of \cref{lem:census}, a carrier in one of the $42$ orbits, and would then violate at least $n+F\ge315$ lines.
+Since also $40\cdot315<136\cdot93$, every optimal assignment has a section whose carrier lies in one of the two tight orbits.
+The orbit with $n=63$ consists of the optimal assignments of the section, a copy of $W(5,2)$, whose violated lines form a split Cayley hexagon~\cite{Saniga24hex}.
+
+\paragraph{The two proofs.}
+Both proofs split the quadric into a parabolic section and its complement, and they work from opposite sides.
+The proof of \cref{thm:elliptic} enumerates the assignments of the $56$ outside points, up to symmetry, and bounds what remains on the section by Lagrangian decomposition over doilies.
+The census enumerates the assignments of the section, which the averaging of \cref{lem:census} restricts to those with $n\le92$, and bounds what remains outside by a semidefinite relaxation.
+They share \cref{lem:clifford} and the gauge, but neither the enumerations nor the bounds have a step in common.
+
+\paragraph{Programs and checker.}
+The census is a C program: an exhaustive enumeration, followed by a breadth-first closure.
+The certificates are computed in floating point with CVXPY and Clarabel~\cite{cvxpy,Clarabel} and then rounded to rationals with denominator $10^6$, with a shift of the diagonal that restores positive definiteness.
+A separately written checker, sharing no code with these programs, reads only the list of the $42$ representatives with their certificates.
+It names the points by Pauli strings, and it rebuilds commutation, the quadric, the lines and their signs from products of $16\times16$ matrices.
+It verifies the following:
+\begin{itemize}[leftmargin=*]
+\item \emph{Reduction.} Every statement of \cref{lem:census}, including the sign rule of \cref{lem:clifford} on all $1071$ lines for each of the $136$ unitaries, and an assignment with $315$ violated lines.
+\item \emph{Census.} The checker repeats the census with another hyperplane ($u_0=\obs{IIIZ}$ instead of $\obs{IXII}$), another gauge normalisation and another enumeration scheme. It again finds $18\,752$ classes in $18$ orbits and $34\,224$ carriers, and it checks that each of these carriers lies in the closure of the $42$ listed representatives under $\Gamma$. It checks that the $42$ orbits are pairwise disjoint, that they have the listed sizes, $17\,652\,160$ classes in all, and that $n$ is constant on each. As a recount, the closure contains $9\,017\,680$ classes with at most $21$ violated lines in $H$, which is the sum over the $18$ orbits of the orbit size times the number of carriers found.
+\item \emph{Certificates.} For each representative the checker rebuilds $M$, checks the conditions on the triangles and the multipliers, checks positive definiteness by exact rational elimination, and evaluates the listed extension. This gives $n+F=315$ for the two tight orbits and $n+F\ge316$ for the other $40$.
+\end{itemize}
+Each of eight faults injected into the list makes the checker fail: a removed, an altered and a repeated representative, a wrong orbit size, a decreased diagonal entry, a negative multiplier, a triangle with the wrong signs, and an altered witness.
+
+All these numbers agree with those of Jonah~\cite{JonahAnswers,JonahSection}: the counts $18\,752$, $18$, $34\,224$, $42$, $17\,652\,160$ and $9\,017\,680$, the size of each of the $42$ orbits, the kind of certificate each orbit needs, and the two tight orbits.
+For each orbit, the best extension found by a local search has exactly the number of violated lines that he reports as the exact minimum.
+
+What remains trusted is \cref{lem:clifford}, the argument of this subsection, and about $700$ lines of Python and C.
+Like \cref{thm:elliptic}, this proof is not formalised.
+The programs of this subsection were written with an AI assistant (Claude, Anthropic), and Jonah reports the same for his notes.
+The implementations are separate, but a misreading of the definitions shared by all of them would not be caught by their agreement.
+The proof of \cref{thm:elliptic} given above does not depend on the census.
+
 \subsection{A lower bound for all larger configurations}
 
 \begin{theorem}\label{thm:ratio}
@@ -815,6 +930,7 @@ This section is written for readers who want to check or reuse the computations.
 \item \emph{\Cref{thm:dw}}: the completeness of the list of $240$ violated sets rests on the SAT encoding of \cref{sec:sat} and on a DRAT proof checked by \texttt{drat-trim} and, as LRAT, by the verified checker \texttt{cake\_lpr}. The orbit, the realisability of each set and the isomorphisms with $DW(5,2)$ are checked by separate code that does not use the SAT solver.
 \item \emph{Remark on quadratic assignments}: an exhaustive search in C.
 \item \emph{\Cref{thm:elliptic}}: an orbit enumeration and branch and bound in C over the parabolic complement, followed by a Lagrangian bound in C for each of the $425\,298$ leaves, whose input is written by Python programs from the signed instance. It is repeated with another vector $v$, other generators and another doily family; the leaves of all $294$ orbits are recounted by a separately written NumPy brute force, the bounds of $1000$ leaves are recomputed by a separately written NumPy program, and the averaging and transport steps are checked by a third program. The bound itself is certified: a separately written checker verifies, in exact integer arithmetic, the symmetry reduction by brute force and integer multipliers for every leaf (\cref{sec:ellcert}).
+\item \emph{The second proof of \cref{thm:elliptic}} (\cref{prop:census,prop:completion}): an unpruned enumeration and a breadth-first closure in C, and semidefinite programs in Python, rounded to rational certificates. A separately written checker repeats the census with another hyperplane and another enumeration scheme, checks that the $42$ listed orbits cover it, and verifies every certificate by exact rational elimination (\cref{sec:census}).
 \item \emph{\Cref{thm:ratio} for $N=5$, \cref{cor:fivequbit,prop:invariant}}: the covering numbers and the sign classes of all elliptic sections, the invariant configurations and their witnesses, by linear algebra over $\F_2$ in Python. The bounds for $N\ge6$ rest on the proof of \cref{thm:ratio} and \cref{thm:elliptic}, not on further computation.
 \end{itemize}
 
@@ -878,6 +994,7 @@ The smaller family is also better: the $2520$ doilies of the Lean proof give a f
 \subsection{Running times}\label{sec:costs}
 All times in \cref{tab:costs} are wall-clock times on a laptop (Apple M3, $8$ cores, $16$\,GB, macOS~14.5), with one thread and at low priority while other programs were running, so they are upper bounds on what a dedicated machine needs.
 Software: Python~3.12.12 with NumPy~2.5.4 and PySAT~1.9 (which bundles CaDiCaL~1.5.3); the standalone CaDiCaL~3.0.1; \texttt{drat-trim} at commit \texttt{2e3b2dc}; \texttt{cake\_lpr} at commit \texttt{a36874a}; Lean~4 v4.35.0-rc2 with Mathlib at commit \texttt{045acef0}.
+The two computations of \cref{sec:census} were run later, with Python~3.15.2, NumPy~2.5.5, CVXPY~1.9.4 and Clarabel~0.11.1.
 
 \begin{table}[ht]
 \centering\small
@@ -912,6 +1029,8 @@ $\dg\Qm(7,2)=315$ (\texttt{elliptic/run\_exact.sh}), leaves of the first run (\t
 \quad checker: signs, witnesses, symmetries, doilies (\texttt{certificate/check\_setup.py}) & Python & under 1\,s \\
 \quad checker: orbit coverage; doily degrees and leaves (\texttt{certificate/check\_cert.c}) & C & 2\,min, 2\,min \\
 \quad checker: bounds of all leaves in integers, $3$ processes & C & 70\,min \\
+second proof: census and certificates (\texttt{elliptic/census/run.sh}), $2$ processes & C, Python, CVXPY & 2\,min \\
+\quad its checker (\texttt{elliptic/census/check/run\_check.sh}), $2$ processes & Python, C & 75\,s \\
 invariant configurations, $N=3,4,5$ (\texttt{five\_qubit/invariant.py}) & Python & under 2\,s \\
 \quad $N=6$ & Python & 10\,s \\
 elliptic sections of $\Qp(9,2)$, resp.\ $\Qm(9,2)$ (\texttt{five\_qubit/sections.py}) & Python & 2\,min, 4\,min \\
@@ -926,14 +1045,14 @@ axiom report & Lean~4 & 15\,s \\
 
 \section{Open problems}\label{sec:open}
 \begin{enumerate}[leftmargin=*]
-\item \emph{A formal proof of \cref{thm:elliptic}.} The bound has an integer certificate, checked by a separately written program, but it is not formalised. A Lean proof would need the reduction to the leaves and a verified checker for $425\,298$ Lagrangian bounds, each a pass over $336$ doilies. A conceptual proof would be better still: is there a family of sub-configurations of ratio $5/17$, whose degree is known, that covers the lines of $\Qm(7,2)$ uniformly?
-\item \emph{Five qubits.} Are the optimal configurations of $\Qp(9,2)$, as for $N=4$, a single orbit, here of the configuration of \cref{prop:invariant}? What is the geometric meaning of its orbit of $6510$ lines? For the elliptic quadric, $5775\le\dg\Qm(9,2)\le7087$.
+\item \emph{A formal proof of \cref{thm:elliptic}.} The bound has an integer certificate, checked by a separately written program, but it is not formalised. A Lean proof would need the reduction to the leaves and a verified checker for $425\,298$ Lagrangian bounds, each a pass over $336$ doilies. The census of \cref{sec:census} may be the easier route: it needs an exhaustive enumeration of $2^{25}+18\cdot2^{31}$ cases, for which Jonah gives LRAT proofs~\cite{JonahAnswers}, and $42$ positive-definiteness checks of size $56$. A conceptual proof would be better still: is there a family of sub-configurations of ratio $5/17$, whose degree is known, that covers the lines of $\Qm(7,2)$ uniformly?
+\item \emph{Five qubits.} Are the optimal configurations of $\Qp(9,2)$, as for $N=4$, a single orbit, here of the configuration of \cref{prop:invariant}? Jonah reports a single orbit of $2\,350\,080$ classes, from exploratory computations~\cite{JonahAnswers}; a certified classification is open. What is the geometric meaning of its orbit of $6510$ lines? For the elliptic quadric, $5775\le\dg\Qm(9,2)\le7087$.
 \item \emph{A conceptual proof of \cref{thm:dw}.} \Cref{prop:ruling} characterises the optimal violated sets by local conditions on doilies. Is there a direct proof that these conditions force a $DW(5,2)$, for instance through the Lagrangian Grassmannian map from the planes of $W(5,2)$ to the points of $\Qp(7,2)$~\cite{Holweck14,Muller24}?
 \item \emph{Higher rank.} The ratio $\dg/L$ of the hyperbolic quadrics jumps from $1/5$ for $N\le4$ to $5/17$ for $N=5$, and the known upper bounds suggest that it keeps growing. Averaging over elliptic sections gives $\dg\Qp(2N+1,2)/L\ge\dg\Qm(2N-1,2)/L'$ for the respective numbers of lines; is this always an equality, with every optimal assignment optimal on every elliptic section, as for $N=3$ ($1/5$) and $N=4$ ($5/17$)? For $N=5$ the best known upper bounds, $7087/19\,635\approx0.361$ and $132\,391/365\,211\approx0.363$, do not match, and equality would require $5\mid\dg\Qm(9,2)$. What is the limit of the ratio?
 \end{enumerate}
 
 \section*{Acknowledgements}
-We thank Metod Saniga for his comments on an earlier version of this paper. In particular, he pointed us to the conjecture of~\cite{Muller24} that the point--hyperplane incidence graph of $\mathrm{PG}(N-1,2)$ underlies the unsatisfied configurations of $\Qp(2N-1,2)$, which led to \cref{prop:invariant}, and he contributed the counting argument of \cref{sec:beyond} on the case $N=5$.
+We thank Metod Saniga for his comments on an earlier version of this paper. In particular, he pointed us to the conjecture of~\cite{Muller24} that the point--hyperplane incidence graph of $\mathrm{PG}(N-1,2)$ underlies the unsatisfied configurations of $\Qp(2N-1,2)$, which led to \cref{prop:invariant}, and he contributed the counting argument of \cref{sec:beyond} on the case $N=5$. He also brought the work of Jonah, Donahue and Bodor \emph{et al.}\ to our attention.
 
 \section*{Code and data availability}
 All scripts, the witness, the SAT certificates and the Lean development are at \repo; \cref{app:computations} lists what each checks.
@@ -979,6 +1098,8 @@ command & reproduces \\
 \texttt{sh elliptic/run\_exact.sh} & \cref{thm:elliptic}, both runs and the separately written checks \\
 \texttt{sh elliptic/certificate/run\_check.sh} & \cref{thm:elliptic}: the certificate and its separately written checker; the witness for $\dg W(7,2)\le1575$ \\
 \texttt{python elliptic/invariant\_elliptic.py}, \texttt{python elliptic/witness\_315.py} & \cref{prop:ellinvariant}; the witness for $\dg\Qm(7,2)\le315$ \\
+\texttt{sh elliptic/census/run.sh} & \cref{prop:census,prop:completion}: the census and the certificates (needs \texttt{cvxpy}) \\
+\texttt{sh elliptic/census/check/run\_check.sh} & the separately written checker of the census and the certificates \\
 \texttt{python invariant.py 5} (in \texttt{five\_qubit}) & \cref{prop:invariant} \\
 \texttt{python sections.py +}, \texttt{python sections.py -} (in \texttt{five\_qubit}) & \cref{thm:ratio} for $N=5$; the $315$ lines per section \\
 \bottomrule
