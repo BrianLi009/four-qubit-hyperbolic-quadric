@@ -25,6 +25,22 @@ import QuadricDegree
 #check @Contextuality.Pauli.numViolated
 #check @Contextuality.Pauli.degree
 #check @Contextuality.Pauli.degree_eq
+#check @Contextuality.Pauli.ph
+#check @Contextuality.Pauli.ph_cocycle
+#check @Contextuality.Pauli.ph_two
+#check @Contextuality.Pauli.ph_swap
+#check @Contextuality.Pauli.tv
+#check @Contextuality.Pauli.quadForm_tv
+#check @Contextuality.Pauli.G
+#check @Contextuality.Pauli.contexts_perm
+#check @Contextuality.Pauli.tauB
+#check @Contextuality.Pauli.negB_tv
+#check @Contextuality.Pauli.pull
+#check @Contextuality.Pauli.numViolated_pull
+#check @Contextuality.Pauli.degree_xor
+#check @Contextuality.Pauli.degree_eq_of_type
+#check @Contextuality.Pauli.card_hyperbolic
+#check @Contextuality.Pauli.card_elliptic
 #check @Contextuality.Pauli.exists_violated_of_odd
 #check @Contextuality.Pauli.lmask
 #check @Contextuality.Pauli.xmask
@@ -47,3 +63,4 @@ import QuadricDegree
 #check @Contextuality.Pauli.Q8Plus.witness
 #check @Contextuality.Pauli.Q8Plus.witness_check
 #check @Contextuality.Pauli.Q8Plus.degree_eq_315
+#check @Contextuality.Pauli.degree_hyperbolic

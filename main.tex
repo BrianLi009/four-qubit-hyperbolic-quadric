@@ -158,7 +158,7 @@ The averaging principle itself is not new. Saniga \emph{et al.}~\cite[\S4.1]{San
 The rounding $\lceil 10/4\rceil=3$ inside each doily is what makes the bound tight: averaging over the $67\,200$ grids of the quadric directly gives only $\lceil1575/6\rceil=263$.
 Beyond the value itself, what the equality case gives is new: a local characterisation of all optimal assignments (\cref{prop:ruling}), which turns the classification of the optima into an easy and certified computation (\cref{thm:dw}), together with a formal proof of the degree.
 
-We formalised the theorem for the real quadric (the observables with an even number of $Y$ factors) in Lean~4 with Mathlib~\cite{Lean4,Mathlib}; the kernel checks every finite fact, and the statement depends only on the standard axioms (\cref{sec:lean}).
+We formalised the theorem in Lean~4 with Mathlib~\cite{Lean4,Mathlib}, first for the real quadric (the observables with an even number of $Y$ factors) and then, by a transvection argument, for all $136$ hyperbolic quadrics; the kernel checks every finite fact, and the statement depends only on the standard axioms (\cref{sec:lean}).
 All code and certificates are available at \repo.
 
 \paragraph{For the formal-methods reader.}
@@ -890,14 +890,18 @@ For all larger quadrics and symplectic spaces, \cref{thm:ratio} bounds the ratio
 This is the four-qubit analogue of the three-qubit picture of~\cite{Saniga24hex}, where the unsatisfied lines of $W(5,2)$ always form a classically embedded split Cayley hexagon.
 
 \section{Formal verification in Lean}\label{sec:lean}
-We formalised the theorem for $Q_0$ in Lean~4 (v4.35.0-rc2) with Mathlib~\cite{Lean4,Mathlib}.
+We formalised \cref{thm:main} in Lean~4 (v4.35.0-rc2) with Mathlib~\cite{Lean4,Mathlib}: first for the real quadric $Q_0$, by kernel computation, and then for every hyperbolic quadric, by a proof without computation.
 The toolchain is the release candidate v4.35.0-rc2 because it is the one required by the Mathlib commit we use (\texttt{045acef0}); both are pinned in the repository (\texttt{lean-toolchain}, \texttt{lake-manifest.json}), so \texttt{lake build} fetches exactly these versions, and the build was reproduced from a fresh checkout on a second machine.
-The final statement is
+The statement for $Q_0$ is
 \begin{center}
 \texttt{theorem degree\_eq\_315 : Contextuality.Pauli.degree 0 = 315}
 \end{center}
-where \texttt{degree w} is the infimum, over all maps $x:\mathbb N\to\mathbb Z/2$, of the number of violated contexts of the quadric $Q_w$.
-\texttt{\#print axioms degree\_eq\_315} reports only \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}: the proof uses no \texttt{sorry}, no added axiom, and in particular no \texttt{native\_decide}, which would trust the compiler and its runtime.
+where \texttt{degree w} is the infimum, over all maps $x:\mathbb N\to\mathbb Z/2$, of the number of violated contexts of the quadric $Q_w$, and the final statement is
+\begin{center}
+\texttt{theorem degree\_hyperbolic (hr : r < 256) (h0 : quadForm 0 r = false) : degree r = 315}
+\end{center}
+The hypothesis $Q_0(r)=0$ says that $Q_r$ is hyperbolic; it holds for $136$ values of $r$ (\texttt{card\_hyperbolic}).
+\texttt{\#print axioms} reports for both only \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}: the proof uses no \texttt{sorry}, no added axiom, and in particular no \texttt{native\_decide}, which would trust the compiler and its runtime.
 
 \paragraph{Definitions.}
 \texttt{Basic.lean} defines points as natural numbers $v<256$ with the encoding of \cref{sec:prelim} (bit $i$ is $x_i$, bit $i+4$ is $z_i$), the symplectic form, the quadratic forms $Q_w$, the phase exponent $\varphi$ as a sum of single-qubit exponents, the contexts as the pairs $(a,b)$ with $a<b<a\oplus b$ satisfying the definition (computed inside Lean by filtering all $256^2$ pairs, so that the list of contexts is not an input), their signs, violation, and the degree.
@@ -925,7 +929,7 @@ We restructured the proof so that no check is large:
 The merge functions are proved to permute their input (\texttt{mergeTree\_perm}) and a lemma on exchanging two \texttt{flatMap}s up to permutation (\texttt{flatMap\_comm\_perm}) glues the chunks, so the correctness of the sorting is never assumed.
 \item Each Lean file imports only the Mathlib modules it needs: importing all of Mathlib alone costs about $4$\,GB of memory.
 \end{itemize}
-The development has $191$ \texttt{decide +kernel} checks. \Cref{tab:lean} lists its files.
+The development has $193$ \texttt{decide +kernel} checks, all but two of them in the proof for $Q_0$. \Cref{tab:lean} lists its files.
 
 \begin{table}[ht]
 \centering\small
@@ -940,19 +944,28 @@ File & lines & build & content \\
 \texttt{Q8PlusData.lean} (generated) & 6\,266 & 55\,s & $2520$ doilies, grid positions, witness \\
 \texttt{Q8PlusContexts.lean} (generated) & 580 & 71\,s & contexts in $64$ chunks; $67$ kernel checks \\
 \texttt{Q8PlusChecks.lean} (generated) & 226 & 276\,s & $120$ kernel checks: cover, sorting, grids \\
+\texttt{Transport.lean} & 616 & 8\,s & \cref{cor:allquadrics}; \texttt{degree\_hyperbolic} \\
 \bottomrule
 \end{tabular}
 \caption{The Lean development. Build times with one thread on the machine of \cref{sec:costs}, Mathlib precompiled; the whole build takes under ten minutes, and the peak memory, reached on \texttt{Q8PlusChecks.lean}, is 2.2\,GB.}
 \label{tab:lean}
 \end{table}
 
-The formalisation covers the real quadric $Q_0$. The other $135$ hyperbolic quadrics follow from \cref{cor:allquadrics}, which we checked by computer but did not formalise.
+\paragraph{From $Q_0$ to all quadrics.}
+\texttt{Transport.lean} proves \cref{cor:allquadrics} for both types: two quadrics $Q_w$, $Q_{w'}$ with $Q_0(w)=Q_0(w')$ have the same degree (\texttt{degree\_eq\_of\_type}).
+The proof is the transvection argument of \cref{sec:prelim}, for $u=w+w'$, which is singular for $Q_w$.
+It shows that $t_u$ is a bijection from the lines of $Q_w$ to those of $Q_{w+u}$, and that the signs transform as in \cref{lem:clifford}, $s(t_ua,t_ub)=s(a,b)+\tau(a)+\tau(b)+\tau(a+b)$, where $\tau(v)=1$ exactly when $B(v,u)=1$ and $\varphi(u,v)=1$.
+The unitary $(I+iP(u))/\sqrt2$ does not appear: the sign rule is derived from three identities for the phase exponent in $\mathbb Z/4$, each proved one qubit at a time, namely the cocycle identity $\varphi(u,v)+\varphi(u+v,w)=\varphi(v,w)+\varphi(u,v+w)$ (associativity), $2\varphi(u,v)=2B(u,v)$, and $\varphi(u,v)=\varphi(v,u)+2B(u,v)$.
+A first attempt, which checked the sign rule in the kernel on the $1575$ lines for each of the $135$ transvections, was abandoned: it would have taken more than an hour, whereas the algebraic proof builds in eight seconds.
+The same file therefore reduces the elliptic case to a single quadric, although \cref{thm:elliptic} itself is not formalised.
+
+What remains outside Lean is the following.
 The Lean proof does not formalise the general arguments of \cref{sec:doily}: instead of \cref{lem:collinear,lem:sylvester}, the kernel checks the grid structure and the odd-set property directly on each of the $2520$ doilies it uses. Likewise \cref{thm:general} for other quadrics and other $N$ is not formalised.
 \Cref{thm:dw} is not formalised; its certificate is the DRAT proof of \cref{sec:sat}, checked by \texttt{drat-trim} and by \texttt{cake\_lpr}.
 
 \paragraph{Blueprint.}
 We also wrote a blueprint of the whole paper (\cref{fig:blueprint,app:blueprint}), in the format of Massot's \texttt{leanblueprint}~\cite{leanblueprint} (source in \texttt{lean/blueprint}): every definition and result is a node of one dependency graph, as in \cref{fig:map} but at the level of single lemmas.
-Of its $36$ nodes, the $16$ that are formalised name their Lean declarations, $45$ in all, and a script checks that each of them exists; every other node says whether it is proved by hand or by a certified computation, and names the certificate and its checker.
+Of its $38$ nodes, the $20$ that are formalised name their Lean declarations, $62$ in all, and a script checks that each of them exists; every other node says whether it is proved by hand or by a certified computation, and names the certificate and its checker.
 The last chapter of the blueprint lists what a formalisation of each remaining result would need.
 \Cref{fig:blueprint} shows the graph.
 
@@ -969,7 +982,7 @@ This section is written for readers who want to check or reuse the computations.
 \subsection{What is computed, and who checks it}
 \begin{itemize}[leftmargin=*]
 \item \emph{Finite facts used in the proofs} (numbers of quadrics, points, lines and signs; the doilies, their grids and multiplicities; the witness): computed by one Python program, recomputed by a second one written separately, and, for $Q_0$, re-evaluated by the Lean kernel. The signs are computed both from the phase rule and from $16\times16$ matrix products.
-\item \emph{\Cref{thm:main}}: the lower bound is a proof by hand (\cref{sec:doily,sec:main}); the upper bound is the evaluation of the witness on $1575$ lines. Both are kernel-checked in Lean for $Q_0$.
+\item \emph{\Cref{thm:main}}: the lower bound is a proof by hand (\cref{sec:doily,sec:main}); the upper bound is the evaluation of the witness on $1575$ lines. Both are kernel-checked in Lean for $Q_0$, and the transport to every hyperbolic quadric is proved in Lean.
 \item \emph{\Cref{thm:dw}}: the completeness of the list of $240$ violated sets rests on the SAT encoding of \cref{sec:sat} and on a DRAT proof checked by \texttt{drat-trim} and, as LRAT, by the verified checker \texttt{cake\_lpr}. The orbit, the realisability of each set and the isomorphisms with $DW(5,2)$ are checked by separate code that does not use the SAT solver.
 \item \emph{Remark on quadratic assignments}: an exhaustive search in C.
 \item \emph{\Cref{thm:elliptic}}: an orbit enumeration and branch and bound in C over the parabolic complement, followed by a Lagrangian bound in C for each of the $425\,298$ leaves, whose input is written by Python programs from the signed instance. It is repeated with another vector $v$, other generators and another doily family; the leaves of all $294$ orbits are recounted by a separately written NumPy brute force, the bounds of $1000$ leaves are recomputed by a separately written NumPy program, and the averaging and transport steps are checked by a third program. The bound itself is certified: a separately written checker verifies, in exact integer arithmetic, the symmetry reduction by brute force and integer multipliers for every leaf (\cref{sec:ellcert}).
@@ -1153,8 +1166,8 @@ Every script exits with a non-zero status if a check fails.
 
 \section{Proof blueprint}\label{app:blueprint}
 This appendix gives the blueprint of \cref{sec:lean} in full: for every node of the dependency graph of \cref{fig:blueprint}, \cref{tab:blueprint} says how it is established.
-Of the $36$ nodes, $16$ are checked by the Lean kernel, $14$ are proved by hand, and $6$ rest on a computation whose result is checked by a separately written program.
-Nodes $1$--$7$ are the definitions of \cref{sec:prelim} as they are stated in Lean, with the two facts that tie the signs to the Pauli matrices; nodes $15$ and $17$--$22$ are the steps of the Lean proof of \cref{thm:main} for $Q_0$, where $15$ and $17$ replace the general statements $12$, $13$ and $16$ by checks on the $2520$ doilies of the cover.
+Of the $38$ nodes, $20$ are checked by the Lean kernel, $12$ are proved by hand, and $6$ rest on a computation whose result is checked by a separately written program.
+Nodes $1$--$7$ are the definitions of \cref{sec:prelim} as they are stated in Lean, with the two facts that tie the signs to the Pauli matrices; nodes $17$ and $19$--$24$ are the steps of the Lean proof of \cref{thm:main} for $Q_0$, where $17$ and $19$ replace the general statements $14$, $15$ and $18$ by checks on the $2520$ doilies of the cover; nodes $10$--$12$ carry the theorem to all quadrics of the same type, which gives node $25$.
 The figure and the table are generated from the source of the blueprint (\texttt{figures/make\_blueprint.py}), which is also available with full statements, proof sketches and an interactive version of the graph at \url{https://brianli009.github.io/four-qubit-hyperbolic-quadric/}, and as \texttt{lean/blueprint/blueprint.pdf}.
 
 \input{figures/tab_blueprint.tex}

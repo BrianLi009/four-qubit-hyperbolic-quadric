@@ -4,3 +4,7 @@
 'Contextuality.Pauli.Q8Plus.contexts_length' depends on axioms: [propext, Quot.sound]
 'Contextuality.Pauli.context_product' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Contextuality.Pauli.pauliMat_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Contextuality.Pauli.degree_hyperbolic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Contextuality.Pauli.numViolated_pull' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Contextuality.Pauli.card_hyperbolic' depends on axioms: [propext]
+'Contextuality.Pauli.degree_eq_of_type' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -9,7 +9,7 @@ This repository contains the paper, the code and the Lean proof for the followin
 - **Five qubits.** **deg Q⁺(9,2) = 6975**, so the doily bound 4743 is far from tight. The optimum is attained by the smallest unsatisfied configuration invariant under the CNOT group GL(5,2), built on the point–hyperplane incidence graph of PG(4,2), and every optimal assignment violates exactly 315 lines in each of the 19 840 elliptic sections.
 - **Physics.** The 1575 contexts give a state-independent noncontextuality inequality: the classical bound is exactly 945 and the quantum value is 1575.
 
-The lower bound has a short proof with no computation: Peres–Mermin parity, Sylvester's model of GQ(2,2) and Witt's theorem. The theorem for the real quadric, i.e. the observables with an even number of Y's, is kernel-checked in Lean 4.
+The lower bound has a short proof with no computation: Peres–Mermin parity, Sylvester's model of GQ(2,2) and Witt's theorem. The theorem is kernel-checked in Lean 4 for all 136 hyperbolic quadrics: by computation for the real quadric (the observables with an even number of Y's), and by a transvection argument for the others.
 
 ## Layout
 
@@ -18,7 +18,7 @@ The lower bound has a short proof with no computation: Peres–Mermin parity, Sy
 | `main.tex`, `refs.bib` | The paper (build with `tectonic -X compile main.tex`, or with pdflatex + bibtex) |
 | `figures/` | The figures of the paper as TikZ files, read by `main.tex`. `make_figures.py` generates the three that show data (violated fractions, the Peres–Mermin square, the Heawood graph) and asserts every fact it draws. `make_blueprint.py` generates the appendix "Proof blueprint" (dependency graph and table) from the blueprint source; it needs graphviz |
 | `code/` | Python checks of every finite fact in the paper, the witness, and the SAT enumeration of the optimal assignments (see `code/README.md`) |
-| `lean/` | The Lean 4 proof of `degree 0 = 315` and the scripts that generate its data files (see `lean/README.md`) |
+| `lean/` | The Lean 4 proof that every hyperbolic quadric has degree 315 (`degree_hyperbolic`), and the scripts that generate its data files (see `lean/README.md`) |
 | `lean/blueprint/` | A proof blueprint of the whole paper: one dependency graph of every definition and result, with the Lean declarations of the formalised ones and the certificate and checker of the computer-assisted ones. Online, with the interactive dependency graph: <https://brianli009.github.io/four-qubit-hyperbolic-quadric/>. Also `lean/blueprint/blueprint.pdf`, and Appendix C of the paper. Build with `sh lean/blueprint/build.sh` |
 
 ## Building the paper (Overleaf or locally)
