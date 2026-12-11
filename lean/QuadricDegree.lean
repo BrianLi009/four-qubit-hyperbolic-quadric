@@ -10,3 +10,5 @@ import QuadricDegree.WholeSpaceDefs
 import QuadricDegree.EllipticData
 import QuadricDegree.WholeSpaceData
 import QuadricDegree.Elliptic
+import QuadricDegree.Mermin
+import QuadricDegree.Sylvester

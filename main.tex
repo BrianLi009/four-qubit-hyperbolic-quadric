@@ -929,7 +929,7 @@ We restructured the proof so that no check is large:
 The merge functions are proved to permute their input (\texttt{mergeTree\_perm}) and a lemma on exchanging two \texttt{flatMap}s up to permutation (\texttt{flatMap\_comm\_perm}) glues the chunks, so the correctness of the sorting is never assumed.
 \item Each Lean file imports only the Mathlib modules it needs: importing all of Mathlib alone costs about $4$\,GB of memory.
 \end{itemize}
-The development has $399$ \texttt{decide +kernel} checks: $191$ in the proof for $Q_0$, $2$ in the transport and $206$ for the elliptic quadric and the whole space. \Cref{tab:lean} lists its files.
+The development has $403$ \texttt{decide +kernel} checks: $191$ in the proof for $Q_0$, $2$ in the transport, $206$ for the elliptic quadric and the whole space, and $4$ for the doily in Sylvester's labelling. \Cref{tab:lean} lists its files.
 
 \begin{table}[ht]
 \centering\small
@@ -949,9 +949,11 @@ File & lines & build & content \\
 \texttt{EllipticData.lean} (generated) & 542 & 40\,s & $1071$ contexts of $Q_{17}$, witness; $67$ kernel checks \\
 \texttt{WholeSpaceData.lean} (generated) & 955 & 37\,s & $5355$ contexts of $W(7,2)$, witness; $67$ kernel checks \\
 \texttt{Elliptic.lean} & 330 & 203\,s & upper bounds; \texttt{sum\_elliptic}; \texttt{degreeW\_eq} \\
+\texttt{Mermin.lean} & 208 & 19\,s & \cref{lem:mermin} \\
+\texttt{Sylvester.lean} (generated) & 674 & 55\,s & \cref{prop:doily} in Sylvester's labelling \\
 \bottomrule
 \end{tabular}
-\caption{The Lean development. Build times with one thread on the machine of \cref{sec:costs}, Mathlib precompiled; the whole build takes about fourteen minutes. The peak memory is 2.2\,GB for the proof of \cref{thm:main} (on \texttt{Q8PlusChecks.lean}) and 2.9\,GB overall (on \texttt{Elliptic.lean}).}
+\caption{The Lean development. Build times with one thread on the machine of \cref{sec:costs}, Mathlib precompiled; the whole build takes about fifteen minutes. The peak memory is 2.2\,GB for the proof of \cref{thm:main} (on \texttt{Q8PlusChecks.lean}) and 2.9\,GB overall (on \texttt{Elliptic.lean}).}
 \label{tab:lean}
 \end{table}
 
@@ -981,12 +983,17 @@ So the only part of \cref{thm:elliptic} that the kernel does not check is \textt
 The computations write the vectors with the two halves of the coordinates exchanged; this is a Hadamard gate on every qubit, which preserves the degree by \cref{lem:clifford}.
 
 What remains outside Lean is the following.
-The Lean proof does not formalise the general arguments of \cref{sec:doily}: instead of \cref{lem:collinear,lem:sylvester}, the kernel checks the grid structure and the odd-set property directly on each of the $2520$ doilies it uses. Likewise \cref{thm:general} for other quadrics and other $N$ is not formalised.
+The proof of \texttt{degree\_eq\_315} does not use the general arguments of \cref{sec:doily}: instead of \cref{lem:collinear,lem:sylvester}, the kernel checks the grid structure and the odd-set property directly on each of the $2520$ doilies it uses.
+The general arguments are formalised separately, for four qubits.
+\texttt{Mermin.lean} proves \cref{lem:mermin} (\texttt{mermin}), from the decomposition $\varphi(u,v)=\gamma(u)+\gamma(v)-\gamma(u+v)+2\beta(u,v)$ of the phase exponent, where $\gamma$ counts the factors $Y$ and $\beta(u,v)=\sum_iz_i(u)x_i(v)$.
+\texttt{Sylvester.lean} proves the first statement of \cref{prop:doily} for a doily given in Sylvester's labelling (\texttt{three\_le\_sylvester}): if $f$ maps the duads to observables so that disjoint duads give commuting observables whose product is the observable of the third duad, and duads with a common element give anticommuting observables, then every assignment violates at least three of the fifteen lines.
+Its two kernel evaluations range over Boolean variables only, and its hypotheses are checked for one doily, so they are satisfiable.
+Not formalised are \cref{lem:collinear}, that every doily of a quadric has such a labelling, the statement of \cref{prop:doily} on rulings, and \cref{thm:general} for other $N$.
 \Cref{thm:dw} is not formalised; its certificate is the DRAT proof of \cref{sec:sat}, checked by \texttt{drat-trim} and by \texttt{cake\_lpr}.
 
 \paragraph{Blueprint.}
 We also wrote a blueprint of the whole paper (\cref{fig:blueprint,app:blueprint}), in the format of Massot's \texttt{leanblueprint}~\cite{leanblueprint} (source in \texttt{lean/blueprint}): every definition and result is a node of one dependency graph, as in \cref{fig:map} but at the level of single lemmas.
-Of its $41$ nodes, the $24$ that are formalised name their Lean declarations, $80$ in all, and a script checks that each of them exists; every other node says whether it is proved by hand or by a certified computation, and names the certificate and its checker.
+Of its $42$ nodes, the $26$ that are formalised name their Lean declarations, $92$ in all, and a script checks that each of them exists; every other node says whether it is proved by hand or by a certified computation, and names the certificate and its checker.
 The last chapter of the blueprint lists what a formalisation of each remaining result would need.
 \Cref{fig:blueprint} shows the graph.
 
@@ -1112,7 +1119,7 @@ invariant configurations, $N=3,4,5$ (\texttt{five\_qubit/invariant.py}) & Python
 \quad $N=6$ & Python & 10\,s \\
 elliptic sections of $\Qp(9,2)$, resp.\ $\Qm(9,2)$ (\texttt{five\_qubit/sections.py}) & Python & 2\,min, 4\,min \\
 simulated annealing on $\Qp(9,2)$, $4$ restarts of $2\cdot10^7$ steps (\texttt{five\_qubit/anneal.c}) & C & 8\,s \\
-Lean build, all files (Mathlib precompiled) & Lean~4 & about 14\,min \\
+Lean build, all files (Mathlib precompiled) & Lean~4 & about 15\,min \\
 axiom report & Lean~4 & 15\,s \\
 \bottomrule
 \end{tabular}}
@@ -1187,8 +1194,8 @@ Every script exits with a non-zero status if a check fails.
 
 \section{Proof blueprint}\label{app:blueprint}
 This appendix gives the blueprint of \cref{sec:lean} in full: for every node of the dependency graph of \cref{fig:blueprint}, \cref{tab:blueprint} says how it is established.
-Of the $41$ nodes, $24$ are checked by the Lean kernel, $12$ are proved by hand, and $5$ rest on a computation whose result is checked by a separately written program.
-Nodes $1$--$7$ are the definitions of \cref{sec:prelim} as they are stated in Lean, with the two facts that tie the signs to the Pauli matrices; nodes $17$ and $19$--$24$ are the steps of the Lean proof of \cref{thm:main} for $Q_0$, where $17$ and $19$ replace the general statements $14$, $15$ and $18$ by checks on the $2520$ doilies of the cover; nodes $10$--$12$ carry the theorem to all quadrics of the same type, which gives node $25$; nodes $29$--$32$ are the formalised part of \cref{thm:elliptic}, whose remaining input is the lower bound established by nodes $33$--$35$ and, independently, $36$--$38$.
+Of the $42$ nodes, $26$ are checked by the Lean kernel, $11$ are proved by hand, and $5$ rest on a computation whose result is checked by a separately written program.
+Nodes $1$--$7$ are the definitions of \cref{sec:prelim} as they are stated in Lean, with the two facts that tie the signs to the Pauli matrices; nodes $17$ and $20$--$25$ are the steps of the Lean proof of \cref{thm:main} for $Q_0$, where $17$ and $20$ replace the general statements $15$ and $18$ by checks on the $2520$ doilies of the cover; nodes $14$ and $19$ are the general statements that Lean proves for four qubits; nodes $10$--$12$ carry the theorem to all quadrics of the same type, which gives node $26$; nodes $30$--$33$ are the formalised part of \cref{thm:elliptic}, whose remaining input is the lower bound established by nodes $34$--$36$ and, independently, $37$--$39$.
 The figure and the table are generated from the source of the blueprint (\texttt{figures/make\_blueprint.py}), which is also available with full statements, proof sketches and an interactive version of the graph at \url{https://brianli009.github.io/four-qubit-hyperbolic-quadric/}, and as \texttt{lean/blueprint/blueprint.pdf}.
 
 \input{figures/tab_blueprint.tex}
