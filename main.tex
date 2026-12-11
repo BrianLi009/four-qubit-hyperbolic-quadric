@@ -985,15 +985,17 @@ Without the hypothesis, Lean proves the two upper bounds: \texttt{degree\_ellipt
 For the step from the quadric to the whole space it proves that every line of $W(7,2)$ lies in exactly $24$ elliptic quadrics, so that the violated lines of the $120$ quadrics add up to $24$ times those of $W(7,2)$ (\texttt{sum\_elliptic}).
 The count is a kernel evaluation over $5355\cdot256$ pairs; to make it fast, the quadratic form is evaluated by bit operations, which are checked against its definition on all $256^2$ pairs.
 So the only part of \cref{thm:elliptic} that the kernel does not check is \texttt{EllipticLowerBound}, which is the certified computation of \cref{sec:elliptic} and, independently, of \cref{sec:census}.
+The computations write the vectors with the two halves of the coordinates exchanged; this is a Hadamard gate on every qubit, which preserves the degree by \cref{lem:clifford}.
+
 \texttt{Sections.lean} takes the hypothesis one step further, along the second proof: it formalises parts (i) and (ii) of \cref{lem:census}, and so derives \texttt{EllipticLowerBound} from the statement that every assignment with at most $92$ violated lines in the one section $S_{17}$ violates at least $315$ lines (\texttt{ellipticLowerBound\_of\_section}).
 For this it proves that every line of $Q_{17}$ lies in exactly $40$ of the $136$ sections, that the reflections $t_r$ with $Q_{17}(r)=1$ preserve the number of violated lines, with the sign correction of \texttt{Transport.lean}, and move the section of $q$ to the section of $t_rq$, and that at most two reflections move any section to $S_{17}$.
 \texttt{Hyperplane.lean} formalises parts (iii) to (v) in the same way: every line of $S_{17}$ lies in exactly $15$ of its $63$ hyperplanes, the reflections with $r\perp17$ fix $S_{17}$ and connect its hyperplanes, and adding a linear functional to an assignment changes no violated line.
 So \texttt{EllipticLowerBound} follows from the statement that every assignment with at most $21$ violated lines in one hyperplane $H$ of $S_{17}$, and at most $92$ in $S_{17}$, violates at least $315$ lines (\texttt{ellipticLowerBound\_of\_hyperplane}).
 This is the point where the enumeration of the census starts.
+
 What is left is the census itself and the completion bounds (\cref{prop:census,prop:completion}): $2^{25}$ classes of assignments of $H$, $18\cdot2^{31}$ completions, and $42$ positive-definiteness certificates.
 These are beyond kernel evaluation; a formal proof needs a checker that is proved correct in Lean and run as compiled code, which adds the Lean compiler to the trusted base.
 An unverified prototype in the repository (\texttt{lean/checker}) shows that this is feasible: compiled Lean finds the $18\,752$ classes of the first stage in under a second, and the second stage would take about half an hour on one core.
-The computations write the vectors with the two halves of the coordinates exchanged; this is a Hadamard gate on every qubit, which preserves the degree by \cref{lem:clifford}.
 
 What remains outside Lean is the following.
 The proof of \texttt{degree\_eq\_315} does not use the general arguments of \cref{sec:doily}: instead of \cref{lem:collinear,lem:sylvester}, the kernel checks the grid structure and the odd-set property directly on each of the $2520$ doilies it uses.
