@@ -15,3 +15,8 @@ import QuadricDegree
 #print axioms Contextuality.Pauli.numViolated_pull
 #print axioms Contextuality.Pauli.card_hyperbolic
 #print axioms Contextuality.Pauli.degree_eq_of_type
+#print axioms Contextuality.Pauli.degree_elliptic_le
+#print axioms Contextuality.Pauli.degreeW_le
+#print axioms Contextuality.Pauli.sum_elliptic
+#print axioms Contextuality.Pauli.degree_elliptic_eq
+#print axioms Contextuality.Pauli.degreeW_eq

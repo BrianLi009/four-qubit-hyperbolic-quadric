@@ -9,7 +9,7 @@ This repository contains the paper, the code and the Lean proof for the followin
 - **Five qubits.** **deg Q⁺(9,2) = 6975**, so the doily bound 4743 is far from tight. The optimum is attained by the smallest unsatisfied configuration invariant under the CNOT group GL(5,2), built on the point–hyperplane incidence graph of PG(4,2), and every optimal assignment violates exactly 315 lines in each of the 19 840 elliptic sections.
 - **Physics.** The 1575 contexts give a state-independent noncontextuality inequality: the classical bound is exactly 945 and the quantum value is 1575.
 
-The lower bound has a short proof with no computation: Peres–Mermin parity, Sylvester's model of GQ(2,2) and Witt's theorem. The theorem is kernel-checked in Lean 4 for all 136 hyperbolic quadrics: by computation for the real quadric (the observables with an even number of Y's), and by a transvection argument for the others.
+The lower bound has a short proof with no computation: Peres–Mermin parity, Sylvester's model of GQ(2,2) and Witt's theorem. The theorem is kernel-checked in Lean 4 for all 136 hyperbolic quadrics: by computation for the real quadric (the observables with an even number of Y's), and by a transvection argument for the others. For the elliptic quadric and the whole space, Lean proves the upper bounds 315 and 1575 and derives both exact values from one hypothesis, the lower bound for a single elliptic quadric, which is the certified computation.
 
 ## Layout
 
@@ -51,7 +51,7 @@ cd five_qubit
 ../../.venv/bin/python sections.py +          # deg Q+(9,2) >= 6975 by averaging over 19 840 sections (2 minutes)
 ```
 
-Lean (about 10 minutes and under 3 GB on a laptop, after downloading the Mathlib cache):
+Lean (about 14 minutes and under 3 GB on a laptop, after downloading the Mathlib cache):
 
 ```shell
 cd lean
