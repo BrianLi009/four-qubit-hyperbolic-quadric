@@ -19,14 +19,14 @@ It lists every definition and result of the paper as a node of one dependency gr
 \paragraph{What is in Lean.}
 The Lean development proves the main theorem of the paper in full: every hyperbolic quadric $\Qp(7,2)$ of the four-qubit space has contextuality degree $315$ (Theorem~\ref{thm:main}).
 It does so in two steps: the real quadric $Q_0$ has degree $315$ (Theorem~\ref{thm:lean_main}), and any two quadrics of the same type have the same degree (Corollary~\ref{cor:allquadrics}), which also covers the $120$ elliptic quadrics.
-For the elliptic quadric and the whole space it proves the upper bounds $315$ and $1575$, and that both exact values follow from one hypothesis, the lower bound for a single elliptic quadric (Theorem~\ref{thm:elliptic_cond}).
+For the elliptic quadric and the whole space it proves the upper bounds $315$ and $1575$, and that both exact values follow from one hypothesis, the lower bound for a single elliptic quadric (Theorem~\ref{thm:elliptic_cond}), which it reduces further to a statement about one section (Theorem~\ref{thm:section_reduction}).
 It also proves that the signs it uses are those of the products of the $16\times16$ Pauli matrices over $\mathbb C$ (Theorems~\ref{thm:phase_rule} and \ref{thm:context_product}).
-The proof uses only the axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}; it has no \texttt{sorry}, no \texttt{native\_decide} and no added axiom, and its $403$ finite checks are evaluated by the kernel (\texttt{decide +kernel}).
+The proof uses only the axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}; it has no \texttt{sorry}, no \texttt{native\_decide} and no added axiom, and its $475$ finite checks are evaluated by the kernel (\texttt{decide +kernel}).
 
 \paragraph{What is not in Lean.}
 Everything else is stated here without a Lean declaration:
 the general form of the Clifford transport (Lemma~\ref{lem:clifford}; Lean has the case of a transvection, which is all the main theorem needs),
-the lemma that non-collinear points of a grid anticommute, and the doily proposition for any number of qubits (for four qubits Lean has the Peres--Mermin lemma and the doily proposition in Sylvester's labelling, Theorem~\ref{thm:doily_sylvester}),
+the doily proposition for any number of qubits and for a doily given as a subspace (for four qubits Lean has the Peres--Mermin lemma, the lemma on non-collinear points and the doily proposition, all in Sylvester's labelling, Theorem~\ref{thm:doily_sylvester}),
 the classification of the optimal assignments (Theorem~\ref{thm:dw}),
 the lower bound $315$ for the elliptic quadric, which is the computer-assisted part of Theorem~\ref{thm:elliptic},
 and the results for more qubits (Theorem~\ref{thm:general}, Theorem~\ref{thm:ratio} and Corollary~\ref{cor:fivequbit}).
@@ -110,11 +110,15 @@ In Lean, \texttt{degree w} is this number for the quadric $Q_w$ with all its lin
 
 \begin{lemma}[Re-signing]\label{lem:resign}
 \uses{def:degree}
+\lean{Contextuality.Pauli.ViolatedS, Contextuality.Pauli.degreeS, Contextuality.Pauli.resign, Contextuality.Pauli.flipAt, Contextuality.Pauli.violatedS_resign, Contextuality.Pauli.numViolatedS_resign, Contextuality.Pauli.degreeS_resign, Contextuality.Pauli.degree_resign}
+\leanok
 Replacing the observable $P(p)$ by $-P(p)$ toggles the sign of every context through $p$, and the assignment that differs from $x$ at $p$ only violates, after the replacement, exactly the contexts that $x$ violates before it.
 So the replacement preserves the degree.
 \end{lemma}
 \begin{proof}
-Each context through $p$ changes its sign and the sum of its three values by one. (Proof by hand; Lemma ``Re-signing'' of the paper.)
+\leanok
+Each context through $p$ changes its sign and the sum of its three values by one.
+In Lean the signs are an arbitrary function of the context, as they are after a re-signing, and the statement holds for every list of contexts whose three points are distinct.
 \end{proof}
 
 \begin{lemma}[Clifford transport]\label{lem:clifford}
@@ -206,12 +210,19 @@ The paper states the lemma for any number of qubits; the Lean proof is written f
 
 A \emph{doily} of a quadric $Q$ is the configuration of the points and lines of $Q$ inside a $5$-dimensional subspace on which $Q$ is nondegenerate: a generalised quadrangle $GQ(2,2)$ with $15$ points and $15$ lines. A \emph{grid} of a doily is a set of nine of its points and six of its lines forming a $GQ(2,1)$.
 
-\begin{lemma}[Non-collinear points of a grid anticommute]\label{lem:collinear}
+\begin{lemma}[Non-collinear points of a doily anticommute]\label{lem:collinear}
 \uses{def:symp}
-Let $D$ be a doily of a quadric and $G\subseteq D$ a grid. Two points of $G$ that are not collinear in $G$ anticommute.
+\lean{Contextuality.Pauli.commute_step, Contextuality.Pauli.sylvester_anticommute}
+\leanok
+Let $f$ assign a four-qubit observable to every duad of $\{0,\dots,5\}$ so that the observables of two disjoint duads commute and their product is, up to sign, the observable of the third duad.
+If no observable of the doily commutes with all the others, then the observables of two duads with a common element anticommute.
 \end{lemma}
 \begin{proof}
-Two points of $D$ commute exactly when they are collinear in $D$. If two points $p,q$ of $G$ that are not collinear in $G$ were collinear in $D$, then $p$ would be collinear with two points of a line of $G$ through $q$, against the axiom of a generalised quadrangle. (Proof by hand.)
+\leanok
+This is the argument of the paper, which uses the axiom of a generalised quadrangle.
+If the observables of the duads $ij$ and $ik$ commuted, then $f(ij)$ would commute with two points, $f(ik)$ and $f(mn)$, of the line $\{ik,jl,mn\}$, hence with the third; repeating this, $f(ij)$ commutes with all fifteen observables.
+The paper states the lemma for a doily of a quadric, that is for the points of the quadric in a five-dimensional subspace on which it is nondegenerate; there the radical of the subspace contains no point of the quadric, which is the hypothesis used here.
+That every such doily has a Sylvester labelling is not formalised.
 \end{proof}
 
 \begin{lemma}[The ten grids of a doily]\label{lem:sylvester}
@@ -249,15 +260,16 @@ By Lemmas~\ref{lem:collinear} and \ref{lem:mermin} every grid is an odd set, so 
 \end{proof}
 
 \begin{theorem}[A doily in Sylvester's labelling has degree at least three]\label{thm:doily_sylvester}
-\uses{lem:mermin, def:degree}
-\lean{Contextuality.Pauli.synthemes, Contextuality.Pauli.sylvesterViolated, Contextuality.Pauli.grid_violated, Contextuality.Pauli.three_of_grids, Contextuality.Pauli.three_le_sylvester, Contextuality.Pauli.three_le_exampleDoily}
+\uses{lem:mermin, lem:collinear, def:degree}
+\lean{Contextuality.Pauli.synthemes, Contextuality.Pauli.sylvesterViolated, Contextuality.Pauli.grid_violated, Contextuality.Pauli.three_of_grids, Contextuality.Pauli.three_le_sylvester, Contextuality.Pauli.three_le_doily_of_nondegenerate, Contextuality.Pauli.three_le_exampleDoily}
 \leanok
-Let $f$ assign a four-qubit Pauli observable to every two-element subset (duad) of $\{0,\dots,5\}$ such that the observables of two disjoint duads commute and their product is, up to sign, the observable of the third duad of the partition, and such that the observables of two duads with a common element anticommute.
+Let $f$ assign a four-qubit Pauli observable to every two-element subset (duad) of $\{0,\dots,5\}$ such that the observables of two disjoint duads commute and their product is, up to sign, the observable of the third duad of the partition, and such that no observable commutes with all the others.
 Then every assignment violates at least three of the fifteen contexts given by the partitions of $\{0,\dots,5\}$ into three duads.
 \end{theorem}
 \begin{proof}
 \leanok
-This is Proposition~\ref{prop:doily} for four qubits, with the conclusion of Lemma~\ref{lem:collinear} as a hypothesis.
+This is Proposition~\ref{prop:doily} for four qubits and a doily given with its labelling.
+By Lemma~\ref{lem:collinear} the observables of two duads with a common element anticommute.
 The ten grids are the partitions of $\{0,\dots,5\}$ into two triples; Lemma~\ref{lem:mermin} applies to each, so each contains a violated context, and every context lies in four grids.
 There is no computation on Pauli observables; the two kernel evaluations range over Boolean variables.
 The hypotheses are satisfiable: they are checked for the doily of the two-qubit observables.
@@ -357,6 +369,21 @@ Conversely, if a family of doilies covers every line equally often, an assignmen
 \end{proposition}
 \begin{proof}
 Equality in the double counting of Theorem~\ref{thm:main} forces equality in every doily; then apply Proposition~\ref{prop:doily}. (Proof by hand.)
+\end{proof}
+
+\begin{theorem}[Optimal assignments on the doilies of the cover]\label{thm:ruling_cover}
+\uses{thm:cover, thm:three_le_doily, lem:sylvester}
+\lean{Contextuality.Pauli.Q8Plus.sum_doilies, Contextuality.Pauli.Q8Plus.doily_eq_three, Contextuality.Pauli.Q8Plus.one_le_grid, Contextuality.Pauli.Q8Plus.ruling_comb, Contextuality.Pauli.Q8Plus.ruling_of_optimal, Contextuality.Pauli.Q8Plus.optimal_of_three}
+\leanok
+Let $x$ be an assignment of $Q_0$ violating exactly $315$ contexts.
+Then $x$ violates exactly three contexts of each of the $2520$ doilies of the cover; one of the ten grids of the doily contains all three, and each of the other nine grids contains exactly one of them.
+Conversely, an assignment that violates exactly three contexts of every doily of the cover violates exactly $315$ contexts.
+\end{theorem}
+\begin{proof}
+\leanok
+Equality in the double count of Theorem~\ref{thm:lower} forces equality in every doily.
+For the grids: every grid contains a violated context, and among the $455$ sets of three lines of $GQ(2,2)$ the ones that meet all ten grids are exactly those described (one kernel evaluation).
+This is Proposition~\ref{prop:ruling} for the doilies of the cover; the paper has it for all $40\,320$ doilies and adds that the three contexts are pairwise disjoint.
 \end{proof}
 
 \begin{theorem}[The optimal assignments form one orbit of 240]\label{thm:dw}
@@ -482,6 +509,22 @@ An assignment of $S_p$ that violates at most $92$ lines violates at most $21$ li
 Averaging and Lemma~\ref{lem:clifford}. (Proof by hand. The checker \texttt{check\_setup.py} recomputes the finite facts.)
 \end{proof}
 
+\begin{theorem}[Reduction to one section]\label{thm:section_reduction}
+\uses{thm:transport, thm:elliptic_cond, def:degree}
+\lean{Contextuality.Pauli.quadForm_refl, Contextuality.Pauli.numViolated_refl, Contextuality.Pauli.secViolated, Contextuality.Pauli.secViolated_refl, Contextuality.Pauli.sum_sections, Contextuality.Pauli.exists_section_le, Contextuality.Pauli.chain, Contextuality.Pauli.ellipticLowerBound_of_section}
+\leanok
+Let $E=Q_{17}$ and let $S$ be its section by the vector $17$.
+If every assignment of $E$ that violates at most $92$ contexts of $S$ violates at least $315$ contexts of $E$, then $\dg E\ge315$.
+\end{theorem}
+\begin{proof}
+\leanok
+This is the first half of Lemma~\ref{lem:reduction}.
+Every context of $E$ lies in exactly $40$ of the $136$ sections ($64$ kernel evaluations), so an assignment with at most $314$ violated contexts violates at most $92$ contexts of some section.
+A reflection $t_r$ with $Q_{17}(r)=1$ preserves $E$; with the sign correction of Theorem~\ref{thm:transport} it carries assignments to assignments with the same number of violated contexts and moves the section of $q$ to the section of $t_rq$.
+Any section is moved to $S$ by at most two reflections (one kernel evaluation).
+With Theorem~\ref{thm:elliptic_cond}, the whole theorem on the elliptic quadric and the whole space now rests on the hypothesis of this statement, which is what the census and the completion bounds establish.
+\end{proof}
+
 \begin{proposition}[The census]\label{prop:census}
 \uses{lem:reduction}
 The carriers with $n\le92$ form $42$ orbits, which contain $17\,652\,160$ classes modulo cocycles.
@@ -536,8 +579,8 @@ Theorem~\ref{thm:ratio} gives $19\,840\cdot315/896=6975$; the upper bound is the
 
 \begin{itemize}
 \item \textbf{Lemma~\ref{lem:clifford} in general.} The Clifford group of four qubits and the symplectic map each of its elements induces; Theorem~\ref{thm:transport} is the case of one generator.
-\item \textbf{Proposition~\ref{prop:doily} in general.} Theorem~\ref{thm:doily_sylvester} is the four-qubit case with a Sylvester labelling given. What is missing is that every doily of a quadric has such a labelling, Lemma~\ref{lem:collinear}, the statement on rulings, and any number of qubits.
+\item \textbf{Proposition~\ref{prop:doily} in general.} Theorem~\ref{thm:doily_sylvester} is the four-qubit case with a Sylvester labelling given. What is missing is that every doily of a quadric is nondegenerate and has such a labelling, the statement on rulings for an arbitrary doily, and any number of qubits.
 \item \textbf{Theorem~\ref{thm:dw}.} An LRAT proof of the final unsatisfiability imported into Lean, and the encoding lemma.
-\item \textbf{The lower bound of Theorem~\ref{thm:elliptic}}, that is the hypothesis of Theorem~\ref{thm:elliptic_cond}. The first proof needs a verified checker for $425\,298$ Lagrangian bounds; the second an exhaustive enumeration of $2^{25}+18\cdot2^{31}$ cases and $42$ positive-definiteness checks of size $56$. Neither fits in kernel evaluation as the present proof does; both need a checker verified in Lean and run on the certificate.
+\item \textbf{The lower bound of Theorem~\ref{thm:elliptic}}, that is the hypothesis of Theorem~\ref{thm:section_reduction}: every assignment with at most $92$ violated contexts in one section violates at least $315$. The first proof needs a verified checker for $425\,298$ Lagrangian bounds; the second an exhaustive enumeration of $2^{25}+18\cdot2^{31}$ cases and $42$ positive-definiteness checks of size $56$. Neither fits in kernel evaluation as the present proof does; both need a checker verified in Lean and run on the certificate.
 \item \textbf{Theorems~\ref{thm:general} and \ref{thm:ratio}.} Witt's theorem for quadratic forms over $\F_2$ and the Clifford group for $N$ qubits.
 \end{itemize}
