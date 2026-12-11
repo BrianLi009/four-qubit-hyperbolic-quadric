@@ -9,7 +9,7 @@
 \usepackage{longtable,array}
 \usepackage{graphicx}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta}
+\usetikzlibrary{arrows.meta,shapes.geometric}
 \usepackage{enumitem}
 \usepackage{xcolor}
 \usepackage[hidelinks]{hyperref}
@@ -951,9 +951,17 @@ The Lean proof does not formalise the general arguments of \cref{sec:doily}: ins
 \Cref{thm:dw} is not formalised; its certificate is the DRAT proof of \cref{sec:sat}, checked by \texttt{drat-trim} and by \texttt{cake\_lpr}.
 
 \paragraph{Blueprint.}
-\Cref{app:blueprint} is a blueprint of the whole paper, in the format of Massot's \texttt{leanblueprint}~\cite{leanblueprint} (source in \texttt{lean/blueprint}): every definition and result is a node of one dependency graph, as in \cref{fig:map} but at the level of single lemmas.
+We also wrote a blueprint of the whole paper (\cref{fig:blueprint,app:blueprint}), in the format of Massot's \texttt{leanblueprint}~\cite{leanblueprint} (source in \texttt{lean/blueprint}): every definition and result is a node of one dependency graph, as in \cref{fig:map} but at the level of single lemmas.
 Of its $36$ nodes, the $16$ that are formalised name their Lean declarations, $45$ in all, and a script checks that each of them exists; every other node says whether it is proved by hand or by a certified computation, and names the certificate and its checker.
 The last chapter of the blueprint lists what a formalisation of each remaining result would need.
+\Cref{fig:blueprint} shows the graph.
+
+\begin{figure}[p]
+\centering
+\input{figures/fig_blueprint.tex}
+\caption{The blueprint of the paper: the dependency graph of its definitions (boxes) and results (ellipses), drawn as by \texttt{leanblueprint}. An arrow from $a$ to $b$ means that the statement or the proof of $b$ uses $a$. Green nodes are checked by the Lean kernel; white nodes are not formalised, and are proved by hand (solid border) or rest on a certified computation (dashed border). The numbers refer to \cref{tab:blueprint}, which says where each node is in the paper and how it is established.}
+\label{fig:blueprint}
+\end{figure}
 
 \section{Computations: encodings, certificates and costs}\label{sec:computations}
 This section is written for readers who want to check or reuse the computations. All of them are in the repository; \cref{tab:costs} lists their running times.
@@ -1144,19 +1152,10 @@ In the folder \texttt{lean}, run \texttt{lake exe cache get} to download the com
 Every script exits with a non-zero status if a check fails.
 
 \section{Proof blueprint}\label{app:blueprint}
-This appendix gives the blueprint of \cref{sec:lean} in full: every definition and result of the paper as a node of one dependency graph (\cref{fig:blueprint}), and for each node how it is established (\cref{tab:blueprint}).
+This appendix gives the blueprint of \cref{sec:lean} in full: for every node of the dependency graph of \cref{fig:blueprint}, \cref{tab:blueprint} says how it is established.
 Of the $36$ nodes, $16$ are checked by the Lean kernel, $14$ are proved by hand, and $6$ rest on a computation whose result is checked by a separately written program.
 Nodes $1$--$7$ are the definitions of \cref{sec:prelim} as they are stated in Lean, with the two facts that tie the signs to the Pauli matrices; nodes $15$ and $17$--$22$ are the steps of the Lean proof of \cref{thm:main} for $Q_0$, where $15$ and $17$ replace the general statements $12$, $13$ and $16$ by checks on the $2520$ doilies of the cover.
-An arrow from $a$ to $b$ means that the statement or the proof of $b$ uses $a$.
 The figure and the table are generated from the source of the blueprint (\texttt{figures/make\_blueprint.py}), which is also available with full statements, proof sketches and an interactive version of the graph at \url{https://brianli009.github.io/four-qubit-hyperbolic-quadric/}, and as \texttt{lean/blueprint/blueprint.pdf}.
-
-\begin{figure}[t]
-\centering
-\input{figures/fig_blueprint.tex}
-\caption{The dependency graph of the blueprint. Each node is a definition or a result, numbered as in \cref{tab:blueprint}. Solid filled boxes are checked by the Lean kernel, white boxes are proved by hand, and dashed boxes rest on a certified computation.}
-\label{fig:blueprint}
-\end{figure}
-\clearpage
 
 \input{figures/tab_blueprint.tex}
 
