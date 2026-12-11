@@ -22,3 +22,5 @@
 'Contextuality.Pauli.sylvester_anticommute' depends on axioms: [propext, Quot.sound]
 'Contextuality.Pauli.three_le_doily_of_nondegenerate' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Contextuality.Pauli.ellipticLowerBound_of_section' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Contextuality.Pauli.ellipticLowerBound_of_hyperplane' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Contextuality.Pauli.numViolated_gauge' depends on axioms: [propext, Classical.choice, Quot.sound]

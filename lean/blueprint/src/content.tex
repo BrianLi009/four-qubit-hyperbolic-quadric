@@ -19,9 +19,9 @@ It lists every definition and result of the paper as a node of one dependency gr
 \paragraph{What is in Lean.}
 The Lean development proves the main theorem of the paper in full: every hyperbolic quadric $\Qp(7,2)$ of the four-qubit space has contextuality degree $315$ (Theorem~\ref{thm:main}).
 It does so in two steps: the real quadric $Q_0$ has degree $315$ (Theorem~\ref{thm:lean_main}), and any two quadrics of the same type have the same degree (Corollary~\ref{cor:allquadrics}), which also covers the $120$ elliptic quadrics.
-For the elliptic quadric and the whole space it proves the upper bounds $315$ and $1575$, and that both exact values follow from one hypothesis, the lower bound for a single elliptic quadric (Theorem~\ref{thm:elliptic_cond}), which it reduces further to a statement about one section (Theorem~\ref{thm:section_reduction}).
+For the elliptic quadric and the whole space it proves the upper bounds $315$ and $1575$, and that both exact values follow from one hypothesis, the lower bound for a single elliptic quadric (Theorem~\ref{thm:elliptic_cond}), which it reduces further to a statement about one hyperplane of one section (Theorems~\ref{thm:section_reduction} and \ref{thm:hyperplane_reduction}).
 It also proves that the signs it uses are those of the products of the $16\times16$ Pauli matrices over $\mathbb C$ (Theorems~\ref{thm:phase_rule} and \ref{thm:context_product}).
-The proof uses only the axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}; it has no \texttt{sorry}, no \texttt{native\_decide} and no added axiom, and its $475$ finite checks are evaluated by the kernel (\texttt{decide +kernel}).
+The proof uses only the axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}; it has no \texttt{sorry}, no \texttt{native\_decide} and no added axiom, and its $543$ finite checks are evaluated by the kernel (\texttt{decide +kernel}).
 
 \paragraph{What is not in Lean.}
 Everything else is stated here without a Lean declaration:
@@ -525,6 +525,22 @@ Any section is moved to $S$ by at most two reflections (one kernel evaluation).
 With Theorem~\ref{thm:elliptic_cond}, the whole theorem on the elliptic quadric and the whole space now rests on the hypothesis of this statement, which is what the census and the completion bounds establish.
 \end{proof}
 
+\begin{theorem}[Reduction to one hyperplane]\label{thm:hyperplane_reduction}
+\uses{thm:section_reduction, thm:transport}
+\lean{Contextuality.Pauli.gauge, Contextuality.Pauli.violated_gauge, Contextuality.Pauli.hypViolated, Contextuality.Pauli.hypViolated_refl, Contextuality.Pauli.sum_hyperplanes, Contextuality.Pauli.exists_hyperplane_le, Contextuality.Pauli.hchain, Contextuality.Pauli.section_of_hyperplane, Contextuality.Pauli.ellipticLowerBound_of_hyperplane}
+\leanok
+Let $H$ be the hyperplane of the point $2$ in the section $S$ of $E=Q_{17}$.
+If every assignment of $E$ that violates at most $21$ contexts of $H$ and at most $92$ contexts of $S$ violates at least $315$ contexts of $E$, then $\dg E\ge315$.
+Moreover, adding a linear functional $v\mapsto B(v,c)$ to an assignment changes no violated context.
+\end{theorem}
+\begin{proof}
+\leanok
+This is the second half of Lemma~\ref{lem:reduction}.
+Every context of $S$ lies in exactly $15$ of its $63$ hyperplanes ($64$ kernel evaluations), so an assignment with at most $92$ violated contexts in $S$ violates at most $21$ contexts of some hyperplane, since $15\cdot92<63\cdot22$.
+The reflections $t_r$ with $Q_{17}(r)=1$ and $r\perp17$ fix $S$ and connect its hyperplanes: at most two of them move any hyperplane to $H$.
+The hypothesis of this theorem is where the enumeration of the census starts.
+\end{proof}
+
 \begin{proposition}[The census]\label{prop:census}
 \uses{lem:reduction}
 The carriers with $n\le92$ form $42$ orbits, which contain $17\,652\,160$ classes modulo cocycles.
@@ -581,6 +597,14 @@ Theorem~\ref{thm:ratio} gives $19\,840\cdot315/896=6975$; the upper bound is the
 \item \textbf{Lemma~\ref{lem:clifford} in general.} The Clifford group of four qubits and the symplectic map each of its elements induces; Theorem~\ref{thm:transport} is the case of one generator.
 \item \textbf{Proposition~\ref{prop:doily} in general.} Theorem~\ref{thm:doily_sylvester} is the four-qubit case with a Sylvester labelling given. What is missing is that every doily of a quadric is nondegenerate and has such a labelling, the statement on rulings for an arbitrary doily, and any number of qubits.
 \item \textbf{Theorem~\ref{thm:dw}.} An LRAT proof of the final unsatisfiability imported into Lean, and the encoding lemma.
-\item \textbf{The lower bound of Theorem~\ref{thm:elliptic}}, that is the hypothesis of Theorem~\ref{thm:section_reduction}: every assignment with at most $92$ violated contexts in one section violates at least $315$. The first proof needs a verified checker for $425\,298$ Lagrangian bounds; the second an exhaustive enumeration of $2^{25}+18\cdot2^{31}$ cases and $42$ positive-definiteness checks of size $56$. Neither fits in kernel evaluation as the present proof does; both need a checker verified in Lean and run on the certificate.
+\item \textbf{The lower bound of Theorem~\ref{thm:elliptic}}, that is the hypothesis of Theorem~\ref{thm:hyperplane_reduction}: every assignment with at most $21$ violated contexts in $H$ and at most $92$ in $S$ violates at least $315$.
+This is the census and the completion bounds (Propositions~\ref{prop:census} and \ref{prop:completion}). The enumeration is too large for the kernel, so the plan is a checker written in Lean, proved correct, and run as compiled code; this adds the Lean compiler to the trusted base, for this statement only. An unverified prototype (\texttt{lean/checker}) shows that the run is feasible: it finds the $18\,752$ classes of assignments of $H$ with at most $21$ violated contexts in under a second, and the $18\cdot2^{31}$ completions take about half an hour on one core. The steps are:
+\begin{enumerate}
+\item \emph{Bits.} The values of an assignment on the $63$ points of $S$ as a bit vector, and the numbers of violated contexts of $H$, $S$ and $E$ as functions of these bits; proof that they agree with the definitions.
+\item \emph{Hyperplane classes.} A table of the $18\,752$ classes, with for each a reflection that fixes $S$ and $H$ and maps it to a class nearer to one of $18$ representatives; the checker enumerates all $2^{25}$ classes and verifies the table. By Theorem~\ref{thm:hyperplane_reduction} and its gauge statement, it then suffices to treat the $18$ representatives.
+\item \emph{Carriers.} For each representative, the enumeration of its $2^{31}$ completions to $S$; those with at most $92$ violated contexts in $S$ are the $34\,224$ carriers.
+\item \emph{Carrier orbits.} For each carrier, a sequence of reflections that fix $S$, leading to one of $42$ representatives.
+\item \emph{Completion bounds.} For each of the $42$ representatives, a certificate that every extension violates enough contexts outside $S$: an identity, checked in integers, that writes the slack as a sum of squares plus nonnegative triangle terms.
+\end{enumerate}
 \item \textbf{Theorems~\ref{thm:general} and \ref{thm:ratio}.} Witt's theorem for quadratic forms over $\F_2$ and the Clifford group for $N$ qubits.
 \end{itemize}

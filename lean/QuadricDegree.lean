@@ -16,3 +16,4 @@ import QuadricDegree.Rulings
 import QuadricDegree.Resign
 import QuadricDegree.Collinear
 import QuadricDegree.Sections
+import QuadricDegree.Hyperplane

@@ -119,3 +119,12 @@ import QuadricDegree
 #check @Contextuality.Pauli.exists_section_le
 #check @Contextuality.Pauli.chain
 #check @Contextuality.Pauli.ellipticLowerBound_of_section
+#check @Contextuality.Pauli.gauge
+#check @Contextuality.Pauli.violated_gauge
+#check @Contextuality.Pauli.hypViolated
+#check @Contextuality.Pauli.hypViolated_refl
+#check @Contextuality.Pauli.sum_hyperplanes
+#check @Contextuality.Pauli.exists_hyperplane_le
+#check @Contextuality.Pauli.hchain
+#check @Contextuality.Pauli.section_of_hyperplane
+#check @Contextuality.Pauli.ellipticLowerBound_of_hyperplane
