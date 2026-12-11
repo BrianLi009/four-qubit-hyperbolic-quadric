@@ -21,12 +21,12 @@ The Lean development proves the main theorem of the paper in full: every hyperbo
 It does so in two steps: the real quadric $Q_0$ has degree $315$ (Theorem~\ref{thm:lean_main}), and any two quadrics of the same type have the same degree (Corollary~\ref{cor:allquadrics}), which also covers the $120$ elliptic quadrics.
 For the elliptic quadric and the whole space it proves the upper bounds $315$ and $1575$, and that both exact values follow from one hypothesis, the lower bound for a single elliptic quadric (Theorem~\ref{thm:elliptic_cond}).
 It also proves that the signs it uses are those of the products of the $16\times16$ Pauli matrices over $\mathbb C$ (Theorems~\ref{thm:phase_rule} and \ref{thm:context_product}).
-The proof uses only the axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}; it has no \texttt{sorry}, no \texttt{native\_decide} and no added axiom, and its $399$ finite checks are evaluated by the kernel (\texttt{decide +kernel}).
+The proof uses only the axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}; it has no \texttt{sorry}, no \texttt{native\_decide} and no added axiom, and its $403$ finite checks are evaluated by the kernel (\texttt{decide +kernel}).
 
 \paragraph{What is not in Lean.}
 Everything else is stated here without a Lean declaration:
 the general form of the Clifford transport (Lemma~\ref{lem:clifford}; Lean has the case of a transvection, which is all the main theorem needs),
-the general lemmas on grids and doilies (the Lean proof checks their conclusions directly on the $2520$ doilies it uses),
+the lemma that non-collinear points of a grid anticommute, and the doily proposition for any number of qubits (for four qubits Lean has the Peres--Mermin lemma and the doily proposition in Sylvester's labelling, Theorem~\ref{thm:doily_sylvester}),
 the classification of the optimal assignments (Theorem~\ref{thm:dw}),
 the lower bound $315$ for the elliptic quadric, which is the computer-assisted part of Theorem~\ref{thm:elliptic},
 and the results for more qubits (Theorem~\ref{thm:general}, Theorem~\ref{thm:ratio} and Corollary~\ref{cor:fivequbit}).
@@ -188,12 +188,20 @@ The paper's lemma gives an odd number of violated contexts; only ``at least one'
 \end{proof}
 
 \begin{lemma}[Peres--Mermin parity]\label{lem:mermin}
-\uses{def:phase}
-Let nine Pauli observables $P_{ij}$ form a $3\times3$ grid in which every row and every column is a context and in which $P_{ij}$ and $P_{kl}$ anticommute whenever $i\ne k$ and $j\ne l$.
+\uses{def:phase, def:symp}
+\lean{Contextuality.Pauli.gam, Contextuality.Pauli.bet, Contextuality.Pauli.ph_decomp, Contextuality.Pauli.mermin_sum, Contextuality.Pauli.mermin, Contextuality.Pauli.grid_anticommute}
+\leanok
+Let nine four-qubit Pauli observables $P_{ij}$ form a $3\times3$ grid in which every row and every column is a context and in which $P_{ij}$ and $P_{kl}$ anticommute whenever $i\ne k$ and $j\ne l$.
 Then the six contexts have signs of odd sum.
 \end{lemma}
 \begin{proof}
-The product of the nine observables in row-major order is $\pm I$ with the sign of the rows; reordering it into column-major order exchanges nine pairs, each of which anticommutes, and gives the sign of the columns. (Proof by hand.)
+\leanok
+The paper reorders the product of the nine observables from row-major to column-major order, which exchanges nine anticommuting pairs.
+The Lean proof writes the grid as $a,\ b,\ a+b\ /\ c,\ d,\ c+d\ /\ a+c,\ b+d,\ a+b+c+d$ and uses the decomposition
+\[\varphi(u,v)=\gamma(u)+\gamma(v)-\gamma(u+v)+2\beta(u,v)\quad\text{in }\mathbb Z/4,\]
+where $\gamma$ counts the factors $Y$ and $\beta(u,v)=\sum_iz_i(u)x_i(v)$.
+Summed over the six contexts, the terms $\gamma$ cancel up to twice the quadratic form and the terms $\beta$ leave $B(b,c)=1$, so the six phases add up to $2$.
+The paper states the lemma for any number of qubits; the Lean proof is written for four, and uses nothing special to four.
 \end{proof}
 
 A \emph{doily} of a quadric $Q$ is the configuration of the points and lines of $Q$ inside a $5$-dimensional subspace on which $Q$ is nondegenerate: a generalised quadrangle $GQ(2,2)$ with $15$ points and $15$ lines. A \emph{grid} of a doily is a set of nine of its points and six of its lines forming a $GQ(2,1)$.
@@ -238,6 +246,21 @@ If an assignment violates exactly three of its lines, they are pairwise disjoint
 \begin{proof}
 By Lemmas~\ref{lem:collinear} and \ref{lem:mermin} every grid is an odd set, so by Lemma~\ref{lem:odd} each of the ten grids contains a violated line; a line lies in four grids (Lemma~\ref{lem:sylvester}), so at least $\lceil10/4\rceil=3$ lines are violated.
 (Proof by hand; Proposition on the degree of the doily in the paper. The degree is also $3$ by enumeration on all $40\,320$ doilies of $Q_0$.)
+\end{proof}
+
+\begin{theorem}[A doily in Sylvester's labelling has degree at least three]\label{thm:doily_sylvester}
+\uses{lem:mermin, def:degree}
+\lean{Contextuality.Pauli.synthemes, Contextuality.Pauli.sylvesterViolated, Contextuality.Pauli.grid_violated, Contextuality.Pauli.three_of_grids, Contextuality.Pauli.three_le_sylvester, Contextuality.Pauli.three_le_exampleDoily}
+\leanok
+Let $f$ assign a four-qubit Pauli observable to every two-element subset (duad) of $\{0,\dots,5\}$ such that the observables of two disjoint duads commute and their product is, up to sign, the observable of the third duad of the partition, and such that the observables of two duads with a common element anticommute.
+Then every assignment violates at least three of the fifteen contexts given by the partitions of $\{0,\dots,5\}$ into three duads.
+\end{theorem}
+\begin{proof}
+\leanok
+This is Proposition~\ref{prop:doily} for four qubits, with the conclusion of Lemma~\ref{lem:collinear} as a hypothesis.
+The ten grids are the partitions of $\{0,\dots,5\}$ into two triples; Lemma~\ref{lem:mermin} applies to each, so each contains a violated context, and every context lies in four grids.
+There is no computation on Pauli observables; the two kernel evaluations range over Boolean variables.
+The hypotheses are satisfiable: they are checked for the doily of the two-qubit observables.
 \end{proof}
 
 \begin{theorem}[Three violated contexts in every doily of the cover]\label{thm:three_le_doily}
@@ -513,7 +536,7 @@ Theorem~\ref{thm:ratio} gives $19\,840\cdot315/896=6975$; the upper bound is the
 
 \begin{itemize}
 \item \textbf{Lemma~\ref{lem:clifford} in general.} The Clifford group of four qubits and the symplectic map each of its elements induces; Theorem~\ref{thm:transport} is the case of one generator.
-\item \textbf{Proposition~\ref{prop:doily} in general.} Sylvester's model and Lemmas~\ref{lem:mermin} and \ref{lem:collinear} for abstract doilies, in place of the checks of Theorem~\ref{thm:gridchk}.
+\item \textbf{Proposition~\ref{prop:doily} in general.} Theorem~\ref{thm:doily_sylvester} is the four-qubit case with a Sylvester labelling given. What is missing is that every doily of a quadric has such a labelling, Lemma~\ref{lem:collinear}, the statement on rulings, and any number of qubits.
 \item \textbf{Theorem~\ref{thm:dw}.} An LRAT proof of the final unsatisfiability imported into Lean, and the encoding lemma.
 \item \textbf{The lower bound of Theorem~\ref{thm:elliptic}}, that is the hypothesis of Theorem~\ref{thm:elliptic_cond}. The first proof needs a verified checker for $425\,298$ Lagrangian bounds; the second an exhaustive enumeration of $2^{25}+18\cdot2^{31}$ cases and $42$ positive-definiteness checks of size $56$. Neither fits in kernel evaluation as the present proof does; both need a checker verified in Lean and run on the certificate.
 \item \textbf{Theorems~\ref{thm:general} and \ref{thm:ratio}.} Witt's theorem for quadratic forms over $\F_2$ and the Clifford group for $N$ qubits.

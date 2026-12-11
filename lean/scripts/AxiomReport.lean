@@ -20,3 +20,6 @@ import QuadricDegree
 #print axioms Contextuality.Pauli.sum_elliptic
 #print axioms Contextuality.Pauli.degree_elliptic_eq
 #print axioms Contextuality.Pauli.degreeW_eq
+#print axioms Contextuality.Pauli.mermin
+#print axioms Contextuality.Pauli.three_le_sylvester
+#print axioms Contextuality.Pauli.three_le_exampleDoily

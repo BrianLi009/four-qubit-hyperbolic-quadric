@@ -51,7 +51,7 @@ cd five_qubit
 ../../.venv/bin/python sections.py +          # deg Q+(9,2) >= 6975 by averaging over 19 840 sections (2 minutes)
 ```
 
-Lean (about 14 minutes and under 3 GB on a laptop, after downloading the Mathlib cache):
+Lean (about 15 minutes and under 3 GB on a laptop, after downloading the Mathlib cache):
 
 ```shell
 cd lean

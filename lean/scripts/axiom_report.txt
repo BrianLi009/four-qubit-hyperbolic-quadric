@@ -13,3 +13,6 @@
 'Contextuality.Pauli.sum_elliptic' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Contextuality.Pauli.degree_elliptic_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Contextuality.Pauli.degreeW_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Contextuality.Pauli.mermin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Contextuality.Pauli.three_le_sylvester' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Contextuality.Pauli.three_le_exampleDoily' depends on axioms: [propext, Classical.choice, Quot.sound]
