@@ -25,6 +25,14 @@ import QuadricDegree
 #check @Contextuality.Pauli.numViolated
 #check @Contextuality.Pauli.degree
 #check @Contextuality.Pauli.degree_eq
+#check @Contextuality.Pauli.ViolatedS
+#check @Contextuality.Pauli.degreeS
+#check @Contextuality.Pauli.resign
+#check @Contextuality.Pauli.flipAt
+#check @Contextuality.Pauli.violatedS_resign
+#check @Contextuality.Pauli.numViolatedS_resign
+#check @Contextuality.Pauli.degreeS_resign
+#check @Contextuality.Pauli.degree_resign
 #check @Contextuality.Pauli.ph
 #check @Contextuality.Pauli.ph_cocycle
 #check @Contextuality.Pauli.ph_two
@@ -50,6 +58,8 @@ import QuadricDegree
 #check @Contextuality.Pauli.mermin_sum
 #check @Contextuality.Pauli.mermin
 #check @Contextuality.Pauli.grid_anticommute
+#check @Contextuality.Pauli.commute_step
+#check @Contextuality.Pauli.sylvester_anticommute
 #check @Contextuality.Pauli.Q8Plus.gridPos
 #check @Contextuality.Pauli.Q8Plus.sum_gridPos
 #check @Contextuality.Pauli.Q8Plus.gridOK
@@ -60,6 +70,7 @@ import QuadricDegree
 #check @Contextuality.Pauli.grid_violated
 #check @Contextuality.Pauli.three_of_grids
 #check @Contextuality.Pauli.three_le_sylvester
+#check @Contextuality.Pauli.three_le_doily_of_nondegenerate
 #check @Contextuality.Pauli.three_le_exampleDoily
 #check @Contextuality.Pauli.Q8Plus.viol
 #check @Contextuality.Pauli.Q8Plus.three_le_doily
@@ -76,6 +87,12 @@ import QuadricDegree
 #check @Contextuality.Pauli.Q8Plus.witness_check
 #check @Contextuality.Pauli.Q8Plus.degree_eq_315
 #check @Contextuality.Pauli.degree_hyperbolic
+#check @Contextuality.Pauli.Q8Plus.sum_doilies
+#check @Contextuality.Pauli.Q8Plus.doily_eq_three
+#check @Contextuality.Pauli.Q8Plus.one_le_grid
+#check @Contextuality.Pauli.Q8Plus.ruling_comb
+#check @Contextuality.Pauli.Q8Plus.ruling_of_optimal
+#check @Contextuality.Pauli.Q8Plus.optimal_of_three
 #check @Contextuality.Pauli.IsContextW
 #check @Contextuality.Pauli.contextsW
 #check @Contextuality.Pauli.numViolatedW
@@ -94,3 +111,11 @@ import QuadricDegree
 #check @Contextuality.Pauli.degree_elliptic_eq
 #check @Contextuality.Pauli.le_numViolatedW
 #check @Contextuality.Pauli.degreeW_eq
+#check @Contextuality.Pauli.quadForm_refl
+#check @Contextuality.Pauli.numViolated_refl
+#check @Contextuality.Pauli.secViolated
+#check @Contextuality.Pauli.secViolated_refl
+#check @Contextuality.Pauli.sum_sections
+#check @Contextuality.Pauli.exists_section_le
+#check @Contextuality.Pauli.chain
+#check @Contextuality.Pauli.ellipticLowerBound_of_section

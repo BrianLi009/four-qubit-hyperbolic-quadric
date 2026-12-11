@@ -23,3 +23,9 @@ import QuadricDegree
 #print axioms Contextuality.Pauli.mermin
 #print axioms Contextuality.Pauli.three_le_sylvester
 #print axioms Contextuality.Pauli.three_le_exampleDoily
+#print axioms Contextuality.Pauli.Q8Plus.ruling_of_optimal
+#print axioms Contextuality.Pauli.Q8Plus.optimal_of_three
+#print axioms Contextuality.Pauli.degreeS_resign
+#print axioms Contextuality.Pauli.sylvester_anticommute
+#print axioms Contextuality.Pauli.three_le_doily_of_nondegenerate
+#print axioms Contextuality.Pauli.ellipticLowerBound_of_section

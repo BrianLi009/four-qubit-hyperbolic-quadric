@@ -929,7 +929,7 @@ We restructured the proof so that no check is large:
 The merge functions are proved to permute their input (\texttt{mergeTree\_perm}) and a lemma on exchanging two \texttt{flatMap}s up to permutation (\texttt{flatMap\_comm\_perm}) glues the chunks, so the correctness of the sorting is never assumed.
 \item Each Lean file imports only the Mathlib modules it needs: importing all of Mathlib alone costs about $4$\,GB of memory.
 \end{itemize}
-The development has $403$ \texttt{decide +kernel} checks: $191$ in the proof for $Q_0$, $2$ in the transport, $206$ for the elliptic quadric and the whole space, and $4$ for the doily in Sylvester's labelling. \Cref{tab:lean} lists its files.
+The development has $475$ \texttt{decide +kernel} checks: $191$ in the proof for $Q_0$, $2$ in the transport, $274$ for the elliptic quadric and the whole space, and $8$ for the general statements on doilies and optimal assignments. \Cref{tab:lean} lists its files.
 
 \begin{table}[ht]
 \centering\small
@@ -951,9 +951,13 @@ File & lines & build & content \\
 \texttt{Elliptic.lean} & 330 & 203\,s & upper bounds; \texttt{sum\_elliptic}; \texttt{degreeW\_eq} \\
 \texttt{Mermin.lean} & 208 & 19\,s & \cref{lem:mermin} \\
 \texttt{Sylvester.lean} (generated) & 674 & 55\,s & \cref{prop:doily} in Sylvester's labelling \\
+\texttt{Collinear.lean} & 114 & 22\,s & \cref{lem:collinear} in Sylvester's labelling \\
+\texttt{Rulings.lean} & 169 & 14\,s & \cref{prop:ruling} on the doilies of the cover \\
+\texttt{Resign.lean} & 135 & 8\,s & \cref{lem:resign} \\
+\texttt{Sections.lean} & 286 & 34\,s & reduction of \cref{thm:elliptic} to one section \\
 \bottomrule
 \end{tabular}
-\caption{The Lean development. Build times with one thread on the machine of \cref{sec:costs}, Mathlib precompiled; the whole build takes about fifteen minutes. The peak memory is 2.2\,GB for the proof of \cref{thm:main} (on \texttt{Q8PlusChecks.lean}) and 2.9\,GB overall (on \texttt{Elliptic.lean}).}
+\caption{The Lean development. Build times with one thread on the machine of \cref{sec:costs}, Mathlib precompiled; the whole build takes about sixteen minutes. The peak memory is 2.2\,GB for the proof of \cref{thm:main} (on \texttt{Q8PlusChecks.lean}) and 2.9\,GB overall (on \texttt{Elliptic.lean}).}
 \label{tab:lean}
 \end{table}
 
@@ -980,20 +984,26 @@ Without the hypothesis, Lean proves the two upper bounds: \texttt{degree\_ellipt
 For the step from the quadric to the whole space it proves that every line of $W(7,2)$ lies in exactly $24$ elliptic quadrics, so that the violated lines of the $120$ quadrics add up to $24$ times those of $W(7,2)$ (\texttt{sum\_elliptic}).
 The count is a kernel evaluation over $5355\cdot256$ pairs; to make it fast, the quadratic form is evaluated by bit operations, which are checked against its definition on all $256^2$ pairs.
 So the only part of \cref{thm:elliptic} that the kernel does not check is \texttt{EllipticLowerBound}, which is the certified computation of \cref{sec:elliptic} and, independently, of \cref{sec:census}.
+\texttt{Sections.lean} takes the hypothesis one step further, along the second proof: it formalises parts (i) and (ii) of \cref{lem:census}, and so derives \texttt{EllipticLowerBound} from the statement that every assignment with at most $92$ violated lines in the one section $S_{17}$ violates at least $315$ lines (\texttt{ellipticLowerBound\_of\_section}).
+For this it proves that every line of $Q_{17}$ lies in exactly $40$ of the $136$ sections, that the reflections $t_r$ with $Q_{17}(r)=1$ preserve the number of violated lines, with the sign correction of \texttt{Transport.lean}, and move the section of $q$ to the section of $t_rq$, and that at most two reflections move any section to $S_{17}$.
+What is left is the census of the assignments of one section and the completion bounds (\cref{prop:census,prop:completion}).
 The computations write the vectors with the two halves of the coordinates exchanged; this is a Hadamard gate on every qubit, which preserves the degree by \cref{lem:clifford}.
 
 What remains outside Lean is the following.
 The proof of \texttt{degree\_eq\_315} does not use the general arguments of \cref{sec:doily}: instead of \cref{lem:collinear,lem:sylvester}, the kernel checks the grid structure and the odd-set property directly on each of the $2520$ doilies it uses.
 The general arguments are formalised separately, for four qubits.
 \texttt{Mermin.lean} proves \cref{lem:mermin} (\texttt{mermin}), from the decomposition $\varphi(u,v)=\gamma(u)+\gamma(v)-\gamma(u+v)+2\beta(u,v)$ of the phase exponent, where $\gamma$ counts the factors $Y$ and $\beta(u,v)=\sum_iz_i(u)x_i(v)$.
-\texttt{Sylvester.lean} proves the first statement of \cref{prop:doily} for a doily given in Sylvester's labelling (\texttt{three\_le\_sylvester}): if $f$ maps the duads to observables so that disjoint duads give commuting observables whose product is the observable of the third duad, and duads with a common element give anticommuting observables, then every assignment violates at least three of the fifteen lines.
-Its two kernel evaluations range over Boolean variables only, and its hypotheses are checked for one doily, so they are satisfiable.
-Not formalised are \cref{lem:collinear}, that every doily of a quadric has such a labelling, the statement of \cref{prop:doily} on rulings, and \cref{thm:general} for other $N$.
+\texttt{Sylvester.lean} and \texttt{Collinear.lean} prove the first statement of \cref{prop:doily} for a doily given in Sylvester's labelling (\texttt{three\_le\_doily\_of\_nondegenerate}): if $f$ maps the duads to observables so that disjoint duads give commuting observables whose product is the observable of the third duad, and no observable commutes with all the others, then every assignment violates at least three of the fifteen lines.
+The second hypothesis is how the nondegeneracy of the quadric on the span of the doily enters; from it, \texttt{sylvester\_anticommute} derives that duads with a common element give anticommuting observables, which is \cref{lem:collinear}, by the argument of the paper.
+The kernel evaluations of these files range over Boolean variables and over the six labels only, and the hypotheses are checked for one doily, so they are satisfiable.
+\texttt{Rulings.lean} proves \cref{prop:ruling} for the doilies of the cover: an assignment of $Q_0$ with $315$ violated lines violates exactly three lines of each of the $2520$ doilies, one grid of the doily contains all three and each of the other nine contains exactly one; and conversely.
+\texttt{Resign.lean} proves \cref{lem:resign}, with the signs as an arbitrary function of the context.
+Not formalised are the facts that every doily of a quadric is nondegenerate and has a Sylvester labelling, \cref{prop:ruling} for the doilies outside the cover, and \cref{thm:general} for other $N$.
 \Cref{thm:dw} is not formalised; its certificate is the DRAT proof of \cref{sec:sat}, checked by \texttt{drat-trim} and by \texttt{cake\_lpr}.
 
 \paragraph{Blueprint.}
 We also wrote a blueprint of the whole paper (\cref{fig:blueprint,app:blueprint}), in the format of Massot's \texttt{leanblueprint}~\cite{leanblueprint} (source in \texttt{lean/blueprint}): every definition and result is a node of one dependency graph, as in \cref{fig:map} but at the level of single lemmas.
-Of its $42$ nodes, the $26$ that are formalised name their Lean declarations, $92$ in all, and a script checks that each of them exists; every other node says whether it is proved by hand or by a certified computation, and names the certificate and its checker.
+Of its $44$ nodes, the $30$ that are formalised name their Lean declarations, $117$ in all, and a script checks that each of them exists; every other node says whether it is proved by hand or by a certified computation, and names the certificate and its checker.
 The last chapter of the blueprint lists what a formalisation of each remaining result would need.
 \Cref{fig:blueprint} shows the graph.
 
@@ -1119,7 +1129,7 @@ invariant configurations, $N=3,4,5$ (\texttt{five\_qubit/invariant.py}) & Python
 \quad $N=6$ & Python & 10\,s \\
 elliptic sections of $\Qp(9,2)$, resp.\ $\Qm(9,2)$ (\texttt{five\_qubit/sections.py}) & Python & 2\,min, 4\,min \\
 simulated annealing on $\Qp(9,2)$, $4$ restarts of $2\cdot10^7$ steps (\texttt{five\_qubit/anneal.c}) & C & 8\,s \\
-Lean build, all files (Mathlib precompiled) & Lean~4 & about 15\,min \\
+Lean build, all files (Mathlib precompiled) & Lean~4 & about 16\,min \\
 axiom report & Lean~4 & 15\,s \\
 \bottomrule
 \end{tabular}}
@@ -1129,7 +1139,7 @@ axiom report & Lean~4 & 15\,s \\
 
 \section{Open problems}\label{sec:open}
 \begin{enumerate}[leftmargin=*]
-\item \emph{A formal proof of the lower bound of \cref{thm:elliptic}.} Lean derives the theorem from the bound $\dg Q_{17}\ge315$ for one elliptic quadric (\cref{sec:lean}). That bound has an integer certificate, checked by a separately written program, but it is not formalised. A Lean proof would need the reduction to the leaves and a verified checker for $425\,298$ Lagrangian bounds, each a pass over $336$ doilies. The census of \cref{sec:census} may be the easier route: it needs an exhaustive enumeration of $2^{25}+18\cdot2^{31}$ cases, which Jonah certifies by LRAT proofs (the larger of them are not in his deposit)~\cite{JonahAnswers}, and $42$ positive-definiteness checks of size $56$. A conceptual proof would be better still: is there a family of sub-configurations of ratio $5/17$, whose degree is known, that covers the lines of $\Qm(7,2)$ uniformly?
+\item \emph{A formal proof of the lower bound of \cref{thm:elliptic}.} Lean derives the theorem from the bound $\dg Q_{17}\ge315$ for one elliptic quadric, and that bound from a statement about the assignments with at most $92$ violated lines in one section (\cref{sec:lean}). That bound has an integer certificate, checked by a separately written program, but it is not formalised. A Lean proof would need the reduction to the leaves and a verified checker for $425\,298$ Lagrangian bounds, each a pass over $336$ doilies. The census of \cref{sec:census} may be the easier route: it needs an exhaustive enumeration of $2^{25}+18\cdot2^{31}$ cases, which Jonah certifies by LRAT proofs (the larger of them are not in his deposit)~\cite{JonahAnswers}, and $42$ positive-definiteness checks of size $56$. A conceptual proof would be better still: is there a family of sub-configurations of ratio $5/17$, whose degree is known, that covers the lines of $\Qm(7,2)$ uniformly?
 \item \emph{Five qubits.} Are the optimal configurations of $\Qp(9,2)$, as for $N=4$, a single orbit, here of the configuration of \cref{prop:invariant}? Jonah reports a single orbit of $2\,350\,080$ classes, from exploratory computations~\cite{JonahAnswers}; a certified classification is open. What is the geometric meaning of its orbit of $6510$ lines? For the elliptic quadric, $5775\le\dg\Qm(9,2)\le7087$.
 \item \emph{A conceptual proof of \cref{thm:dw}.} \Cref{prop:ruling} characterises the optimal violated sets by local conditions on doilies. Is there a direct proof that these conditions force a $DW(5,2)$, for instance through the Lagrangian Grassmannian map from the planes of $W(5,2)$ to the points of $\Qp(7,2)$~\cite{Holweck14,Muller24}?
 \item \emph{Higher rank.} The ratio $\dg/L$ of the hyperbolic quadrics jumps from $1/5$ for $N\le4$ to $5/17$ for $N=5$, and the known upper bounds suggest that it keeps growing. Averaging over elliptic sections gives $\dg\Qp(2N+1,2)/L\ge\dg\Qm(2N-1,2)/L'$ for the respective numbers of lines; is this always an equality, with every optimal assignment optimal on every elliptic section, as for $N=3$ ($1/5$) and $N=4$ ($5/17$)? For $N=5$ the best known upper bounds, $7087/19\,635\approx0.361$ and $132\,391/365\,211\approx0.363$, do not match, and equality would require $5\mid\dg\Qm(9,2)$. What is the limit of the ratio?
@@ -1194,8 +1204,8 @@ Every script exits with a non-zero status if a check fails.
 
 \section{Proof blueprint}\label{app:blueprint}
 This appendix gives the blueprint of \cref{sec:lean} in full: for every node of the dependency graph of \cref{fig:blueprint}, \cref{tab:blueprint} says how it is established.
-Of the $42$ nodes, $26$ are checked by the Lean kernel, $11$ are proved by hand, and $5$ rest on a computation whose result is checked by a separately written program.
-Nodes $1$--$7$ are the definitions of \cref{sec:prelim} as they are stated in Lean, with the two facts that tie the signs to the Pauli matrices; nodes $17$ and $20$--$25$ are the steps of the Lean proof of \cref{thm:main} for $Q_0$, where $17$ and $20$ replace the general statements $15$ and $18$ by checks on the $2520$ doilies of the cover; nodes $14$ and $19$ are the general statements that Lean proves for four qubits; nodes $10$--$12$ carry the theorem to all quadrics of the same type, which gives node $26$; nodes $30$--$33$ are the formalised part of \cref{thm:elliptic}, whose remaining input is the lower bound established by nodes $34$--$36$ and, independently, $37$--$39$.
+Of the $44$ nodes, $30$ are checked by the Lean kernel, $9$ are proved by hand, and $5$ rest on a computation whose result is checked by a separately written program.
+Nodes $1$--$7$ are the definitions of \cref{sec:prelim} as they are stated in Lean, with the two facts that tie the signs to the Pauli matrices; nodes $17$ and $20$--$25$ are the steps of the Lean proof of \cref{thm:main} for $Q_0$, where $17$ and $20$ replace the general statement $18$ by checks on the $2520$ doilies of the cover; nodes $14$, $15$ and $19$ are the general statements that Lean proves for four qubits; nodes $10$--$12$ carry the theorem to all quadrics of the same type, which gives node $26$; nodes $31$--$34$ and $39$ are the formalised part of \cref{thm:elliptic}, whose remaining input is the lower bound established by nodes $35$--$37$ and, independently, $38$, $40$ and $41$.
 The figure and the table are generated from the source of the blueprint (\texttt{figures/make\_blueprint.py}), which is also available with full statements, proof sketches and an interactive version of the graph at \url{https://brianli009.github.io/four-qubit-hyperbolic-quadric/}, and as \texttt{lean/blueprint/blueprint.pdf}.
 
 \input{figures/tab_blueprint.tex}

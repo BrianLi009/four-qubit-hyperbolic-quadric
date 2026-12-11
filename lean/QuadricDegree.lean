@@ -12,3 +12,7 @@ import QuadricDegree.WholeSpaceData
 import QuadricDegree.Elliptic
 import QuadricDegree.Mermin
 import QuadricDegree.Sylvester
+import QuadricDegree.Rulings
+import QuadricDegree.Resign
+import QuadricDegree.Collinear
+import QuadricDegree.Sections
