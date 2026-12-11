@@ -25,7 +25,7 @@ The lower bound has a short proof with no computation: Peres–Mermin parity, Sy
 
 The paper is the single LaTeX root `main.tex`, with its bibliography `refs.bib`, both at the top level. The other `.tex` files at the top level are the figures in `figures/`, which `main.tex` reads with `\input`. The blueprint in `lean/blueprint/src` has its own two root files (`web.tex`, `print.tex`); if Overleaf picks one of them, set the main document to `main.tex` in the project menu.
 
-- **Overleaf:** New Project → Import from GitHub → this repository. Use the default compiler, pdfLaTeX. The `code/` and `lean/` folders come along as ordinary files and do not affect the build.
+- **Overleaf:** New Project → Import from GitHub → this repository. Use the default compiler, pdfLaTeX. The paper was last compiled with pdfLaTeX and BibTeX (TeX Live 2026) on 11 December 2026: no errors, no warnings, 38 pages. The `code/` and `lean/` folders come along as ordinary files and do not affect the build.
 - **Locally:** `latexmk -pdf main.tex` (pdfLaTeX + BibTeX), or `tectonic -X compile main.tex`.
 
 Packages used: amsmath, amssymb, amsthm, booktabs, graphicx, tikz, enumitem, xcolor, hyperref, cleveref and geometry, all standard in TeX Live.
