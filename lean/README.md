@@ -27,7 +27,7 @@ theorem degree_elliptic_eq (hE : EllipticLowerBound) (hw : w < 256) (h : quadFor
 theorem degreeW_eq (hE : EllipticLowerBound) : degreeW = 1575
 ```
 
-`EllipticLowerBound` is the computer-assisted part of the paper's theorem on the elliptic quadric (the search with an integer certificate, and the section census). It is not formalised, but `ellipticLowerBound_of_section` (`QuadricDegree/Sections.lean`) reduces it to the statement that every assignment with at most 92 violated contexts in the section of the vector 17 violates at least 315 contexts; Lean checks everything else, including that every line of `W(7,2)` lies in exactly 24 of the 120 elliptic quadrics (`sum_elliptic`).
+`EllipticLowerBound` is the computer-assisted part of the paper's theorem on the elliptic quadric (the search with an integer certificate, and the section census). It is not formalised, but `ellipticLowerBound_of_section` (`QuadricDegree/Sections.lean`) and `ellipticLowerBound_of_hyperplane` (`QuadricDegree/Hyperplane.lean`) reduce it to the statement that every assignment with at most 21 violated contexts in one hyperplane of the section of the vector 17, and at most 92 in that section, violates at least 315 contexts; Lean checks everything else, including that every line of `W(7,2)` lies in exactly 24 of the 120 elliptic quadrics (`sum_elliptic`).
 
 The theorems use only the axioms `propext`, `Classical.choice` and `Quot.sound` (`scripts/axiom_report.txt`). They use no `sorry`, no `native_decide` and no added axioms. Every finite check is done by `decide +kernel`.
 
@@ -54,6 +54,8 @@ Toolchain: Lean `v4.35.0-rc2`, Mathlib at commit `045acef0` (pinned in `lakefile
 | `QuadricDegree/Rulings.lean` | An optimal assignment of `Q_0` violates exactly three contexts of every doily of the cover, in one grid, and conversely (`ruling_of_optimal`, `optimal_of_three`) |
 | `QuadricDegree/Resign.lean` | Re-signing an observable preserves the contextuality degree (`degreeS_resign`), for arbitrary sign functions |
 | `QuadricDegree/Sections.lean` | The elliptic lower bound follows from a statement about the assignments with at most 92 violated contexts in one section (`ellipticLowerBound_of_section`): every context lies in 40 of the 136 sections, and reflections connect the sections |
+| `QuadricDegree/Hyperplane.lean` | The same reduction one step further, to one hyperplane of the section (`ellipticLowerBound_of_hyperplane`), and the invariance of violation under adding a linear functional (`violated_gauge`) |
+| `checker/` | An unverified prototype of the enumeration that remains (its own small Lake project, no Mathlib); see `checker/README.md` |
 | `scripts/AxiomReport.lean` | `#print axioms` for the main theorems |
 | `gen/` | Python scripts that produce the data, and `mirror.py`, which re-checks in Python every property that Lean checks |
 
@@ -61,7 +63,7 @@ None of the generated data is trusted. Every property the proof uses is re-evalu
 
 ## Blueprint
 
-`blueprint/` is a proof blueprint of the whole paper, online at <https://brianli009.github.io/four-qubit-hyperbolic-quadric/>, in the format of [leanblueprint](https://github.com/PatrickMassot/leanblueprint). Every definition and result of the paper is a node of one dependency graph. Of its 44 nodes, the 30 that are formalised name their Lean declarations (117 in all); the others say whether they are proved by hand or by a certified computation, and its last chapter lists what a formalisation of each would need.
+`blueprint/` is a proof blueprint of the whole paper, online at <https://brianli009.github.io/four-qubit-hyperbolic-quadric/>, in the format of [leanblueprint](https://github.com/PatrickMassot/leanblueprint). Every definition and result of the paper is a node of one dependency graph. Of its 45 nodes, the 31 that are formalised name their Lean declarations (126 in all); the others say whether they are proved by hand or by a certified computation, and its last chapter lists what a formalisation of each would need.
 
 | File | Content |
 |---|---|
@@ -75,7 +77,7 @@ None of the generated data is trusted. Every property the proof uses is re-evalu
 
 ```shell
 lake exe cache get                 # download the compiled Mathlib
-LEAN_NUM_THREADS=1 lake build      # about 16 minutes, at most about 3 GB of memory
+LEAN_NUM_THREADS=1 lake build      # about 17 minutes, at most about 3 GB of memory
 lake env lean scripts/AxiomReport.lean
 ```
 

@@ -1,0 +1,13 @@
+name = "proto"
+defaultTargets = ["proto"]
+[[lean_lib]]
+name = "ProtoData"
+precompileModules = true
+[[lean_lib]]
+name = "ProtoCheck"
+precompileModules = true
+[[lean_lib]]
+name = "ProtoThm"
+[[lean_exe]]
+name = "proto"
+root = "Main"
