@@ -8,3 +8,8 @@
 'Contextuality.Pauli.numViolated_pull' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Contextuality.Pauli.card_hyperbolic' depends on axioms: [propext]
 'Contextuality.Pauli.degree_eq_of_type' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Contextuality.Pauli.degree_elliptic_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Contextuality.Pauli.degreeW_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Contextuality.Pauli.sum_elliptic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Contextuality.Pauli.degree_elliptic_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Contextuality.Pauli.degreeW_eq' depends on axioms: [propext, Classical.choice, Quot.sound]

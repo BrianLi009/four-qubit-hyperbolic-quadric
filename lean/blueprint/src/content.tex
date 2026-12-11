@@ -19,15 +19,16 @@ It lists every definition and result of the paper as a node of one dependency gr
 \paragraph{What is in Lean.}
 The Lean development proves the main theorem of the paper in full: every hyperbolic quadric $\Qp(7,2)$ of the four-qubit space has contextuality degree $315$ (Theorem~\ref{thm:main}).
 It does so in two steps: the real quadric $Q_0$ has degree $315$ (Theorem~\ref{thm:lean_main}), and any two quadrics of the same type have the same degree (Corollary~\ref{cor:allquadrics}), which also covers the $120$ elliptic quadrics.
+For the elliptic quadric and the whole space it proves the upper bounds $315$ and $1575$, and that both exact values follow from one hypothesis, the lower bound for a single elliptic quadric (Theorem~\ref{thm:elliptic_cond}).
 It also proves that the signs it uses are those of the products of the $16\times16$ Pauli matrices over $\mathbb C$ (Theorems~\ref{thm:phase_rule} and \ref{thm:context_product}).
-The proof uses only the axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}; it has no \texttt{sorry}, no \texttt{native\_decide} and no added axiom, and its $193$ finite checks are evaluated by the kernel (\texttt{decide +kernel}).
+The proof uses only the axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}; it has no \texttt{sorry}, no \texttt{native\_decide} and no added axiom, and its $399$ finite checks are evaluated by the kernel (\texttt{decide +kernel}).
 
 \paragraph{What is not in Lean.}
 Everything else is stated here without a Lean declaration:
 the general form of the Clifford transport (Lemma~\ref{lem:clifford}; Lean has the case of a transvection, which is all the main theorem needs),
 the general lemmas on grids and doilies (the Lean proof checks their conclusions directly on the $2520$ doilies it uses),
 the classification of the optimal assignments (Theorem~\ref{thm:dw}),
-the degrees of the elliptic quadric and of the whole space (Theorem~\ref{thm:elliptic}),
+the lower bound $315$ for the elliptic quadric, which is the computer-assisted part of Theorem~\ref{thm:elliptic},
 and the results for more qubits (Theorem~\ref{thm:general}, Theorem~\ref{thm:ratio} and Corollary~\ref{cor:fivequbit}).
 Chapter~\ref{chap:todo} says what a formalisation of each would need.
 
@@ -366,13 +367,49 @@ Let $E$ be an elliptic quadric $\Qm(7,2)$: $119$ points and $1071$ lines.
 For $Q(v)=1$ the hyperplane $v^\perp$ meets $E$ in a \emph{parabolic section} $S_v$ with $63$ points and $315$ lines, a signed copy of $W(5,2)$; the other $756$ lines each have one point in $S_v$ and two among the $56$ points outside it.
 There are $136$ sections and every line of $E$ lies in $40$ of them.
 
+\begin{definition}[The whole space]\label{def:whole}
+\uses{def:degree, def:symp}
+\lean{Contextuality.Pauli.IsContextW, Contextuality.Pauli.contextsW, Contextuality.Pauli.numViolatedW, Contextuality.Pauli.degreeW, Contextuality.Pauli.WholeSpace.contexts_length}
+\leanok
+The contexts of $W(7,2)$ are all triples $\{a,b,a+b\}$ of nonzero vectors with $B(a,b)=0$; there are $5355$ of them.
+Its contextuality degree is the least number of them violated by an assignment.
+\end{definition}
+
 \begin{theorem}[Upper bounds]\label{thm:ell_upper}
-\uses{def:degree}
-An explicit assignment of $\Qm(7,2)$ violates $315$ of its $1071$ lines, and an explicit assignment of $W(7,2)$ violates $1575$ of its $5355$ lines.
+\uses{def:degree, def:whole, cor:allquadrics}
+\lean{Contextuality.Pauli.Elliptic.contexts_length, Contextuality.Pauli.Elliptic.witness_check, Contextuality.Pauli.degree_elliptic_le, Contextuality.Pauli.WholeSpace.witness_check, Contextuality.Pauli.degreeW_le}
+\leanok
+Every elliptic quadric $\Qm(7,2)$ has contextuality degree at most $315$, and $W(7,2)$ has contextuality degree at most $1575$.
 \end{theorem}
 \begin{proof}
-Evaluation of two assignments (\texttt{code/elliptic/witness\_315.py}, and \texttt{witness\_W72.txt} checked by \texttt{certificate/check\_setup.py}). The values are those of Muller \emph{et al.}
-These two evaluations are within reach of the Lean development as it stands (Chapter~\ref{chap:todo}).
+\leanok
+The kernel lists the $1071$ contexts of the elliptic quadric $Q_{17}$ (the vector $17$ is $Y$ on the first qubit) and the $5355$ contexts of $W(7,2)$, and evaluates one assignment on each list; Corollary~\ref{cor:allquadrics} carries the first bound to the other $119$ elliptic quadrics.
+The assignments are those of the repository (\texttt{code/elliptic}); the values are those of Muller \emph{et al.}
+\end{proof}
+
+\begin{theorem}[Every line lies in 24 elliptic quadrics]\label{thm:count24}
+\uses{def:whole, def:quadform}
+\lean{Contextuality.Pauli.ellList, Contextuality.Pauli.count_elliptic, Contextuality.Pauli.contexts_eq_filter, Contextuality.Pauli.sum_elliptic}
+\leanok
+Every context of $W(7,2)$ is a context of exactly $24$ of the $120$ elliptic quadrics.
+Consequently, for every assignment $x$, the numbers of violated contexts of the $120$ elliptic quadrics add up to $24$ times the number of violated contexts of $W(7,2)$.
+\end{theorem}
+\begin{proof}
+\leanok
+A context $\{a,b,a+b\}$ of $W(7,2)$ lies on $Q_w$ exactly when $Q_w(a)=Q_w(b)=0$.
+The kernel counts the elliptic $w$ with this property for each of the $5355$ contexts ($64$ evaluations, with the quadratic form computed by bit operations that are checked against its definition), and a double count gives the sum.
+\end{proof}
+
+\begin{theorem}[The elliptic quadric and the whole space, given the lower bound]\label{thm:elliptic_cond}
+\uses{thm:ell_upper, thm:count24, cor:allquadrics}
+\lean{Contextuality.Pauli.EllipticLowerBound, Contextuality.Pauli.degree_elliptic_eq, Contextuality.Pauli.le_numViolatedW, Contextuality.Pauli.degreeW_eq}
+\leanok
+If the elliptic quadric $Q_{17}$ has contextuality degree at least $315$, then every elliptic quadric has contextuality degree exactly $315$ and $W(7,2)$ has contextuality degree exactly $1575$.
+\end{theorem}
+\begin{proof}
+\leanok
+By Corollary~\ref{cor:allquadrics} all elliptic quadrics have the degree of $Q_{17}$, and Theorem~\ref{thm:ell_upper} gives the upper bounds.
+For the whole space, Theorem~\ref{thm:count24} gives $24\,|\mathcal V|\ge120\cdot315$ for the set $\mathcal V$ of violated contexts of any assignment.
 \end{proof}
 
 \section{First proof: search outside a section}
@@ -444,13 +481,13 @@ A fault-injection test confirms that the checker rejects eight kinds of corrupte
 \section{The theorem}
 
 \begin{theorem}[The elliptic quadric and the whole space]\label{thm:elliptic}
-\uses{thm:ell_upper, prop:lagrange, prop:completion, cor:allquadrics}
+\uses{thm:elliptic_cond, prop:lagrange, prop:completion}
 $\dg\Qm(7,2)=315$ and $\dg W(7,2)=1575$.
 \end{theorem}
 \begin{proof}
-The lower bound $315$ follows from Proposition~\ref{prop:lagrange}, and independently from Lemma~\ref{lem:reduction} and Proposition~\ref{prop:completion}; either suffices.
-Every line of $W(7,2)$ lies in $24$ of the $120$ elliptic quadrics, all of degree $315$ by Corollary~\ref{cor:allquadrics}, so $\dg W(7,2)\ge120\cdot315/24=1575$.
-The upper bounds are Theorem~\ref{thm:ell_upper}.
+The lower bound $315$ for one elliptic quadric follows from Proposition~\ref{prop:lagrange}, and independently from Lemma~\ref{lem:reduction} and Proposition~\ref{prop:completion}; either suffices.
+This is the hypothesis of Theorem~\ref{thm:elliptic_cond}, which gives the rest.
+The computations use the quadric $Q_{17}$ with the two halves of the coordinates exchanged; the two descriptions differ by a Hadamard gate on every qubit, so they have the same degree by Lemma~\ref{lem:clifford}.
 \end{proof}
 
 \chapter{More qubits}\label{chap:more}
@@ -475,10 +512,9 @@ Theorem~\ref{thm:ratio} gives $19\,840\cdot315/896=6975$; the upper bound is the
 \chapter{What a formalisation of the rest would need}\label{chap:todo}
 
 \begin{itemize}
-\item \textbf{The two upper bounds of Theorem~\ref{thm:ell_upper}.} \texttt{degree w} is already defined for every quadric $Q_w$, and by Corollary~\ref{cor:allquadrics} one elliptic quadric suffices; so $\dg\Qm(7,2)\le315$ needs only the list of contexts of one elliptic $Q_w$ (as in Theorem~\ref{thm:contexts}) and one kernel evaluation of a witness. The whole space needs a definition of its $5355$ contexts and a second evaluation.
 \item \textbf{Lemma~\ref{lem:clifford} in general.} The Clifford group of four qubits and the symplectic map each of its elements induces; Theorem~\ref{thm:transport} is the case of one generator.
 \item \textbf{Proposition~\ref{prop:doily} in general.} Sylvester's model and Lemmas~\ref{lem:mermin} and \ref{lem:collinear} for abstract doilies, in place of the checks of Theorem~\ref{thm:gridchk}.
 \item \textbf{Theorem~\ref{thm:dw}.} An LRAT proof of the final unsatisfiability imported into Lean, and the encoding lemma.
-\item \textbf{The lower bound of Theorem~\ref{thm:elliptic}.} The first proof needs a verified checker for $425\,298$ Lagrangian bounds; the second an exhaustive enumeration of $2^{25}+18\cdot2^{31}$ cases and $42$ positive-definiteness checks of size $56$. Neither fits in kernel evaluation as the present proof does; both need a checker verified in Lean and run on the certificate.
+\item \textbf{The lower bound of Theorem~\ref{thm:elliptic}}, that is the hypothesis of Theorem~\ref{thm:elliptic_cond}. The first proof needs a verified checker for $425\,298$ Lagrangian bounds; the second an exhaustive enumeration of $2^{25}+18\cdot2^{31}$ cases and $42$ positive-definiteness checks of size $56$. Neither fits in kernel evaluation as the present proof does; both need a checker verified in Lean and run on the certificate.
 \item \textbf{Theorems~\ref{thm:general} and \ref{thm:ratio}.} Witt's theorem for quadratic forms over $\F_2$ and the Clifford group for $N$ qubits.
 \end{itemize}

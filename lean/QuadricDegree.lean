@@ -6,3 +6,7 @@ import QuadricDegree.Q8PlusChecks
 import QuadricDegree.Q8Plus
 import QuadricDegree.PhaseMatrix
 import QuadricDegree.Transport
+import QuadricDegree.WholeSpaceDefs
+import QuadricDegree.EllipticData
+import QuadricDegree.WholeSpaceData
+import QuadricDegree.Elliptic

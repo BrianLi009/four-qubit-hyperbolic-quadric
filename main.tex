@@ -158,7 +158,7 @@ The averaging principle itself is not new. Saniga \emph{et al.}~\cite[\S4.1]{San
 The rounding $\lceil 10/4\rceil=3$ inside each doily is what makes the bound tight: averaging over the $67\,200$ grids of the quadric directly gives only $\lceil1575/6\rceil=263$.
 Beyond the value itself, what the equality case gives is new: a local characterisation of all optimal assignments (\cref{prop:ruling}), which turns the classification of the optima into an easy and certified computation (\cref{thm:dw}), together with a formal proof of the degree.
 
-We formalised the theorem in Lean~4 with Mathlib~\cite{Lean4,Mathlib}, first for the real quadric (the observables with an even number of $Y$ factors) and then, by a transvection argument, for all $136$ hyperbolic quadrics; the kernel checks every finite fact, and the statement depends only on the standard axioms (\cref{sec:lean}).
+We formalised the theorem in Lean~4 with Mathlib~\cite{Lean4,Mathlib}, first for the real quadric (the observables with an even number of $Y$ factors) and then, by a transvection argument, for all $136$ hyperbolic quadrics; for the elliptic quadric and the whole space, Lean proves the upper bounds and derives both exact values from the lower bound for one elliptic quadric; the kernel checks every finite fact, and the statement depends only on the standard axioms (\cref{sec:lean}).
 All code and certificates are available at \repo.
 
 \paragraph{For the formal-methods reader.}
@@ -166,7 +166,7 @@ Computing a contextuality degree is a MAX-XOR-SAT problem, here with $135$ varia
 SAT solving has settled several open problems in combinatorics, often with the help of mathematical insight in the encoding~\cite{Heule16,Zulkoski15}.
 The present case is an extreme instance of that pattern: the mathematics settles the optimisation problem completely, and what remains for the solver, the classification of all optima, becomes easy only after the proof is turned into constraints.
 \Cref{sec:sat,sec:ablation} give the encoding and a comparison: direct MaxSAT and cardinality formulations do not finish within $30$ minutes, while local cardinality constraints over doilies, together with redundant clauses derived from \cref{prop:doily}, enumerate all optimal solutions in about $30$ seconds; the final unsatisfiability, which gives completeness, is certified by a DRAT proof checked by \texttt{drat-trim} and by the verified checker \texttt{cake\_lpr}.
-\Cref{sec:lean} describes the Lean proof, in particular how $191$ kernel evaluations were restructured to fit in $2.2$\,GB of memory, and \cref{sec:costs} lists the running time of every computation.
+\Cref{sec:lean} describes the Lean proof, in particular how its kernel evaluations were restructured to fit in $3$\,GB of memory, and \cref{sec:costs} lists the running time of every computation.
 
 \paragraph{Outline.}
 \Cref{sec:contributions} summarises the contributions, \cref{sec:related} reviews related work and \cref{sec:prelim} sets up the geometry and the symmetries of the problem.
@@ -929,7 +929,7 @@ We restructured the proof so that no check is large:
 The merge functions are proved to permute their input (\texttt{mergeTree\_perm}) and a lemma on exchanging two \texttt{flatMap}s up to permutation (\texttt{flatMap\_comm\_perm}) glues the chunks, so the correctness of the sorting is never assumed.
 \item Each Lean file imports only the Mathlib modules it needs: importing all of Mathlib alone costs about $4$\,GB of memory.
 \end{itemize}
-The development has $193$ \texttt{decide +kernel} checks, all but two of them in the proof for $Q_0$. \Cref{tab:lean} lists its files.
+The development has $399$ \texttt{decide +kernel} checks: $191$ in the proof for $Q_0$, $2$ in the transport and $206$ for the elliptic quadric and the whole space. \Cref{tab:lean} lists its files.
 
 \begin{table}[ht]
 \centering\small
@@ -945,9 +945,13 @@ File & lines & build & content \\
 \texttt{Q8PlusContexts.lean} (generated) & 580 & 71\,s & contexts in $64$ chunks; $67$ kernel checks \\
 \texttt{Q8PlusChecks.lean} (generated) & 226 & 276\,s & $120$ kernel checks: cover, sorting, grids \\
 \texttt{Transport.lean} & 616 & 8\,s & \cref{cor:allquadrics}; \texttt{degree\_hyperbolic} \\
+\texttt{WholeSpaceDefs.lean} & 32 & 20\,s & contexts and degree of $W(7,2)$ \\
+\texttt{EllipticData.lean} (generated) & 542 & 40\,s & $1071$ contexts of $Q_{17}$, witness; $67$ kernel checks \\
+\texttt{WholeSpaceData.lean} (generated) & 955 & 37\,s & $5355$ contexts of $W(7,2)$, witness; $67$ kernel checks \\
+\texttt{Elliptic.lean} & 330 & 203\,s & upper bounds; \texttt{sum\_elliptic}; \texttt{degreeW\_eq} \\
 \bottomrule
 \end{tabular}
-\caption{The Lean development. Build times with one thread on the machine of \cref{sec:costs}, Mathlib precompiled; the whole build takes under ten minutes, and the peak memory, reached on \texttt{Q8PlusChecks.lean}, is 2.2\,GB.}
+\caption{The Lean development. Build times with one thread on the machine of \cref{sec:costs}, Mathlib precompiled; the whole build takes about fourteen minutes. The peak memory is 2.2\,GB for the proof of \cref{thm:main} (on \texttt{Q8PlusChecks.lean}) and 2.9\,GB overall (on \texttt{Elliptic.lean}).}
 \label{tab:lean}
 \end{table}
 
@@ -957,7 +961,24 @@ The proof is the transvection argument of \cref{sec:prelim}, for $u=w+w'$, which
 It shows that $t_u$ is a bijection from the lines of $Q_w$ to those of $Q_{w+u}$, and that the signs transform as in \cref{lem:clifford}, $s(t_ua,t_ub)=s(a,b)+\tau(a)+\tau(b)+\tau(a+b)$, where $\tau(v)=1$ exactly when $B(v,u)=1$ and $\varphi(u,v)=1$.
 The unitary $(I+iP(u))/\sqrt2$ does not appear: the sign rule is derived from three identities for the phase exponent in $\mathbb Z/4$, each proved one qubit at a time, namely the cocycle identity $\varphi(u,v)+\varphi(u+v,w)=\varphi(v,w)+\varphi(u,v+w)$ (associativity), $2\varphi(u,v)=2B(u,v)$, and $\varphi(u,v)=\varphi(v,u)+2B(u,v)$.
 A first attempt, which checked the sign rule in the kernel on the $1575$ lines for each of the $135$ transvections, was abandoned: it would have taken more than an hour, whereas the algebraic proof builds in eight seconds.
-The same file therefore reduces the elliptic case to a single quadric, although \cref{thm:elliptic} itself is not formalised.
+The same file therefore reduces the elliptic case to a single quadric.
+
+\paragraph{The elliptic quadric and the whole space.}
+\Cref{thm:elliptic} is formalised up to one hypothesis, the lower bound for a single elliptic quadric:
+\begin{center}
+\begin{tabular}{@{}l@{}}
+\texttt{def EllipticLowerBound : Prop := 315 <= degree 17}\\
+\texttt{theorem degree\_elliptic\_eq (hE : EllipticLowerBound) (hw : w < 256)}\\
+\texttt{\ \ \ \ (h : quadForm 0 w = true) : degree w = 315}\\
+\texttt{theorem degreeW\_eq (hE : EllipticLowerBound) : degreeW = 1575}
+\end{tabular}
+\end{center}
+Here $Q_{17}$ is the elliptic quadric of the computations ($17$ encodes $Y$ on the first qubit), and \texttt{degreeW} is the degree of $W(7,2)$ with its $5355$ lines.
+Without the hypothesis, Lean proves the two upper bounds: \texttt{degree\_elliptic\_le} for all $120$ elliptic quadrics, from one witness and \texttt{degree\_eq\_of\_type}, and \texttt{degreeW\_le}.
+For the step from the quadric to the whole space it proves that every line of $W(7,2)$ lies in exactly $24$ elliptic quadrics, so that the violated lines of the $120$ quadrics add up to $24$ times those of $W(7,2)$ (\texttt{sum\_elliptic}).
+The count is a kernel evaluation over $5355\cdot256$ pairs; to make it fast, the quadratic form is evaluated by bit operations, which are checked against its definition on all $256^2$ pairs.
+So the only part of \cref{thm:elliptic} that the kernel does not check is \texttt{EllipticLowerBound}, which is the certified computation of \cref{sec:elliptic} and, independently, of \cref{sec:census}.
+The computations write the vectors with the two halves of the coordinates exchanged; this is a Hadamard gate on every qubit, which preserves the degree by \cref{lem:clifford}.
 
 What remains outside Lean is the following.
 The Lean proof does not formalise the general arguments of \cref{sec:doily}: instead of \cref{lem:collinear,lem:sylvester}, the kernel checks the grid structure and the odd-set property directly on each of the $2520$ doilies it uses. Likewise \cref{thm:general} for other quadrics and other $N$ is not formalised.
@@ -965,7 +986,7 @@ The Lean proof does not formalise the general arguments of \cref{sec:doily}: ins
 
 \paragraph{Blueprint.}
 We also wrote a blueprint of the whole paper (\cref{fig:blueprint,app:blueprint}), in the format of Massot's \texttt{leanblueprint}~\cite{leanblueprint} (source in \texttt{lean/blueprint}): every definition and result is a node of one dependency graph, as in \cref{fig:map} but at the level of single lemmas.
-Of its $38$ nodes, the $20$ that are formalised name their Lean declarations, $62$ in all, and a script checks that each of them exists; every other node says whether it is proved by hand or by a certified computation, and names the certificate and its checker.
+Of its $41$ nodes, the $24$ that are formalised name their Lean declarations, $80$ in all, and a script checks that each of them exists; every other node says whether it is proved by hand or by a certified computation, and names the certificate and its checker.
 The last chapter of the blueprint lists what a formalisation of each remaining result would need.
 \Cref{fig:blueprint} shows the graph.
 
@@ -1091,7 +1112,7 @@ invariant configurations, $N=3,4,5$ (\texttt{five\_qubit/invariant.py}) & Python
 \quad $N=6$ & Python & 10\,s \\
 elliptic sections of $\Qp(9,2)$, resp.\ $\Qm(9,2)$ (\texttt{five\_qubit/sections.py}) & Python & 2\,min, 4\,min \\
 simulated annealing on $\Qp(9,2)$, $4$ restarts of $2\cdot10^7$ steps (\texttt{five\_qubit/anneal.c}) & C & 8\,s \\
-Lean build of \texttt{degree\_eq\_315} (Mathlib precompiled) & Lean~4 & under 10\,min \\
+Lean build, all files (Mathlib precompiled) & Lean~4 & about 14\,min \\
 axiom report & Lean~4 & 15\,s \\
 \bottomrule
 \end{tabular}}
@@ -1101,7 +1122,7 @@ axiom report & Lean~4 & 15\,s \\
 
 \section{Open problems}\label{sec:open}
 \begin{enumerate}[leftmargin=*]
-\item \emph{A formal proof of \cref{thm:elliptic}.} The bound has an integer certificate, checked by a separately written program, but it is not formalised. A Lean proof would need the reduction to the leaves and a verified checker for $425\,298$ Lagrangian bounds, each a pass over $336$ doilies. The census of \cref{sec:census} may be the easier route: it needs an exhaustive enumeration of $2^{25}+18\cdot2^{31}$ cases, which Jonah certifies by LRAT proofs (the larger of them are not in his deposit)~\cite{JonahAnswers}, and $42$ positive-definiteness checks of size $56$. A conceptual proof would be better still: is there a family of sub-configurations of ratio $5/17$, whose degree is known, that covers the lines of $\Qm(7,2)$ uniformly?
+\item \emph{A formal proof of the lower bound of \cref{thm:elliptic}.} Lean derives the theorem from the bound $\dg Q_{17}\ge315$ for one elliptic quadric (\cref{sec:lean}). That bound has an integer certificate, checked by a separately written program, but it is not formalised. A Lean proof would need the reduction to the leaves and a verified checker for $425\,298$ Lagrangian bounds, each a pass over $336$ doilies. The census of \cref{sec:census} may be the easier route: it needs an exhaustive enumeration of $2^{25}+18\cdot2^{31}$ cases, which Jonah certifies by LRAT proofs (the larger of them are not in his deposit)~\cite{JonahAnswers}, and $42$ positive-definiteness checks of size $56$. A conceptual proof would be better still: is there a family of sub-configurations of ratio $5/17$, whose degree is known, that covers the lines of $\Qm(7,2)$ uniformly?
 \item \emph{Five qubits.} Are the optimal configurations of $\Qp(9,2)$, as for $N=4$, a single orbit, here of the configuration of \cref{prop:invariant}? Jonah reports a single orbit of $2\,350\,080$ classes, from exploratory computations~\cite{JonahAnswers}; a certified classification is open. What is the geometric meaning of its orbit of $6510$ lines? For the elliptic quadric, $5775\le\dg\Qm(9,2)\le7087$.
 \item \emph{A conceptual proof of \cref{thm:dw}.} \Cref{prop:ruling} characterises the optimal violated sets by local conditions on doilies. Is there a direct proof that these conditions force a $DW(5,2)$, for instance through the Lagrangian Grassmannian map from the planes of $W(5,2)$ to the points of $\Qp(7,2)$~\cite{Holweck14,Muller24}?
 \item \emph{Higher rank.} The ratio $\dg/L$ of the hyperbolic quadrics jumps from $1/5$ for $N\le4$ to $5/17$ for $N=5$, and the known upper bounds suggest that it keeps growing. Averaging over elliptic sections gives $\dg\Qp(2N+1,2)/L\ge\dg\Qm(2N-1,2)/L'$ for the respective numbers of lines; is this always an equality, with every optimal assignment optimal on every elliptic section, as for $N=3$ ($1/5$) and $N=4$ ($5/17$)? For $N=5$ the best known upper bounds, $7087/19\,635\approx0.361$ and $132\,391/365\,211\approx0.363$, do not match, and equality would require $5\mid\dg\Qm(9,2)$. What is the limit of the ratio?
@@ -1166,8 +1187,8 @@ Every script exits with a non-zero status if a check fails.
 
 \section{Proof blueprint}\label{app:blueprint}
 This appendix gives the blueprint of \cref{sec:lean} in full: for every node of the dependency graph of \cref{fig:blueprint}, \cref{tab:blueprint} says how it is established.
-Of the $38$ nodes, $20$ are checked by the Lean kernel, $12$ are proved by hand, and $6$ rest on a computation whose result is checked by a separately written program.
-Nodes $1$--$7$ are the definitions of \cref{sec:prelim} as they are stated in Lean, with the two facts that tie the signs to the Pauli matrices; nodes $17$ and $19$--$24$ are the steps of the Lean proof of \cref{thm:main} for $Q_0$, where $17$ and $19$ replace the general statements $14$, $15$ and $18$ by checks on the $2520$ doilies of the cover; nodes $10$--$12$ carry the theorem to all quadrics of the same type, which gives node $25$.
+Of the $41$ nodes, $24$ are checked by the Lean kernel, $12$ are proved by hand, and $5$ rest on a computation whose result is checked by a separately written program.
+Nodes $1$--$7$ are the definitions of \cref{sec:prelim} as they are stated in Lean, with the two facts that tie the signs to the Pauli matrices; nodes $17$ and $19$--$24$ are the steps of the Lean proof of \cref{thm:main} for $Q_0$, where $17$ and $19$ replace the general statements $14$, $15$ and $18$ by checks on the $2520$ doilies of the cover; nodes $10$--$12$ carry the theorem to all quadrics of the same type, which gives node $25$; nodes $29$--$32$ are the formalised part of \cref{thm:elliptic}, whose remaining input is the lower bound established by nodes $33$--$35$ and, independently, $36$--$38$.
 The figure and the table are generated from the source of the blueprint (\texttt{figures/make\_blueprint.py}), which is also available with full statements, proof sketches and an interactive version of the graph at \url{https://brianli009.github.io/four-qubit-hyperbolic-quadric/}, and as \texttt{lean/blueprint/blueprint.pdf}.
 
 \input{figures/tab_blueprint.tex}
