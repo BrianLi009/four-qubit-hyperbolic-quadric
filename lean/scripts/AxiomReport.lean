@@ -11,3 +11,7 @@ import QuadricDegree
 #print axioms Contextuality.Pauli.Q8Plus.contexts_length
 #print axioms Contextuality.Pauli.context_product
 #print axioms Contextuality.Pauli.pauliMat_mul
+#print axioms Contextuality.Pauli.degree_hyperbolic
+#print axioms Contextuality.Pauli.numViolated_pull
+#print axioms Contextuality.Pauli.card_hyperbolic
+#print axioms Contextuality.Pauli.degree_eq_of_type

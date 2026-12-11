@@ -17,13 +17,14 @@ It lists every definition and result of the paper as a node of one dependency gr
 \end{itemize}
 
 \paragraph{What is in Lean.}
-The Lean development proves one theorem of the paper in full: the real four-qubit quadric $Q_0$, a hyperbolic quadric $\Qp(7,2)$, has contextuality degree $315$ (Theorem~\ref{thm:lean_main}).
+The Lean development proves the main theorem of the paper in full: every hyperbolic quadric $\Qp(7,2)$ of the four-qubit space has contextuality degree $315$ (Theorem~\ref{thm:main}).
+It does so in two steps: the real quadric $Q_0$ has degree $315$ (Theorem~\ref{thm:lean_main}), and any two quadrics of the same type have the same degree (Corollary~\ref{cor:allquadrics}), which also covers the $120$ elliptic quadrics.
 It also proves that the signs it uses are those of the products of the $16\times16$ Pauli matrices over $\mathbb C$ (Theorems~\ref{thm:phase_rule} and \ref{thm:context_product}).
-The proof uses only the axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}; it has no \texttt{sorry}, no \texttt{native\_decide} and no added axiom, and its $191$ finite checks are evaluated by the kernel (\texttt{decide +kernel}).
+The proof uses only the axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}; it has no \texttt{sorry}, no \texttt{native\_decide} and no added axiom, and its $193$ finite checks are evaluated by the kernel (\texttt{decide +kernel}).
 
 \paragraph{What is not in Lean.}
 Everything else is stated here without a Lean declaration:
-the transport of the theorem to the other $135$ hyperbolic quadrics (Corollary~\ref{cor:allquadrics}),
+the general form of the Clifford transport (Lemma~\ref{lem:clifford}; Lean has the case of a transvection, which is all the main theorem needs),
 the general lemmas on grids and doilies (the Lean proof checks their conclusions directly on the $2520$ doilies it uses),
 the classification of the optimal assignments (Theorem~\ref{thm:dw}),
 the degrees of the elliptic quadric and of the whole space (Theorem~\ref{thm:elliptic}),
@@ -125,14 +126,48 @@ So $y(gv)=x(v)+\tau(v)$ violates $gC$ exactly when $x$ violates $C$, and $g$ pre
 Conjugate $P(u)P(v)P(u+v)=(-1)^{s(C)}I$ by $U$. (Proof by hand; Lemma ``Clifford transport'' of the paper.)
 \end{proof}
 
+\begin{lemma}[The phase is a cocycle]\label{lem:cocycle}
+\uses{def:phase, def:symp}
+\lean{Contextuality.Pauli.ph, Contextuality.Pauli.ph_cocycle, Contextuality.Pauli.ph_two, Contextuality.Pauli.ph_swap}
+\leanok
+In $\mathbb Z/4$, for all $u,v,w\in V$:
+\[\varphi(u,v)+\varphi(u+v,w)=\varphi(v,w)+\varphi(u,v+w),\]
+\[2\varphi(u,v)=2B(u,v),\qquad \varphi(u,v)=\varphi(v,u)+2B(u,v).\]
+\end{lemma}
+\begin{proof}
+\leanok
+The first identity is the associativity of the product of three Pauli operators, the second says that the phase is odd exactly on anticommuting pairs, and the third is $P(u)P(v)=(-1)^{B(u,v)}P(v)P(u)$.
+Each is a finite check on one qubit, and the phase and the form are sums over the qubits.
+\end{proof}
+
+\begin{theorem}[Transport by a transvection]\label{thm:transport}
+\uses{lem:cocycle, def:degree, def:quadform}
+\lean{Contextuality.Pauli.tv, Contextuality.Pauli.quadForm_tv, Contextuality.Pauli.G, Contextuality.Pauli.contexts_perm, Contextuality.Pauli.tauB, Contextuality.Pauli.negB_tv, Contextuality.Pauli.pull, Contextuality.Pauli.numViolated_pull}
+\leanok
+Let $u$ be a singular vector of $Q_w$, that is $Q_w(u)=0$, and $t_u(v)=v+B(v,u)\,u$.
+Then $t_u$ maps the contexts of $Q_w$ bijectively onto the contexts of $Q_{w+u}$, and for commuting $a,b$
+\[s(t_ua,t_ub)=s(a,b)+\tau(a)+\tau(b)+\tau(a+b),\]
+where $\tau(v)=1$ exactly when $B(v,u)=1$ and $\varphi(u,v)=1$.
+Consequently an assignment $y$ of $Q_{w+u}$ and the assignment $x(v)=y(t_uv)+\tau(v)$ of $Q_w$ violate the same number of contexts.
+\end{theorem}
+\begin{proof}
+\leanok
+This is Lemma~\ref{lem:clifford} for the Clifford unitary $U=(I+iP(u))/\sqrt2$, for which $UP(v)U^\dagger$ is $P(t_uv)$ up to the sign $\tau(v)$; the Lean proof does not use the unitary.
+The map $t_u$ is linear, an involution and preserves $B$, and $Q_w(t_uv)=Q_w(v)+B(v,u)=Q_{w+u}(v)$; so it maps lines to lines, and the induced map on lines in normal form is a bijection because it is its own inverse.
+The sign rule follows from the three identities of Lemma~\ref{lem:cocycle} by a case distinction on $B(a,u)$ and $B(b,u)$, and the sign of a line does not depend on the order of its points, again by Lemma~\ref{lem:cocycle}.
+No kernel computation on the contexts is involved.
+\end{proof}
+
 \begin{corollary}[All quadrics of one type have the same degree]\label{cor:allquadrics}
-\uses{lem:clifford, def:quadform}
+\uses{thm:transport}
+\lean{Contextuality.Pauli.degree_xor, Contextuality.Pauli.degree_eq_of_type, Contextuality.Pauli.card_hyperbolic, Contextuality.Pauli.card_elliptic}
+\leanok
 All $136$ hyperbolic quadrics of $W(7,2)$ have the same contextuality degree, and so do all $120$ elliptic quadrics.
 \end{corollary}
 \begin{proof}
-For $Q_0(r)=0$ the transvection $t_r(v)=v+B(v,r)r$, induced by the Clifford unitary $(I+iP(r))/\sqrt2$, carries $Q_r$ onto $Q_0$.
-For the elliptic quadrics, $\Sp(8,2)$ is transitive on the quadratic forms of a given type, and every symplectic map is induced by a Clifford unitary.
-(Proof by hand. The transported assignments with $315$ violations were also computed for all $135$ quadrics $Q_r\ne Q_0$.)
+\leanok
+The quadrics are the $Q_w$, and $Q_w$, $Q_{w'}$ have the same type exactly when $Q_0(w)=Q_0(w')$.
+Then $u=w+w'$ satisfies $Q_w(u)=Q_0(w)+Q_0(w')=0$, and Theorem~\ref{thm:transport} applies to $w$ and $u$.
 \end{proof}
 
 \chapter{Odd sets, grids and doilies}\label{chap:doily}
@@ -278,9 +313,12 @@ Theorems~\ref{thm:lower} and \ref{thm:witness}.
 
 \begin{theorem}[Main theorem]\label{thm:main}
 \uses{thm:lean_main, cor:allquadrics}
+\lean{Contextuality.Pauli.degree_hyperbolic}
+\leanok
 Every hyperbolic quadric $\Qp(7,2)$ of the four-qubit space, with its $1575$ lines as contexts, has contextuality degree exactly $315$.
 \end{theorem}
 \begin{proof}
+\leanok
 Theorem~\ref{thm:lean_main} and Corollary~\ref{cor:allquadrics}.
 The paper also gives the proof by hand that the Lean proof mirrors: the orthogonal group is transitive on the lines by Witt's theorem, so all $40\,320$ doilies cover every line equally often ($384$ times), and Proposition~\ref{prop:doily} gives $|\mathcal V|\ge3\cdot1575/15$.
 \end{proof}
@@ -437,8 +475,8 @@ Theorem~\ref{thm:ratio} gives $19\,840\cdot315/896=6975$; the upper bound is the
 \chapter{What a formalisation of the rest would need}\label{chap:todo}
 
 \begin{itemize}
-\item \textbf{The two upper bounds of Theorem~\ref{thm:ell_upper}.} \texttt{degree w} is already defined for every quadric $Q_w$, so $\dg\Qm(7,2)\le315$ needs only the list of contexts of one elliptic $Q_w$ (as in Theorem~\ref{thm:contexts}) and one kernel evaluation of a witness. The whole space needs a definition of its $5355$ contexts and a second evaluation.
-\item \textbf{Corollary~\ref{cor:allquadrics} for the hyperbolic quadrics.} Either the transvections $t_r$ and their sign corrections, proved once, or $135$ further instances of the proof of Theorem~\ref{thm:lean_main} with generated data.
+\item \textbf{The two upper bounds of Theorem~\ref{thm:ell_upper}.} \texttt{degree w} is already defined for every quadric $Q_w$, and by Corollary~\ref{cor:allquadrics} one elliptic quadric suffices; so $\dg\Qm(7,2)\le315$ needs only the list of contexts of one elliptic $Q_w$ (as in Theorem~\ref{thm:contexts}) and one kernel evaluation of a witness. The whole space needs a definition of its $5355$ contexts and a second evaluation.
+\item \textbf{Lemma~\ref{lem:clifford} in general.} The Clifford group of four qubits and the symplectic map each of its elements induces; Theorem~\ref{thm:transport} is the case of one generator.
 \item \textbf{Proposition~\ref{prop:doily} in general.} Sylvester's model and Lemmas~\ref{lem:mermin} and \ref{lem:collinear} for abstract doilies, in place of the checks of Theorem~\ref{thm:gridchk}.
 \item \textbf{Theorem~\ref{thm:dw}.} An LRAT proof of the final unsatisfiability imported into Lean, and the encoding lemma.
 \item \textbf{The lower bound of Theorem~\ref{thm:elliptic}.} The first proof needs a verified checker for $425\,298$ Lagrangian bounds; the second an exhaustive enumeration of $2^{25}+18\cdot2^{31}$ cases and $42$ positive-definiteness checks of size $56$. Neither fits in kernel evaluation as the present proof does; both need a checker verified in Lean and run on the certificate.

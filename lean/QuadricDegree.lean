@@ -5,3 +5,4 @@ import QuadricDegree.Q8PlusContexts
 import QuadricDegree.Q8PlusChecks
 import QuadricDegree.Q8Plus
 import QuadricDegree.PhaseMatrix
+import QuadricDegree.Transport

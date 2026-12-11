@@ -1,10 +1,22 @@
-# Lean proof: the real four-qubit quadric has degree 315
+# Lean proof: every four-qubit hyperbolic quadric has degree 315
 
 ```lean
 theorem Contextuality.Pauli.Q8Plus.degree_eq_315 : Contextuality.Pauli.degree 0 = 315
+
+theorem Contextuality.Pauli.degree_eq_of_type (hw : w < 256) (hw' : w' < 256)
+    (h : quadForm 0 w = quadForm 0 w') : degree w' = degree w
+
+theorem Contextuality.Pauli.degree_hyperbolic (hr : r < 256) (h0 : quadForm 0 r = false) :
+    degree r = 315
 ```
 
-`degree 0` is the least number of violated contexts, over all assignments, of the quadric `Q_0`: the 135 four-qubit Pauli observables with an even number of Y's, and their 1575 lines. The theorem uses only the axioms `propext`, `Classical.choice` and `Quot.sound` (`scripts/axiom_report.txt`). It uses no `sorry`, no `native_decide` and no added axioms. Every finite check is done by `decide +kernel`.
+`degree w` is the least number of violated contexts, over all assignments, of the quadric `Q_w(v) = Q_0(v) + B(w, v)`. `Q_0` is the real quadric: the 135 four-qubit Pauli observables with an even number of Y's, and their 1575 lines. `Q_w` is hyperbolic when `Q_0(w) = 0` (136 values of `w`) and elliptic otherwise (120 values).
+
+- `degree_eq_315` is proved by kernel computation on generated data.
+- `degree_eq_of_type` says that two quadrics of the same type have the same degree. Its proof has no computation on the contexts: the transvection `t_u`, `u = w + w'`, is a bijection between the lines of the two quadrics, and the signs transform by a rule derived from the associativity of Pauli multiplication.
+- `degree_hyperbolic` combines the two.
+
+The theorems use only the axioms `propext`, `Classical.choice` and `Quot.sound` (`scripts/axiom_report.txt`). They use no `sorry`, no `native_decide` and no added axioms. Every finite check is done by `decide +kernel`.
 
 Toolchain: Lean `v4.35.0-rc2`, Mathlib at commit `045acef0` (pinned in `lakefile.toml` and `lake-manifest.json`).
 
@@ -19,6 +31,7 @@ Toolchain: Lean `v4.35.0-rc2`, Mathlib at commit `045acef0` (pinned in `lakefile
 | `QuadricDegree/Q8PlusContexts.lean` | Generated: the 1575 contexts in 64 literal chunks, each checked against the definition (`contexts_eq`) |
 | `QuadricDegree/Q8PlusChecks.lean` | Generated kernel checks: the cover (in chunks), the oddness of every grid of every doily |
 | `QuadricDegree/Q8Plus.lean` | The proof: the cover is a permutation of the contexts with multiplicity 24 (`keys_perm`), each doily has at least 3 violated contexts, `24·|V| ≥ 3·2520`, the witness, `degree_eq_315` |
+| `QuadricDegree/Transport.lean` | Transvections `t_u`, the bijection they induce between the contexts of `Q_w` and `Q_{w+u}`, the phase exponent as a 2-cocycle with values in ℤ/4, the transport of signs (`negB_tv`), `degree_eq_of_type` and `degree_hyperbolic` |
 | `scripts/AxiomReport.lean` | `#print axioms` for the main theorems |
 | `gen/` | Python scripts that produce the data, and `mirror.py`, which re-checks in Python every property that Lean checks |
 
@@ -26,7 +39,7 @@ None of the generated data is trusted. Every property the proof uses is re-evalu
 
 ## Blueprint
 
-`blueprint/` is a proof blueprint of the whole paper, online at <https://brianli009.github.io/four-qubit-hyperbolic-quadric/>, in the format of [leanblueprint](https://github.com/PatrickMassot/leanblueprint). Every definition and result of the paper is a node of one dependency graph. Of its 36 nodes, the 16 that are formalised name their Lean declarations (45 in all); the others say whether they are proved by hand or by a certified computation, and its last chapter lists what a formalisation of each would need.
+`blueprint/` is a proof blueprint of the whole paper, online at <https://brianli009.github.io/four-qubit-hyperbolic-quadric/>, in the format of [leanblueprint](https://github.com/PatrickMassot/leanblueprint). Every definition and result of the paper is a node of one dependency graph. Of its 38 nodes, the 20 that are formalised name their Lean declarations (62 in all); the others say whether they are proved by hand or by a certified computation, and its last chapter lists what a formalisation of each would need.
 
 | File | Content |
 |---|---|
