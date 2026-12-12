@@ -1,4 +1,8 @@
-\documentclass[12pt]{iopjournal}
+% This file compiles from inside jpa/ and from the repository root (Overleaf with jpa/paper.tex as main document).
+\newcommand{\jpadir}{}
+\IfFileExists{iopjournal.cls}{}{\renewcommand{\jpadir}{jpa/}}
+\documentclass[12pt]{\jpadir iopjournal}
+\graphicspath{{\jpadir}}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage{amsmath,amssymb,amsthm}
@@ -170,7 +174,7 @@ quadrics and spaces, $N\ge5$ & $L$ & upper bounds~\cite{Muller24} & $\ge\lceil5L
 
 \begin{figure}[ht]
 \centering
-\input{figures/fig_ratios.tex}
+\input{\jpadir figures/fig_ratios.tex}
 \caption{The minimum violated fraction $\dg/L$ of the quadrics of $N=3$ to $7$ qubits and of the spaces $W(5,2)$ and $W(7,2)$. A dot is an exact degree; a bar is the interval between our lower bound (\cref{thm:ratio}) and the best known upper bound. Up to $\Qp(7,2)$, every configuration sits on the doily bound $1/5$ (\cref{thm:general}). Every configuration that contains a four-qubit elliptic quadric sits at or above $5/17$. The three exact values at $5/17$ were also obtained by Jonah~\cite{JonahAnswers,JonahSection}.}
 \label{fig:ratios}
 \end{figure}
@@ -334,11 +338,11 @@ Two synthemes sharing the duad $ab$, say $\{ab,cd,ef\}$ and $\{ab,ce,df\}$, both
 \begin{figure}[ht]
 \centering
 \begin{minipage}[c]{0.4\linewidth}\centering
-\input{figures/fig_grid.tex}\\[4pt]
+\input{\jpadir figures/fig_grid.tex}\\[4pt]
 {\small (a)}
 \end{minipage}\hfill
 \begin{minipage}[c]{0.58\linewidth}\centering
-\input{figures/fig_doily.tex}\\[2pt]
+\input{\jpadir figures/fig_doily.tex}\\[2pt]
 {\small (b)}
 \end{minipage}
 \caption{(a) A Peres--Mermin square. Each row and each column is a context, and the sign of its product is shown at its end: five products are $+I$ and one is $-I$ (dashed), so no assignment satisfies all six contexts (\cref{lem:odd,lem:mermin}). (b) A doily in Sylvester's model: the points are the duads $ij$ of $\{1,\dots,6\}$ and the lines the synthemes (\cref{lem:sylvester}). The filled points and the coloured lines form the grid of the partition $\{1,2,3\}\mid\{4,5,6\}$; the three dashed lines are one of its rulings and the three solid coloured lines the other. By \cref{prop:ruling}, an optimal assignment violates exactly such a ruling in every doily of the quadric.}
@@ -517,7 +521,7 @@ We give two such proofs (\cref{fig:split}): the one below, and in \cref{sec:cens
 
 \begin{figure}[ht]
 \centering
-\input{figures/fig_split.tex}
+\input{\jpadir figures/fig_split.tex}
 \caption{The two proofs of the lower bound of \cref{thm:elliptic}. Both split the elliptic quadric $E$ into a parabolic section $S$ and the $56$ points outside it. The first proof enumerates the assignments of the outside points and bounds what remains on the section. The second, due to Jonah, enumerates the assignments of the section and bounds what remains outside.}
 \label{fig:split}
 \end{figure}
@@ -648,7 +652,7 @@ The group $\mathrm{GL}(N,2)$ acts by $(x\mid z)\mapsto(Ax\mid A^{-\mathsf T}z)$;
 
 \begin{figure}[ht]
 \centering
-\input{figures/fig_heawood.tex}
+\input{\jpadir figures/fig_heawood.tex}
 \caption{The point--hyperplane incidence graph for $N=3$, the Heawood graph. The seven observables of $X$ type (discs) and the seven of $Z$ type (squares) are joined when they commute, and the third point of each such line is the midpoint $X^aZ^b$ (small dots). These $21$ lines are the violated lines of an assignment of $\Qp(5,2)$, whose degree is $21$. For $N=4$ and $N=5$ the same graph on $\mathrm{PG}(3,2)$ and $\mathrm{PG}(4,2)$ is the core of an optimal configuration (\cref{prop:invariant}), and an optimum of $\Qm(7,2)$ has the Heawood graph itself at its core (\cref{prop:ellinvariant}).}
 \label{fig:heawood}
 \end{figure}
@@ -783,6 +787,6 @@ An example of a doily of $Q_0$: the singular points of the subspace spanned by \
 and three of its fifteen lines are negative: $\{\obs{XXII},\obs{ZZIX},\obs{YYIX}\}$, $\{\obs{ZXII},\obs{XYYX},\obs{YZYX}\}$ and $\{\obs{XZIX},\obs{YXYI},\obs{ZYYX}\}$.
 
 \bibliographystyle{unsrt}
-\bibliography{refs}
+\bibliography{\jpadir refs}
 
 \end{document}
