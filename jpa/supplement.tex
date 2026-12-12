@@ -1,3 +1,6 @@
+% This file compiles from inside jpa/ and from the repository root (Overleaf with jpa/supplement.tex as main document).
+\newcommand{\jpadir}{}
+\IfFileExists{iopjournal.cls}{}{\renewcommand{\jpadir}{jpa/}}
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
 \usepackage[utf8]{inputenc}
@@ -15,7 +18,7 @@
 \usepackage{xr-hyper}
 \usepackage[hidelinks]{hyperref}
 \usepackage[capitalise]{cleveref}
-\externaldocument[M-]{paper}
+\externaldocument[M-]{\jpadir paper}
 
 \setlength{\emergencystretch}{3em}
 \newtheorem{theorem}{Theorem}
@@ -515,14 +518,14 @@ The figure and the table are generated from the source of the blueprint (\texttt
 
 \begin{figure}[ht]
 \centering
-\input{figures/fig_blueprint.tex}
+\input{\jpadir figures/fig_blueprint.tex}
 \caption{The blueprint of the paper: the dependency graph of its definitions (boxes) and results (ellipses), drawn as by \texttt{leanblueprint}. An arrow from $a$ to $b$ means that the statement or the proof of $b$ uses $a$. Green nodes are checked by the Lean kernel; white nodes are not formalised, and are proved by hand (solid border) or rest on a certified computation (dashed border). The numbers refer to \cref{tab:blueprint}, which says where each node is in the paper and how it is established.}
 \label{fig:blueprint}
 \end{figure}
 
-\input{figures/tab_blueprint_supp.tex}
+\input{\jpadir figures/tab_blueprint_supp.tex}
 
 
 \bibliographystyle{unsrt}
-\bibliography{refs}
+\bibliography{\jpadir refs}
 \end{document}

@@ -8,6 +8,8 @@ This folder holds the journal version of the paper. The full version, as on arXi
 | `supplement.tex`, `supplement.pdf` | Supplementary material (15 pages): the Lean proof, the computations and their certificates, the second proof of the elliptic theorem in full, how to reproduce everything, and the blueprint |
 | `cover_letter.tex`, `cover_letter.pdf` | Draft cover letter |
 | `build.sh` | Builds the three PDFs and `jpa-submission.zip` (the sources the journal asks for at revision) |
+| `jpa-submission.zip`, `readme.txt` | The sources as one zip with a readme, as the journal asks for at revision |
+| `paper.aux`, `paper.bbl` | Kept so that the supplement and the zip build without a first pass |
 | `iopjournal.cls`, `orcid.pdf` | The IOP class, from the publisher's template |
 | `figures/`, `refs.bib` | Copies of the figures and the bibliography used by this version |
 
@@ -34,4 +36,11 @@ pages when they were added, but an author should check the whole list once more.
 - A Paper is "usually approximately 10000 words (18 journal pages)"; the abstract "should not normally be more than 300 words".
 - Section: Quantum mechanics and quantum information theory.
 
-To edit on Overleaf, upload `jpa-submission.zip` as a new project and set `paper.tex` as the main document.
+## Overleaf
+
+Everything for the submission is in this folder, and the files compile both from inside it and from the repository root.
+
+- **In the existing Overleaf project** (synced with GitHub): pull, then in the menu set the main document to `jpa/paper.tex`, or to `jpa/supplement.tex` or `jpa/cover_letter.tex`. Use the default compiler, pdfLaTeX. Set it back to `main.tex` for the arXiv version.
+- **As a separate project:** upload `jpa-submission.zip` and set `paper.tex` as the main document.
+
+The supplement takes its references to the paper from `jpa/paper.aux`, which is committed for this reason. After a change to `paper.tex` that moves numbers, run `sh build.sh` locally and commit the new `paper.aux`, or the supplement will cite old numbers.

@@ -1,7 +1,7 @@
-*.aux
 *.log
 *.out
-*.bbl
 *.blg
 *.toc
-*.zip
+cover_letter.aux
+supplement.aux
+supplement.bbl
