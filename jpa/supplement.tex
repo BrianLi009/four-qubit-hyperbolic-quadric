@@ -1,0 +1,528 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{aliascnt}
+\usepackage{booktabs}
+\usepackage{longtable,array}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,shapes.geometric}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise]{cleveref}
+\externaldocument[M-]{paper}
+
+\setlength{\emergencystretch}{3em}
+\newtheorem{theorem}{Theorem}
+\newaliascnt{lemma}{theorem}
+\newtheorem{lemma}[lemma]{Lemma}
+\aliascntresetthe{lemma}
+\newaliascnt{proposition}{theorem}
+\newtheorem{proposition}[proposition]{Proposition}
+\aliascntresetthe{proposition}
+\newaliascnt{corollary}{theorem}
+\newtheorem{corollary}[corollary]{Corollary}
+\aliascntresetthe{corollary}
+\theoremstyle{definition}
+\newaliascnt{definition}{theorem}
+\newtheorem{definition}[definition]{Definition}
+\aliascntresetthe{definition}
+\theoremstyle{remark}
+\newaliascnt{remark}{theorem}
+\newtheorem{remark}[remark]{Remark}
+\aliascntresetthe{remark}
+\crefname{lemma}{Lemma}{Lemmas}
+\Crefname{lemma}{Lemma}{Lemmas}
+\crefname{proposition}{Proposition}{Propositions}
+\Crefname{proposition}{Proposition}{Propositions}
+\crefname{corollary}{Corollary}{Corollaries}
+\Crefname{corollary}{Corollary}{Corollaries}
+\crefname{definition}{Definition}{Definitions}
+\Crefname{definition}{Definition}{Definitions}
+\crefname{remark}{Remark}{Remarks}
+\Crefname{remark}{Remark}{Remarks}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Qp}{\mathcal{Q}^{+}}
+\newcommand{\Qm}{\mathcal{Q}^{-}}
+\newcommand{\dg}{\operatorname{deg}}
+\newcommand{\Sp}{\mathrm{Sp}}
+\newcommand{\GO}{\mathrm{O}}
+\newcommand{\obs}[1]{\texttt{#1}}
+\newcommand{\lean}{Lean}
+% colours and styles of the figures (figures/*.tex)
+\definecolor{figblue}{HTML}{257DE0}
+\definecolor{figorange}{HTML}{F47230}
+\definecolor{figaqua}{HTML}{00B894}
+\definecolor{figink}{HTML}{191919}
+\definecolor{figmute}{HTML}{5C5C5C}
+\tikzset{
+  figline/.style={draw=black!45,line width=0.7pt},
+  figgridline/.style={draw=figblue,line width=1.2pt},
+  figviol/.style={draw=figorange,line width=1.7pt,dash pattern=on 4pt off 2pt},
+  figobs/.style={font=\footnotesize,fill=white,inner sep=2pt,text=figink},
+  figduad/.style={font=\scriptsize,text=figink,fill=white,inner sep=0.8pt},
+  figsign/.style={font=\small,text=figink},
+  figmid/.style={circle,fill=figorange,draw=white,line width=0.4pt,inner sep=0pt,minimum size=4.2pt},
+  figmidlabel/.style={font=\tiny,text=figmute,inner sep=0pt},
+  figptU/.style={circle,fill=figblue,draw=white,line width=0.8pt,inner sep=0pt,minimum size=7.5pt},
+  figptW/.style={rectangle,fill=white,draw=figblue,line width=1.2pt,inner sep=0pt,minimum size=5.8pt},
+  figguide/.style={draw=black!35,line width=0.5pt,dash pattern=on 2pt off 2pt},
+  figaxisline/.style={draw=black!55,line width=0.5pt},
+  figaxis/.style={font=\footnotesize,text=figmute},
+  figlabel/.style={font=\footnotesize,text=figink},
+  figexactold/.style={circle,fill=white,draw=black!60,line width=1pt,inner sep=0pt,minimum size=5.6pt},
+  figexactnew/.style={circle,fill=figblue,inner sep=0pt,minimum size=6.6pt},
+  figopen/.style={draw=figorange,line width=2pt},
+  figopencap/.style={draw=figorange,line width=1pt},
+}
+\newcommand{\repo}{\url{https://github.com/BrianLi009/four-qubit-hyperbolic-quadric}}
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\thetheorem}{S\arabic{theorem}}
+
+\title{Supplementary material for\\ ``Contextuality degrees of the four-qubit Pauli space and its quadrics''}
+\author{Zhengyu Li, Amandeep Gupta and Vijay Ganesh}
+\date{}
+
+\begin{document}
+\maketitle
+
+\noindent This document gives the details of the verification of the results of the paper.
+Numbers with the prefix S refer to this document; all other numbers of sections, theorems, figures and tables refer to the paper.
+Section~S1 describes the formal proof in Lean, section~S2 the computations behind the classification of the optimal assignments and all running times, section~S3 the certificate of the first proof of the theorem on the elliptic quadric, section~S4 its second proof in full, section~S5 the commands that reproduce every computation, and section~S6 a dependency graph of all results.
+
+\section{Formal verification in Lean}\label{sec:lean}
+We formalised \cref{M-thm:main} in Lean~4 (v4.35.0-rc2) with Mathlib~\cite{Lean4,Mathlib}: first for the real quadric $Q_0$, by kernel computation, and then for every hyperbolic quadric, by a proof without computation.
+The toolchain is the release candidate v4.35.0-rc2 because it is the one required by the Mathlib commit we use (\texttt{045acef0}); both are pinned in the repository (\texttt{lean-toolchain}, \texttt{lake-manifest.json}), so \texttt{lake build} fetches exactly these versions, and the build was reproduced from a fresh checkout on a second machine.
+The statement for $Q_0$ is
+\begin{center}
+\texttt{theorem degree\_eq\_315 : Contextuality.Pauli.degree 0 = 315}
+\end{center}
+where \texttt{degree w} is the infimum, over all maps $x:\mathbb N\to\mathbb Z/2$, of the number of violated contexts of the quadric $Q_w$, and the final statement is
+\begin{center}
+\texttt{theorem degree\_hyperbolic (hr : r < 256) (h0 : quadForm 0 r = false) : degree r = 315}
+\end{center}
+The hypothesis $Q_0(r)=0$ says that $Q_r$ is hyperbolic; it holds for $136$ values of $r$ (\texttt{card\_hyperbolic}).
+\texttt{\#print axioms} reports for both only \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}: the proof uses no \texttt{sorry}, no added axiom, and in particular no \texttt{native\_decide}, which would trust the compiler and its runtime.
+
+\paragraph{Definitions.}
+\texttt{Basic.lean} defines points as natural numbers $v<256$ with the encoding of \cref{M-sec:prelim} (bit $i$ is $x_i$, bit $i+4$ is $z_i$), the symplectic form, the quadratic forms $Q_w$, the phase exponent $\varphi$ as a sum of single-qubit exponents, the contexts as the pairs $(a,b)$ with $a<b<a\oplus b$ satisfying the definition (computed inside Lean by filtering all $256^2$ pairs, so that the list of contexts is not an input), their signs, violation, and the degree.
+\texttt{PhaseMatrix.lean} proves that $\varphi$ is the exponent in the product of the actual $16\times16$ Pauli matrices over $\mathbb C$ (\texttt{pauliMat\_mul}), so that the sign of every context is the sign of the operator product (\texttt{context\_product}); this ties the combinatorial definition to the physics.
+
+\paragraph{Proof.}
+\texttt{OddSets.lean} proves \cref{M-lem:odd} (\texttt{exists\_violated\_of\_odd}) for contexts given with point masks.
+The lower bound follows \cref{M-thm:main}, with a smaller family than all $40\,320$ doilies: the $2520$ doilies forming the union of the orbits of the qubit permutations $S_4$ on a selected set, which cover every line exactly $24$ times (found by integer programming over the orbits).
+For each doily the data lists its fifteen lines in the order of a fixed labelling of $GQ(2,2)$, so that the ten grids of \cref{M-lem:sylvester} sit at the same fifteen positions in every doily.
+The kernel then checks:
+(i) the keys of the $2520\cdot15=37\,800$ listed lines form a permutation of the $1575$ contexts, each repeated $24$ times (\texttt{keys\_perm});
+(ii) in every doily, each of the ten grids is an odd set: the exclusive-or of the point masks of its six lines is $0$ and their signs sum to $1$;
+(iii) each of the fifteen positions lies in four grids (\texttt{sum\_gridPos}).
+Together with \cref{M-lem:odd} this gives \texttt{three\_le\_doily} and $24|\mathcal V|\ge3\cdot2520$, hence \texttt{le\_numViolated}: $315\le|\mathcal V|$ for every assignment. A kernel evaluation of the witness (\texttt{witness\_check}) gives the upper bound.
+Nothing produced by the scripts that generate the data is trusted: every property of the data used in the proof is re-evaluated by the kernel, and the data's sortedness is never assumed.
+
+\paragraph{Making the kernel computation fit on a laptop.}
+All finite checks are discharged by \texttt{decide +kernel}, which evaluates a decidable proposition in the kernel.
+The kernel caches intermediate terms, so its memory grows with the number of reduction steps.
+Two naive checks did not fit: evaluating \texttt{contexts 0} (a filter over $256^2$ pairs) in one check exceeded a $4$\,GB limit, and a single sort-and-compare of all $37\,800$ keys was estimated, from the measured growth, at about $10$\,GB.
+We restructured the proof so that no check is large:
+\begin{itemize}[leftmargin=*]
+\item \texttt{Q8PlusContexts.lean} states the contexts as $64$ literal chunks and proves \texttt{contexts\_eq : contexts 0 = (List.range 64).flatMap cchunk} by $64$ separate kernel checks; every later check rewrites with it instead of recomputing the filter.
+\item The permutation check (i) is split twice: for each of $26$ chunks of $100$ doilies, a merge sort of its $1500$ keys equals a literal bucketed by \texttt{key/1024} (\texttt{sortOK}); for each of the $64$ buckets, the merged pieces from the $26$ chunks equal the corresponding chunk of contexts, each repeated $24$ times (\texttt{bucketOK}).
+The merge functions are proved to permute their input (\texttt{mergeTree\_perm}) and a lemma on exchanging two \texttt{flatMap}s up to permutation (\texttt{flatMap\_comm\_perm}) glues the chunks, so the correctness of the sorting is never assumed.
+\item Each Lean file imports only the Mathlib modules it needs: importing all of Mathlib alone costs about $4$\,GB of memory.
+\end{itemize}
+The development has $543$ \texttt{decide +kernel} checks: $191$ in the proof for $Q_0$, $2$ in the transport, $342$ for the elliptic quadric and the whole space, and $8$ for the general statements on doilies and optimal assignments. \Cref{tab:lean} lists its files.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+File & lines & build & content \\
+\midrule
+\texttt{Basic.lean} & 133 & 10\,s & definitions; \texttt{degree} \\
+\texttt{OddSets.lean} & 144 & 34\,s & \cref{M-lem:odd}; merge sort and its permutation lemmas \\
+\texttt{PhaseMatrix.lean} & 86 & 27\,s & phase rule for the Pauli matrices over $\mathbb C$ \\
+\texttt{Q8Plus.lean} & 240 & 16\,s & the proof of \texttt{degree\_eq\_315} \\
+\texttt{Q8PlusData.lean} (generated) & 6\,266 & 55\,s & $2520$ doilies, grid positions, witness \\
+\texttt{Q8PlusContexts.lean} (generated) & 580 & 71\,s & contexts in $64$ chunks; $67$ kernel checks \\
+\texttt{Q8PlusChecks.lean} (generated) & 226 & 276\,s & $120$ kernel checks: cover, sorting, grids \\
+\texttt{Transport.lean} & 616 & 8\,s & \cref{M-cor:allquadrics}; \texttt{degree\_hyperbolic} \\
+\texttt{WholeSpaceDefs.lean} & 32 & 20\,s & contexts and degree of $W(7,2)$ \\
+\texttt{EllipticData.lean} (generated) & 542 & 40\,s & $1071$ contexts of $Q_{17}$, witness; $67$ kernel checks \\
+\texttt{WholeSpaceData.lean} (generated) & 955 & 37\,s & $5355$ contexts of $W(7,2)$, witness; $67$ kernel checks \\
+\texttt{Elliptic.lean} & 330 & 203\,s & upper bounds; \texttt{sum\_elliptic}; \texttt{degreeW\_eq} \\
+\texttt{Mermin.lean} & 208 & 19\,s & \cref{M-lem:mermin} \\
+\texttt{Sylvester.lean} (generated) & 674 & 55\,s & \cref{M-prop:doily} in Sylvester's labelling \\
+\texttt{Collinear.lean} & 114 & 22\,s & \cref{M-lem:collinear} in Sylvester's labelling \\
+\texttt{Rulings.lean} & 169 & 14\,s & \cref{M-prop:ruling} on the doilies of the cover \\
+\texttt{Resign.lean} & 135 & 8\,s & \cref{M-lem:resign} \\
+\texttt{Sections.lean} & 286 & 34\,s & reduction of \cref{M-thm:elliptic} to one section \\
+\texttt{Hyperplane.lean} & 291 & 21\,s & reduction to one hyperplane; the gauge \\
+\bottomrule
+\end{tabular}
+\caption{The Lean development. Build times with one thread on the machine of \cref{sec:costs}, Mathlib precompiled; the whole build takes about seventeen minutes. The peak memory is 2.2\,GB for the proof of \cref{M-thm:main} (on \texttt{Q8PlusChecks.lean}) and 2.9\,GB overall (on \texttt{Elliptic.lean}).}
+\label{tab:lean}
+\end{table}
+
+\paragraph{From $Q_0$ to all quadrics.}
+\texttt{Transport.lean} proves \cref{M-cor:allquadrics} for both types: two quadrics $Q_w$, $Q_{w'}$ with $Q_0(w)=Q_0(w')$ have the same degree (\texttt{degree\_eq\_of\_type}).
+The proof is the transvection argument of \cref{M-sec:prelim}, for $u=w+w'$, which is singular for $Q_w$.
+It shows that $t_u$ is a bijection from the lines of $Q_w$ to those of $Q_{w+u}$, and that the signs transform as in \cref{M-lem:clifford}, $s(t_ua,t_ub)=s(a,b)+\tau(a)+\tau(b)+\tau(a+b)$, where $\tau(v)=1$ exactly when $B(v,u)=1$ and $\varphi(u,v)=1$.
+The unitary $(I+iP(u))/\sqrt2$ does not appear: the sign rule is derived from three identities for the phase exponent in $\mathbb Z/4$, each proved one qubit at a time, namely the cocycle identity $\varphi(u,v)+\varphi(u+v,w)=\varphi(v,w)+\varphi(u,v+w)$ (associativity), $2\varphi(u,v)=2B(u,v)$, and $\varphi(u,v)=\varphi(v,u)+2B(u,v)$.
+A first attempt, which checked the sign rule in the kernel on the $1575$ lines for each of the $135$ transvections, was abandoned: it would have taken more than an hour, whereas the algebraic proof builds in eight seconds.
+The same file therefore reduces the elliptic case to a single quadric.
+
+\paragraph{The elliptic quadric and the whole space.}
+\Cref{M-thm:elliptic} is formalised up to one hypothesis, the lower bound for a single elliptic quadric:
+\begin{center}
+\begin{tabular}{@{}l@{}}
+\texttt{def EllipticLowerBound : Prop := 315 <= degree 17}\\
+\texttt{theorem degree\_elliptic\_eq (hE : EllipticLowerBound) (hw : w < 256)}\\
+\texttt{\ \ \ \ (h : quadForm 0 w = true) : degree w = 315}\\
+\texttt{theorem degreeW\_eq (hE : EllipticLowerBound) : degreeW = 1575}
+\end{tabular}
+\end{center}
+Here $Q_{17}$ is the elliptic quadric of the computations ($17$ encodes $Y$ on the first qubit), and \texttt{degreeW} is the degree of $W(7,2)$ with its $5355$ lines.
+Without the hypothesis, Lean proves the two upper bounds: \texttt{degree\_elliptic\_le} for all $120$ elliptic quadrics, from one witness and \texttt{degree\_eq\_of\_type}, and \texttt{degreeW\_le}.
+For the step from the quadric to the whole space it proves that every line of $W(7,2)$ lies in exactly $24$ elliptic quadrics, so that the violated lines of the $120$ quadrics add up to $24$ times those of $W(7,2)$ (\texttt{sum\_elliptic}).
+The count is a kernel evaluation over $5355\cdot256$ pairs; to make it fast, the quadratic form is evaluated by bit operations, which are checked against its definition on all $256^2$ pairs.
+So the only part of \cref{M-thm:elliptic} that the kernel does not check is \texttt{EllipticLowerBound}, which is the certified computation of \cref{M-sec:elliptic} and, independently, of \cref{sec:censusfull}.
+The computations write the vectors with the two halves of the coordinates exchanged; this is a Hadamard gate on every qubit, which preserves the degree by \cref{M-lem:clifford}.
+
+\texttt{Sections.lean} takes the hypothesis one step further, along the second proof: it formalises parts (i) and (ii) of \cref{lem:census}, and so derives \texttt{EllipticLowerBound} from the statement that every assignment with at most $92$ violated lines in the one section $S_{17}$ violates at least $315$ lines (\texttt{ellipticLowerBound\_of\_section}).
+For this it proves that every line of $Q_{17}$ lies in exactly $40$ of the $136$ sections, that the reflections $t_r$ with $Q_{17}(r)=1$ preserve the number of violated lines, with the sign correction of \texttt{Transport.lean}, and move the section of $q$ to the section of $t_rq$, and that at most two reflections move any section to $S_{17}$.
+\texttt{Hyperplane.lean} formalises parts (iii) to (v) in the same way: every line of $S_{17}$ lies in exactly $15$ of its $63$ hyperplanes, the reflections with $r\perp17$ fix $S_{17}$ and connect its hyperplanes, and adding a linear functional to an assignment changes no violated line.
+So \texttt{EllipticLowerBound} follows from the statement that every assignment with at most $21$ violated lines in one hyperplane $H$ of $S_{17}$, and at most $92$ in $S_{17}$, violates at least $315$ lines (\texttt{ellipticLowerBound\_of\_hyperplane}).
+This is the point where the enumeration of the census starts.
+
+What is left is the census itself and the completion bounds (\cref{prop:census,prop:completion}): $2^{25}$ classes of assignments of $H$, $18\cdot2^{31}$ completions, and $42$ positive-definiteness certificates.
+These are beyond kernel evaluation; a formal proof needs a checker that is proved correct in Lean and run as compiled code, which adds the Lean compiler to the trusted base.
+An unverified prototype in the repository (\texttt{lean/checker}) shows that this is feasible: compiled Lean finds the $18\,752$ classes of the first stage in under a second, and the second stage would take about half an hour on one core.
+
+What remains outside Lean is the following.
+The proof of \texttt{degree\_eq\_315} does not use the general arguments of \cref{M-sec:doily}: instead of \cref{M-lem:collinear,M-lem:sylvester}, the kernel checks the grid structure and the odd-set property directly on each of the $2520$ doilies it uses.
+The general arguments are formalised separately, for four qubits.
+\texttt{Mermin.lean} proves \cref{M-lem:mermin} (\texttt{mermin}), from the decomposition $\varphi(u,v)=\gamma(u)+\gamma(v)-\gamma(u+v)+2\beta(u,v)$ of the phase exponent, where $\gamma$ counts the factors $Y$ and $\beta(u,v)=\sum_iz_i(u)x_i(v)$.
+\texttt{Sylvester.lean} and \texttt{Collinear.lean} prove the first statement of \cref{M-prop:doily} for a doily given in Sylvester's labelling (\texttt{three\_le\_doily\_of\_nondegenerate}): if $f$ maps the duads to observables so that disjoint duads give commuting observables whose product is the observable of the third duad, and no observable commutes with all the others, then every assignment violates at least three of the fifteen lines.
+The second hypothesis is how the nondegeneracy of the quadric on the span of the doily enters; from it, \texttt{sylvester\_anticommute} derives that duads with a common element give anticommuting observables, which is \cref{M-lem:collinear}, by the argument of the paper.
+The kernel evaluations of these files range over Boolean variables and over the six labels only, and the hypotheses are checked for one doily, so they are satisfiable.
+\texttt{Rulings.lean} proves \cref{M-prop:ruling} for the doilies of the cover: an assignment of $Q_0$ with $315$ violated lines violates exactly three lines of each of the $2520$ doilies, one grid of the doily contains all three and each of the other nine contains exactly one; and conversely.
+\texttt{Resign.lean} proves \cref{M-lem:resign}, with the signs as an arbitrary function of the context.
+Not formalised are the facts that every doily of a quadric is nondegenerate and has a Sylvester labelling, \cref{M-prop:ruling} for the doilies outside the cover, and \cref{M-thm:general} for other $N$.
+\Cref{M-thm:dw} is not formalised; its certificate is the DRAT proof of \cref{sec:sat}, checked by \texttt{drat-trim} and by \texttt{cake\_lpr}.
+
+\paragraph{Blueprint.}
+We also wrote a blueprint of the whole paper (\cref{fig:blueprint,app:blueprint}), in the format of Massot's \texttt{leanblueprint}~\cite{leanblueprint} (source in \texttt{lean/blueprint}): every definition and result is a node of one dependency graph.
+Of its $45$ nodes, the $31$ that are formalised name their Lean declarations, $126$ in all, and a script checks that each of them exists; every other node says whether it is proved by hand or by a certified computation, and names the certificate and its checker.
+The last chapter of the blueprint lists what a formalisation of each remaining result would need.
+\Cref{fig:blueprint} shows the graph.
+
+
+
+\section{Computations: encodings, certificates and costs}\label{sec:computations}
+This section is written for readers who want to check or reuse the computations. All of them are in the repository; \cref{tab:costs} lists their running times.
+
+\subsection{What is computed, and who checks it}
+\begin{itemize}[leftmargin=*]
+\item \emph{Finite facts used in the proofs} (numbers of quadrics, points, lines and signs; the doilies, their grids and multiplicities; the witness): computed by one Python program, recomputed by a second one written separately, and, for $Q_0$, re-evaluated by the Lean kernel. The signs are computed both from the phase rule and from $16\times16$ matrix products.
+\item \emph{\Cref{M-thm:main}}: the lower bound is a proof by hand (\cref{M-sec:doily,M-sec:main}); the upper bound is the evaluation of the witness on $1575$ lines. Both are kernel-checked in Lean for $Q_0$, and the transport to every hyperbolic quadric is proved in Lean.
+\item \emph{\Cref{M-thm:dw}}: the completeness of the list of $240$ violated sets rests on the SAT encoding of \cref{sec:sat} and on a DRAT proof checked by \texttt{drat-trim} and, as LRAT, by the verified checker \texttt{cake\_lpr}. The orbit, the realisability of each set and the isomorphisms with $DW(5,2)$ are checked by separate code that does not use the SAT solver.
+\item \emph{Remark on quadratic assignments}: an exhaustive search in C.
+\item \emph{\Cref{M-thm:elliptic}}: an orbit enumeration and branch and bound in C over the parabolic complement, followed by a Lagrangian bound in C for each of the $425\,298$ leaves, whose input is written by Python programs from the signed instance. It is repeated with another vector $v$, other generators and another doily family; the leaves of all $294$ orbits are recounted by a separately written NumPy brute force, the bounds of $1000$ leaves are recomputed by a separately written NumPy program, and the averaging and transport steps are checked by a third program. The bound itself is certified: a separately written checker verifies, in exact integer arithmetic, the symmetry reduction by brute force and integer multipliers for every leaf (\cref{sec:ellcertfull}).
+\item \emph{The second proof of \cref{M-thm:elliptic}} (\cref{prop:census,prop:completion}): an unpruned enumeration and a breadth-first closure in C, and semidefinite programs in Python, rounded to rational certificates. A separately written checker repeats the census with another hyperplane and another enumeration scheme, checks that the $42$ listed orbits cover it, and verifies every certificate by exact rational elimination (\cref{sec:censusfull}).
+\item \emph{\Cref{M-thm:ratio} for $N=5$, \cref{M-cor:fivequbit,M-prop:invariant}}: the covering numbers and the sign classes of all elliptic sections, the invariant configurations and their witnesses, by linear algebra over $\F_2$ in Python. The bounds for $N\ge6$ rest on the proof of \cref{M-thm:ratio} and \cref{M-thm:elliptic}, not on further computation.
+\end{itemize}
+
+\subsection{The SAT encoding of the optimal assignments}\label{sec:sat}
+The degree problem is an instance of MAX-XOR-SAT: $135$ Boolean variables and $1575$ parity constraints of length three, one per line, and the task is to satisfy as many as possible.
+Rather than optimise, we use \cref{M-prop:ruling} to characterise the optimum by local constraints.
+\begin{itemize}[leftmargin=*]
+\item \emph{Variables.} $x_p$ for the $135$ points and $v_C$ for the $1575$ lines.
+\item \emph{Parity.} For each line $C=\{a,b,c\}$, the eight clauses that forbid the assignments of $(v_C,x_a,x_b,x_c)$ with $v_C+x_a+x_b+x_c\neq s(C)$, so that $v_C$ holds iff $x$ violates $C$ ($12\,600$ clauses).
+\item \emph{Local cardinality.} For each doily $D$ of a family $\mathcal F$ covering every line equally often, ``exactly three of the fifteen $v_C$, $C\in D$, are true'', encoded by PySAT's \texttt{CardEnc.equals} with its sequential-counter encoding~\cite{Sinz05}, which combines an ``at most $3$'' and an ``at least $3$'' counter ($144$ clauses and $72$ auxiliary variables per doily; these are PySAT's sizes, smaller than those of the textbook encoding). We use either the $2520$ doilies of the Lean proof or all $40\,320$.
+\item \emph{Pair clauses} (redundant). For any two intersecting lines $C,C'$ of a common doily, the clause $\neg v_C\vee\neg v_{C'}$. There are $37\,800$ such pairs: through each point, two of its $35$ lines lie in a common doily iff they are not coplanar on the quadric. These clauses are not derived by the solver: they are justified by \cref{M-prop:doily}, applied to every doily of the quadric (not only to those of $\mathcal F$), and they are part of the input formula whose unsatisfiability the certificate checks.
+\item \emph{Blocking clauses.} After a model with violated set $\mathcal V$, the clause $\bigvee_{C\in\mathcal V}\neg v_C$. Since every model has $|\mathcal V|=315$, it excludes exactly the models with violated set $\mathcal V$.
+\end{itemize}
+
+\begin{lemma}\label{lem:encoding}
+With either family, with or without the pair clauses, the projections of the models onto the $x$-variables are exactly the optimal assignments of $Q_0$.
+\end{lemma}
+\begin{proof}
+By \cref{M-prop:ruling} (converse), every model is optimal. Conversely, an optimal assignment has exactly three violated lines in every doily, which are pairwise disjoint by \cref{M-prop:doily}, so it satisfies all cardinality and pair clauses with the auxiliary variables of the sequential counters set accordingly.
+\end{proof}
+
+No symmetry breaking is used: the gauge freedom of \cref{M-sec:optimal} leaves $256$ models per violated set, and the blocking clauses act on the $v$-variables only.
+The final formula, the base formula plus the $240$ blocking clauses, has $183\,150$ variables and $413\,520$ clauses in the default configuration.
+CaDiCaL~3.0.1~\cite{CaDiCaL} refutes it and writes a DRAT proof of $39$\,MB; \texttt{drat-trim}~\cite{DRATtrim} verifies it, using $120\,460$ of the $560\,025$ lemmas in the run recorded in the repository (CaDiCaL's proof differs slightly between machines; the formula itself is fixed by its SHA-256 hash in \texttt{drat/check.log}).
+The proof was also converted to LRAT by \texttt{drat-trim} ($22$\,MB) and checked by the verified checker \texttt{cake\_lpr}~\cite{cakeLPR}, whose correctness is proved in HOL4 down to machine code.
+The certificate establishes only that the final formula is unsatisfiable. Three parts of the argument are trusted rather than certified: the encoder, a short Python program that writes the formula; \cref{lem:encoding}, including the justification of the pair clauses by \cref{M-prop:doily}; and the enumeration loop, whose only role is to add one blocking clause per violated set it finds, all of which appear in the certified final formula.
+
+\subsection{What made the enumeration easy}\label{sec:ablation}
+Muller \emph{et al.}~\cite{Muller23,Muller24} attacked the degree with SAT solvers and with heuristics directly, and the direct formulations remain hard.
+\Cref{tab:ablation} compares, with the same solver and a time limit of $30$ minutes, two direct formulations with the four variants of our encoding.
+The direct formulations are a MaxSAT instance (the parity clauses as hard clauses, $\neg v_C$ as $1575$ soft clauses, solved by RC2~\cite{RC2}) and the decision problem ``at most $314$ violated lines'' with a totalizer encoding~\cite{Totalizer}, whose unsatisfiability is the lower bound of \cref{M-thm:main}.
+
+\begin{table}[ht]
+\centering\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}llrrl@{}}
+\toprule
+Formulation & & variables & clauses & result within 30 min \\
+\midrule
+MaxSAT (RC2) & & 1\,710 & 12\,600 + 1\,575 soft & not solved \\
+SAT, at most $314$ violated (totalizer) & & 18\,562 & 1\,268\,978 & not solved \\
+\midrule
+local cardinality, $2520$ doilies & & 183\,150 & 375\,480 & all 240 by 44\,s; not refuted \\
+local cardinality, $40\,320$ doilies & & 2\,904\,750 & 5\,818\,680 & all 240 by 1363\,s; refuted at 1447\,s \\
+local cardinality, $2520$ doilies + pairs & & 183\,150 & 413\,280 & all 240 by 29\,s; refuted at 31\,s \\
+local cardinality, $40\,320$ doilies + pairs & & 2\,904\,750 & 5\,856\,480 & all 240 by 403\,s; refuted at 407\,s \\
+\bottomrule
+\end{tabular}}
+\caption{Formulations of the degree problem for $Q_0$, solved by CaDiCaL~1.5.3 through PySAT (RC2 with its default Glucose~3 oracle) on the machine of \cref{sec:costs}, one thread, $30$-minute limit. For the enumerations, the times are until the last of the $240$ violated sets is found and until the final formula is refuted.}
+\label{tab:ablation}
+\end{table}
+
+Three observations stand out.
+First, neither direct formulation finishes: RC2 does not reach the optimum and the solver does not refute ``at most $314$'' within $30$ minutes, although \cref{M-thm:main} shows that the answer is $315$.
+The lower bound is therefore not merely faster to prove by hand; for these generic encodings it is out of reach of the solver in this time.
+Second, the local cardinality constraints make the \emph{search} easy: every variant finds all $240$ optimal violated sets.
+Third, \emph{completeness}, the refutation after the last blocking clause, depends on the redundant pair clauses: without them the small family is not refuted within $30$ minutes and the large one needs $84$\,s for the last call alone; with them the final call takes $2$\,s and $4$\,s.
+The pair clauses encode the second half of \cref{M-prop:doily}, that the violated lines of a doily are pairwise disjoint, so they are a lemma of the proof handed to the solver.
+The smaller family is also better: the $2520$ doilies of the Lean proof give a formula $14$ times smaller than all $40\,320$, and the full enumeration takes $31$\,s instead of $407$\,s.
+
+\subsection{Running times}\label{sec:costs}
+All times in \cref{tab:costs} are wall-clock times on a laptop (Apple M3, $8$ cores, $16$\,GB, macOS~14.5), with one thread and at low priority while other programs were running, so they are upper bounds on what a dedicated machine needs.
+Software: Python~3.12.12 with NumPy~2.5.4 and PySAT~1.9 (which bundles CaDiCaL~1.5.3); the standalone CaDiCaL~3.0.1; \texttt{drat-trim} at commit \texttt{2e3b2dc}; \texttt{cake\_lpr} at commit \texttt{a36874a}; Lean~4 v4.35.0-rc2 with Mathlib at commit \texttt{045acef0}.
+The two computations of \cref{sec:censusfull} were run later, with Python~3.15.2, NumPy~2.5.5, CVXPY~1.9.4 and Clarabel~0.11.1.
+
+\begin{table}[ht]
+\centering\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lll@{}}
+\toprule
+Computation & tool & time \\
+\midrule
+all finite facts of the paper (\texttt{verify\_facts.py}) & Python & 47\,s \\
+\quad with the degree $3$ of all $40\,320$ doilies by brute force over $2^{15}$ assignments & Python, NumPy & 55\,s \\
+separately written re-check of the bound and the witness (\texttt{independent\_check.py}) & Python, NumPy & 72\,s \\
+search for a witness (\texttt{find\_witness.py}) & Python & under 1\,s \\
+enumeration of the $240$ optimal violated sets (\texttt{enumerate\_optimal.py}) & CaDiCaL~1.5.3 & 30\,s \\
+\quad of which the final refutation & & 2\,s \\
+DRAT proof of the final refutation ($39$\,MB) & CaDiCaL~3.0.1 & 25\,s \\
+DRAT check & \texttt{drat-trim} & 11--17\,s \\
+LRAT check of the converted proof & \texttt{cake\_lpr} & 3\,s \\
+orbit, realisability, $240$ isomorphisms with $DW(5,2)$ (\texttt{optimal\_structure.py}) & Python & 4\,s \\
+table of lower bounds for all quadrics (\texttt{general\_bounds.py}) & Python & 0.1\,s \\
+all $2^{28}$ quadratic assignments & C & 2.4\,s \\
+$\dg C_v=216$: $467$ orbits and branch and bound (\texttt{elliptic/zorb.c}), first run & C & 8\,min \\
+\quad second run, other $v$ and generators, search for $f\le216$ & C & 8\,min \\
+\quad brute force on six orbits (\texttt{elliptic/brute\_check.py}) & Python, NumPy & 6\,s \\
+averaging and transport checks (\texttt{elliptic/verify\_avg.py}) & Python & 13\,s \\
+$\dg\Qm(7,2)=315$ (\texttt{elliptic/run\_exact.sh}), leaves of the first run (\texttt{zcount.c}) & C & 5\,s \\
+\quad Lagrangian bounds and branching on the $425\,298$ leaves (\texttt{inner\_bb.c}), $3$ processes & C & 19\,min \\
+\quad second run, other $v$ and generators, $1008$ quadratic doilies, $3$ processes & C & 55\,min \\
+\quad recount of the leaves by brute force (\texttt{elliptic/brute\_count.py}) & Python, NumPy & 4\,min \\
+\quad independent Lagrangian check of $1000$ leaves (\texttt{elliptic/lagrange\_check.py}) & Python, NumPy & 1\,min \\
+\quad witness and invariant configurations (\texttt{witness\_315.py}, \texttt{invariant\_elliptic.py}) & Python & under 2\,s \\
+\quad certificate: multipliers for $15\,930$ leaves (\texttt{inner\_bb.c}), $3$ processes & C & 5\,min \\
+\quad checker: signs, witnesses, symmetries, doilies (\texttt{certificate/check\_setup.py}) & Python & under 1\,s \\
+\quad checker: orbit coverage; doily degrees and leaves (\texttt{certificate/check\_cert.c}) & C & 2\,min, 2\,min \\
+\quad checker: bounds of all leaves in integers, $3$ processes & C & 70\,min \\
+second proof: census and certificates (\texttt{elliptic/census/run.sh}), $2$ processes & C, Python, CVXPY & 2\,min \\
+\quad its checker (\texttt{elliptic/census/check/run\_check.sh}), $2$ processes & Python, C & 75\,s \\
+invariant configurations, $N=3,4,5$ (\texttt{five\_qubit/invariant.py}) & Python & under 2\,s \\
+\quad $N=6$ & Python & 10\,s \\
+elliptic sections of $\Qp(9,2)$, resp.\ $\Qm(9,2)$ (\texttt{five\_qubit/sections.py}) & Python & 2\,min, 4\,min \\
+simulated annealing on $\Qp(9,2)$, $4$ restarts of $2\cdot10^7$ steps (\texttt{five\_qubit/anneal.c}) & C & 8\,s \\
+Lean build, all files (Mathlib precompiled) & Lean~4 & about 17\,min \\
+axiom report & Lean~4 & 15\,s \\
+\bottomrule
+\end{tabular}}
+\caption{Running times of all computations (wall clock, one thread unless stated otherwise). The whole of \texttt{elliptic/run\_exact.sh} takes $84$ minutes.}
+\label{tab:costs}
+\end{table}
+
+
+\section{The certificate of the first proof of the theorem on the elliptic quadric}\label{sec:ellcertfull}
+This section continues the proof of the theorem on the elliptic quadric in the paper, in its notation.
+
+
+The search writes a certificate, and a separately written checker, sharing no code with it, verifies the certificate in exact arithmetic.
+The checker rebuilds the signed configuration from the $2\times2$ Pauli matrices, without the instance files.
+It verifies the following:
+\begin{itemize}[leftmargin=*]
+\item \emph{Symmetries.} Each of the $63$ reflections $r_u$ with $Q(u)=1$ and $u\perp v$, $u\ne v$, together with the sign correction of the Clifford unitary $(I+iP(u))/\sqrt2$, maps the violated lines of every assignment bijectively onto those of its image.
+\item \emph{Gauge.} $v$ and the seven representatives fixed by the gauge form a basis.
+\item \emph{Orbits.} The $467$ orbits, under these $63$ reflections and the complementation, cover all $2^{28}$ vectors $z$. These are not the generators of the search, so the orbits are recomputed rather than reused.
+\item \emph{Leaves.} Every doily has degree $3$. For every orbit representative, a brute force over the $2^{21}$ gauge-fixed $r$ finds exactly the listed leaves; this includes the $173$ orbits without leaves.
+\item \emph{Bounds.} Every leaf has a bound above $314$.
+  \begin{itemize}
+  \item The $409\,368$ leaves settled by the uniform split are rechecked with that split, in integers.
+  \item For the other $15\,930$, the certificate gives the multipliers of every node of the branching tree, scaled by $80\cdot2^{20}$ and rounded so that the constraints hold exactly. The checker verifies the constraints and that the fixings of the nodes cover all completions, and recomputes every doily minimum.
+  \end{itemize}
+\end{itemize}
+To leave room for rounding, the certificate run requires each bound to exceed $314$ by $2\cdot10^{-4}$.
+What remains trusted is the reduction itself: \eqref{M-eq:split}, the gauge argument and the Lagrangian identity, all proved above, together with about $450$ lines of Python and C.
+
+Before the certificate, we cross-checked the search in three ways, which we keep as independent evidence:
+\begin{itemize}[leftmargin=*]
+\item The whole search was repeated with another vector $v$, other random generators, and the $1008$ quadratic doilies of $H_v$ (the parabolic sections of the $5$-dimensional subspaces of $v^\perp/\langle v\rangle$) instead of the linear ones (each line in $48$, each point in $240$). It again finds $467$ orbits and $425\,298$ leaves, and settles all of them.
+\item A separately written NumPy program recounts the leaves of the $294$ orbits.
+\item Another separately written NumPy program recomputes the Lagrangian bounds of $1000$ leaves.
+\end{itemize}
+Every doily of both families has degree exactly $3$, by enumeration.
+
+\section{The second proof: the section census}\label{sec:censusfull}
+
+Jonah~\cite{JonahAnswers,JonahSection} proved the lower bound of \cref{M-thm:elliptic} before us, by a different reduction.
+We re-implemented his proof from the definitions, without his code, and wrote a separate checker for it.
+This gives a second proof of \cref{M-thm:elliptic} and an independent confirmation of his census.
+The statements of this subsection are his; the programs, the certificate and the checker are ours.
+
+Let $E$ be the elliptic quadric $Q_c$ with $c=\obs{YIII}$.
+For a point $p$ with $Q_c(p)=1$ let $S_p=p^\perp\cap E$ be the parabolic section, with $63$ points and $315$ lines.
+There are $136$ such points, and every line of $E$ lies in $40$ of the sections.
+Bounding every section from below by its degree $63$ gives no more than $\lceil136\cdot63/40\rceil=215$.
+The census uses the same count in the other direction.
+Recall from \cref{M-sec:prelim} that adding a cocycle to an assignment changes no violated line.
+
+\begin{lemma}[reduction]\label{lem:census}
+\leavevmode
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=*]
+\item An assignment of $E$ that violates at most $314$ lines violates at most $92$ lines of some section, since $40\cdot314<136\cdot93$.
+\item For $Q_c(r)=1$ the transvection $t_r$ preserves $E$. With the sign correction of \cref{M-lem:clifford} it carries every assignment to one with the same number of violated lines. The group they generate is transitive on the sections.
+\item The $63$ of them with $r\perp p$, $r\ne p$, fix $p$. So they preserve $S_p$ and the $56$ points of $E$ outside it, and the group they generate is transitive on the points of $S_p$.
+\item The cocycles of $S_p$ form a space of dimension $7$, and each is the restriction of a cocycle of $E$.
+\item Every line of $S_p$ lies in $15$ of the $63$ hyperplanes $u^\perp\cap S_p$, $u\in S_p$, each with $31$ points and $75$ lines. So an assignment of $S_p$ that violates at most $92$ lines violates at most $21$ lines of some hyperplane, since $15\cdot92<63\cdot22$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+In (ii), $Q_c(v+r)=Q_c(v)+Q_c(r)+B(v,r)=Q_c(v)$ when $B(v,r)=1$, so $t_r$ preserves $E$.
+The counts, the transitivity and (iv) are finite statements, which the checker verifies from Pauli matrices; (i) and (v) then follow by averaging.
+\end{proof}
+
+By (i) and (ii) we may assume that the section $S=S_p$ with $p=\obs{XIII}$ has at most $92$ violated lines.
+In the notation of the first proof, $p$ is the vector $v$, the section $S$ is $H_v$, and the $756$ lines outside $S$ form the complement $C_v$.
+Following Jonah, call an assignment $\sigma$ of $S$ a \emph{carrier}.
+Let $n(\sigma)$ be its number of violated lines, and $F(\sigma)$ the least number of violated lines, among the $756$ lines of $E$ not in $S$, over all extensions of $\sigma$ to the $56$ outside points.
+Every extension of $\sigma$ violates at least $n(\sigma)+F(\sigma)$ lines.
+Let $\Gamma$ be the group generated by the $63$ maps of (iii) and the cocycles of $S$.
+By (iii) and (iv), $n$ and $F$ are constant on the orbits of $\Gamma$.
+
+\begin{proposition}[Jonah~\cite{JonahSection}; computer-assisted]\label{prop:census}
+The carriers with $n\le92$ form $42$ orbits of $\Gamma$, which contain $17\,652\,160$ classes modulo cocycles.
+\end{proposition}
+\begin{proof}
+By (v) and (iii) it suffices to find the carriers that violate at most $21$ lines of a fixed hyperplane $H=u_0^\perp\cap S$.
+The cocycles of $S$ restrict to $2^6$ functions on $H$, so the assignments of $H$ form $2^{25}$ classes.
+Of these, $18\,752$ violate at most $21$ lines of $H$, and they form $18$ orbits under the group generated by the $31$ maps of (iii) with $r\perp u_0$.
+Modulo the one nonzero cocycle that vanishes on $H$, a carrier with a given restriction to $H$ is determined by its values at $31$ of the $32$ points outside $H$.
+For one representative of each of the $18$ orbits we enumerate all $2^{31}$ of these carriers, without pruning; $34\,224$ of them have $n\le92$.
+Their closure under $\Gamma$ consists of $42$ orbits.
+\end{proof}
+
+\begin{proposition}[Jonah~\cite{JonahSection}; computer-assisted]\label{prop:completion}
+Each of the $42$ orbits has $n+F\ge315$.
+Equality holds for exactly two of them: one with $n=63$, $F=252$ and $120$ classes, and one with $n=87$, $F=228$ and $60\,480$ classes.
+The other $40$ orbits have $n+F\ge316$.
+\end{proposition}
+\begin{proof}
+Write $X_a=(-1)^{x(a)}$ for the outside points $a$.
+Each outside line $\{w,a,b\}$ has exactly one point $w$ in $S$, and it is violated exactly when $X_aX_b\ne(-1)^{s+\sigma(w)}$, where $s$ is its sign.
+So an extension violates $378-\tfrac14X^{\mathsf T}MX$ outside lines, where $M$ is the symmetric $56\times56$ matrix whose entry $M_{ab}$ is the sum of $(-1)^{s+\sigma(w)}$ over the lines through $a$ and $b$.
+For three outside points $a,b,c$ and signs with $s_1s_2s_3=1$, the form $T(X)=2(s_1X_aX_b+s_2X_bX_c+s_3X_aX_c)$ is at least $-2$ on sign vectors.
+If $D$ is diagonal, $u_t\ge0$ and $D-M-\sum_tu_tT_t$ is positive definite, then $X^{\mathsf T}MX\le\operatorname{tr}D+2\sum_tu_t=:\beta$ for every sign vector $X$, and so $F\ge\lceil378-\beta/4\rceil$.
+For each orbit representative we give such a certificate with rational entries.
+For $26$ orbits $D$ is a multiple of the identity and there are no triangles (the eigenvalue bound), for $10$ orbits $D$ is a general diagonal matrix, and $6$ orbits need triangle multipliers.
+For the two tight orbits an explicit extension attains the bound.
+\end{proof}
+
+The lower bound of \cref{M-thm:elliptic} follows.
+An assignment of $E$ with at most $314$ violated lines would have, after the transport of \cref{lem:census}, a carrier in one of the $42$ orbits, and would then violate at least $n+F\ge315$ lines.
+Since also $40\cdot315<136\cdot93$, every optimal assignment has a section whose carrier lies in one of the two tight orbits.
+The orbit with $n=63$ consists of the optimal assignments of the section, a copy of $W(5,2)$, whose violated lines form a split Cayley hexagon~\cite{Saniga24hex}.
+
+\paragraph{The two proofs.}
+Both proofs split the quadric into a parabolic section and its complement, and they work from opposite sides (\cref{M-fig:split}).
+The proof of \cref{M-thm:elliptic} enumerates the assignments of the $56$ outside points, up to symmetry, and bounds what remains on the section by Lagrangian decomposition over doilies.
+The census enumerates the assignments of the section, which the averaging of \cref{lem:census} restricts to those with $n\le92$, and bounds what remains outside by a semidefinite relaxation.
+They share \cref{M-lem:clifford} and the gauge, but neither the enumerations nor the bounds have a step in common.
+
+\paragraph{Programs and checker.}
+The census is a C program: an exhaustive enumeration, followed by a breadth-first closure.
+The certificates are computed in floating point with CVXPY and Clarabel~\cite{cvxpy,Clarabel} and then rounded to rationals with denominator $10^6$, with a shift of the diagonal that restores positive definiteness.
+A separately written checker, sharing no code with these programs, reads only the list of the $42$ representatives with their certificates.
+It names the points by Pauli strings, and it rebuilds commutation, the quadric, the lines and their signs from products of $16\times16$ matrices.
+It verifies the following:
+\begin{itemize}[leftmargin=*]
+\item \emph{Reduction.} Every statement of \cref{lem:census}, including the sign rule of \cref{M-lem:clifford} on all $1071$ lines for each of the $136$ unitaries, and an assignment with $315$ violated lines.
+\item \emph{Census.} The checker repeats the census with another hyperplane ($u_0=\obs{IIIZ}$ instead of $\obs{IXII}$), another gauge normalisation and another enumeration scheme. It again finds $18\,752$ classes in $18$ orbits and $34\,224$ carriers, and it checks that each of these carriers lies in the closure of the $42$ listed representatives under $\Gamma$. It checks that the $42$ orbits are pairwise disjoint, that they have the listed sizes, $17\,652\,160$ classes in all, and that $n$ is constant on each. As a recount, the closure contains $9\,017\,680$ classes with at most $21$ violated lines in $H$, which is the sum over the $18$ orbits of the orbit size times the number of carriers found.
+\item \emph{Certificates.} For each representative the checker rebuilds $M$, checks the conditions on the triangles and the multipliers, checks positive definiteness by exact rational elimination, and evaluates the listed extension. This gives $n+F=315$ for the two tight orbits and $n+F\ge316$ for the other $40$.
+\end{itemize}
+Each of eight faults injected into the list makes the checker fail (\texttt{check/mutation\_test.sh}): a removed, an altered and a repeated representative, a wrong orbit size, a decreased diagonal entry, a negative multiplier, a triangle with the wrong signs, and an altered witness.
+
+All these numbers agree with those of Jonah~\cite{JonahAnswers,JonahSection}: the counts $18\,752$, $18$, $34\,224$, $42$, $17\,652\,160$ and $9\,017\,680$, the size of each of the $42$ orbits, the kind of certificate each orbit needs, and the two tight orbits.
+For each orbit, the best extension found by a local search has exactly the number of violated lines that he reports as the exact minimum.
+
+What remains trusted is \cref{M-lem:clifford}, the argument of this subsection, and about $700$ lines of Python and C.
+Like \cref{M-thm:elliptic}, this proof is not formalised.
+The programs of this subsection were written with an AI assistant (Claude, Anthropic), and Jonah reports the same for his notes.
+The implementations are separate, but a misreading of the definitions shared by all of them would not be caught by their agreement.
+The proof of \cref{M-thm:elliptic} given above does not depend on the census.
+
+\section{Reproducing the computations}\label{app:computations}
+From the folder \texttt{code} of the repository, with Python and the packages \texttt{numpy} and \texttt{python-sat}:
+\begin{center}\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}ll@{}}
+\toprule
+command & reproduces \\
+\midrule
+\texttt{python verify\_facts.py -{}-brute} & every finite fact of \cref{M-sec:prelim,M-sec:doily,M-sec:main}; the witness \\
+\texttt{python independent\_check.py} & the same, separately written \\
+\texttt{python enumerate\_optimal.py -{}-cnf} & \cref{M-thm:dw}: the $240$ sets and the final formula \\
+\texttt{sh drat/check.sh} & the DRAT proof, its check, and the LRAT check by \texttt{cake\_lpr} (needs CaDiCaL and \texttt{drat-trim}; \texttt{cake\_lpr} if present) \\
+\texttt{python optimal\_structure.py} & \cref{M-thm:dw}: orbit, realisability, isomorphisms with $DW(5,2)$ \\
+\texttt{sh sat\_ablation.sh}, \texttt{sh sat\_direct.sh} & \cref{tab:ablation} \\
+\texttt{python general\_bounds.py} & \cref{M-tab:general} \\
+\texttt{sh quadratic/run.sh} & the remark on quadratic assignments \\
+\texttt{sh elliptic/run.sh} & the orbits and the bound $\dg C_v=216$ (needs a C compiler) \\
+\texttt{sh elliptic/run\_exact.sh} & \cref{M-thm:elliptic}, both runs and the separately written checks \\
+\texttt{sh elliptic/certificate/run\_check.sh} & \cref{M-thm:elliptic}: the certificate and its separately written checker; the witness for $\dg W(7,2)\le1575$ \\
+\texttt{python elliptic/invariant\_elliptic.py}, \texttt{python elliptic/witness\_315.py} & \cref{M-prop:ellinvariant}; the witness for $\dg\Qm(7,2)\le315$ \\
+\texttt{sh elliptic/census/run.sh} & \cref{prop:census,prop:completion}: the census and the certificates (needs \texttt{cvxpy}) \\
+\texttt{sh elliptic/census/check/run\_check.sh} & the separately written checker of the census and the certificates \\
+\texttt{python invariant.py 5} (in \texttt{five\_qubit}) & \cref{M-prop:invariant} \\
+\texttt{python sections.py +}, \texttt{python sections.py -} (in \texttt{five\_qubit}) & \cref{M-thm:ratio} for $N=5$; the $315$ lines per section \\
+\bottomrule
+\end{tabular}}
+\end{center}
+In the folder \texttt{lean}, run \texttt{lake exe cache get} to download the compiled Mathlib, then \texttt{lake build}, and finally \texttt{lake env lean scripts/AxiomReport.lean} for the axiom report.
+Every script exits with a non-zero status if a check fails.
+
+\section{Proof blueprint}\label{app:blueprint}
+This appendix gives the blueprint of \cref{sec:lean} in full: for every node of the dependency graph of \cref{fig:blueprint}, \cref{tab:blueprint} says how it is established.
+Of the $45$ nodes, $31$ are checked by the Lean kernel, $9$ are proved by hand, and $5$ rest on a computation whose result is checked by a separately written program.
+Nodes $1$--$7$ are the definitions of \cref{M-sec:prelim} as they are stated in Lean, with the two facts that tie the signs to the Pauli matrices; nodes $17$ and $20$--$25$ are the steps of the Lean proof of \cref{M-thm:main} for $Q_0$, where $17$ and $20$ replace the general statement $18$ by checks on the $2520$ doilies of the cover; nodes $14$, $15$ and $19$ are the general statements that Lean proves for four qubits; nodes $10$--$12$ carry the theorem to all quadrics of the same type, which gives node $26$; nodes $31$--$34$, $39$ and $40$ are the formalised part of \cref{M-thm:elliptic}, whose remaining input is the lower bound established by nodes $35$--$37$ and, independently, $38$, $41$ and $42$.
+The figure and the table are generated from the source of the blueprint (\texttt{figures/make\_blueprint.py}), which is also available with full statements, proof sketches and an interactive version of the graph at \url{https://brianli009.github.io/four-qubit-hyperbolic-quadric/}, and as \texttt{lean/blueprint/blueprint.pdf}.
+
+\begin{figure}[ht]
+\centering
+\input{figures/fig_blueprint.tex}
+\caption{The blueprint of the paper: the dependency graph of its definitions (boxes) and results (ellipses), drawn as by \texttt{leanblueprint}. An arrow from $a$ to $b$ means that the statement or the proof of $b$ uses $a$. Green nodes are checked by the Lean kernel; white nodes are not formalised, and are proved by hand (solid border) or rest on a certified computation (dashed border). The numbers refer to \cref{tab:blueprint}, which says where each node is in the paper and how it is established.}
+\label{fig:blueprint}
+\end{figure}
+
+\input{figures/tab_blueprint_supp.tex}
+
+
+\bibliographystyle{unsrt}
+\bibliography{refs}
+\end{document}

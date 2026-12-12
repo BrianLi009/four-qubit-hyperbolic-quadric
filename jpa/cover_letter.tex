@@ -1,0 +1,34 @@
+\documentclass[11pt]{letter}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{xcolor}
+\newcommand{\todoauthors}[1]{\textcolor{red}{[\textbf{Authors to complete:} #1]}}
+\signature{Zhengyu Li, Amandeep Gupta and Vijay Ganesh\\Georgia Institute of Technology}
+\address{Georgia Institute of Technology\\Atlanta, GA, United States of America\\\texttt{brian.li@gatech.edu}}
+\date{\todoauthors{date}}
+\begin{document}
+\begin{letter}{The Editors\\Journal of Physics A: Mathematical and Theoretical}
+
+\opening{Dear Editors,}
+
+We submit the manuscript ``Contextuality degrees of the four-qubit Pauli space and its quadrics'' for publication as a Paper in the section \emph{Quantum mechanics and quantum information theory}.
+
+\textbf{What the paper does.}
+The contextuality degree of a set of Pauli measurement contexts is the least number of contexts that a noncontextual hidden-variable model must violate. It fixes the classical bound of the corresponding noncontextuality inequality and the classical winning probability of the corresponding Mermin-type game. It was introduced in this journal by de Boutray \emph{et al.}\ (J.~Phys.~A \textbf{55}, 2022), and for four qubits its value was posed as a conjecture in this journal by Muller \emph{et al.}\ (J.~Phys.~A, 2025): the hyperbolic quadric of the $135$ real four-qubit Pauli observables should have degree $315$, and the contexts violated by an optimal model should always form a dual polar space $DW(5,2)$.
+
+We prove both statements. The proof of the value is short and uses no computation: the parity argument of the Peres--Mermin square, the structure of the two-qubit doily, and a symmetry argument. It gives an exact noncontextuality inequality for $1575$ contexts, with classical bound $945$, and a bound valid for any number of qubits. We then determine the degrees of the four-qubit elliptic quadric, of the full four-qubit Pauli space and of the five-qubit hyperbolic quadric, where the fraction of violated contexts rises from $1/5$ to $5/17$ and the classical-to-quantum ratio of the inequality drops from $3/5$ to $7/17$.
+
+\textbf{Relation to concurrent work.}
+The three values of the last sentence were obtained by B.~W.~Jonah, in notes deposited on Zenodo and dated 20 October 2026: one day after the first version of our preprint, which listed them as open problems, and before we obtained them ourselves. We state this priority in the abstract, the introduction and the relevant section. Our proof of these values is different from his and was found independently; in addition we re-implemented his proof and confirm his numbers. The results on the hyperbolic quadric, the classification of its optimal models, the bound for all quadrics and the bound $\lceil 5L/17\rceil$ for larger configurations are ours.
+
+\textbf{Reliability of the computer-assisted parts.}
+Two theorems are computer-assisted. Every computation produces a certificate that is verified by an independently written program, the theorem on the elliptic quadric has two independent proofs, and the main theorem has in addition been verified by a proof assistant. The paper explains this in one section written for physicists; the details are in the supplementary material, and all programs, certificates and formal proofs are public.
+
+\textbf{Declarations.}
+The manuscript is not under consideration elsewhere. A preprint is available as arXiv:2610.26465; we have not assigned copyright or granted an exclusive licence to anyone. The use of AI tools in the preparation of the programs, the formal proofs and the text is disclosed in the acknowledgements, as required by the journal's policy. \todoauthors{conflict of interest statement; funding; any referees to suggest or to exclude.}
+
+\closing{Yours sincerely,}
+
+\end{letter}
+\end{document}

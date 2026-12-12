@@ -19,6 +19,7 @@ The lower bound has a short proof with no computation: Peres–Mermin parity, Sy
 | `figures/` | The figures of the paper as TikZ files, read by `main.tex`. `make_figures.py` generates the three that show data (violated fractions, the Peres–Mermin square, the Heawood graph) and asserts every fact it draws. `make_blueprint.py` generates the appendix "Proof blueprint" (dependency graph and table) from the blueprint source; it needs graphviz |
 | `code/` | Python checks of every finite fact in the paper, the witness, and the SAT enumeration of the optimal assignments (see `code/README.md`) |
 | `lean/` | The Lean 4 proof that every hyperbolic quadric has degree 315 (`degree_hyperbolic`), and the scripts that generate its data files (see `lean/README.md`) |
+| `jpa/` | The submission version for *Journal of Physics A*: a 23-page article written for physicists, a supplement with the verification details, and a draft cover letter (see `jpa/README.md`) |
 | `lean/blueprint/` | A proof blueprint of the whole paper: one dependency graph of every definition and result, with the Lean declarations of the formalised ones and the certificate and checker of the computer-assisted ones. Online, with the interactive dependency graph: <https://brianli009.github.io/four-qubit-hyperbolic-quadric/>. Also `lean/blueprint/blueprint.pdf`, and Appendix C of the paper. Build with `sh lean/blueprint/build.sh` |
 
 ## Building the paper (Overleaf or locally)
