@@ -5,6 +5,7 @@
 \graphicspath{{\jpadir}}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
+\usepackage{lmodern}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{aliascnt}
 \usepackage{booktabs}
@@ -94,7 +95,7 @@
 
 \title{Contextuality degrees of the four-qubit Pauli space and its quadrics}
 
-\author{Zhengyu Li$^{1,*}$\orcid{0000-0000-0000-0000}, Amandeep Gupta$^1$\orcid{0000-0000-0000-0000} and Vijay Ganesh$^1$\orcid{0000-0000-0000-0000}}
+\author{Zhengyu Li$^{1,*}$\orcid{0000-0003-0252-8549}, Amandeep Gupta$^1$ and Vijay Ganesh$^1$\orcid{0000-0002-6029-2047}}
 
 \affil{$^1$Georgia Institute of Technology, Atlanta, GA, United States of America}
 
@@ -105,17 +106,17 @@
 \keywords{quantum contextuality, Kochen--Specker theorem, Pauli group, noncontextuality inequalities, symplectic polar spaces, Peres--Mermin square}
 
 \begin{abstract}
-State-independent proofs of quantum contextuality built from multi-qubit Pauli observables, such as the Peres--Mermin square, lead to noncontextuality inequalities whose classical bound is fixed by one number: the contextuality degree, the least number of measurement contexts that a noncontextual assignment of outcomes must violate.
-We determine this number for the natural contextual configurations of four qubits.
-For the $135$ real four-qubit Pauli observables and their $1575$ contexts, which form the hyperbolic quadric $\Qp(7,2)$, we prove that the degree is $315$, as conjectured by Muller \emph{et al.}
-The proof is short and needs no computation: each two-qubit-like sub-configuration (doily) contains ten Peres--Mermin squares, so three of its fifteen contexts must fail, and symmetry spreads this evenly over the quadric.
+State-independent proofs of quantum contextuality built from multi-qubit Pauli observables, such as the Peres--Mermin square, lead to noncontextuality inequalities whose classical bound is fixed by one number: the contextuality degree, the least number of measurement contexts that a noncontextual assignment must violate.
+We determine it for the natural contextual configurations of four qubits.
+For the $135$ real four-qubit Pauli observables and their $1575$ contexts, forming the hyperbolic quadric $\Qp(7,2)$, we prove that the degree is $315$, as conjectured by Muller \emph{et al.}
+The proof is short and needs no computation: each doily, a copy of the two-qubit configuration, contains ten Peres--Mermin squares, so at least three of its fifteen contexts must fail, and every context lies in equally many doilies.
 The classical bound of the associated inequality is therefore exactly $945$ against the quantum value $1575$.
-The optimal noncontextual models fail on exactly $240$ possible sets of contexts, all equivalent under the symmetries of the quadric and each isomorphic to the dual polar space $DW(5,2)$, as also conjectured.
+Optimal noncontextual models fail on exactly $240$ possible sets of contexts, all equivalent under the symmetries of the quadric and each isomorphic to the dual polar space $DW(5,2)$, as also conjectured.
 The same argument gives the bound $\lceil L/5\rceil$ for every quadric of $N\ge3$ qubits with $L$ contexts.
-For the elliptic quadric $\Qm(7,2)$ this is not optimal: by a computer-assisted proof its degree is $315$ of $1071$ contexts, a fraction $5/17$.
-From this we deduce the degrees $1575$ of the full four-qubit Pauli space and $6975$ of the five-qubit hyperbolic quadric, and the bound $\lceil5L/17\rceil$ for all larger configurations with $L$ contexts, which lowers the classical-to-quantum ratio of the inequalities from $3/5$ to $7/17$.
-The last three values were obtained independently, and shortly before us, by Jonah, with a different computer-assisted proof, which we re-implement and confirm.
-The main theorem is also machine-checked, and every computer-assisted step has a certificate verified by an independent program.
+For the elliptic quadric $\Qm(7,2)$ this is not optimal: a computer-assisted proof gives degree $315$ of $1071$ contexts, a fraction $5/17$.
+This yields the degrees $1575$ of the full four-qubit Pauli space and $6975$ of the five-qubit hyperbolic quadric, and lowers the classical-to-quantum ratio of the inequalities from $3/5$ to $7/17$; for larger configurations a spectral bound due to Jonah is stronger, and the ratio tends to zero.
+The values $315$ for $\Qm(7,2)$, $1575$ and $6975$ were obtained independently, and shortly before us, by Jonah, with a different computer-assisted proof, which we re-implement and confirm.
+The main theorem is machine-checked, and the computer-assisted theorems have certificates verified by separate programs.
 \end{abstract}
 
 \section{Introduction}
@@ -129,7 +130,7 @@ A proof of this kind is a set of \emph{contexts}: triples $\{A,B,AB\}$ of commut
 How contextual is such a set?
 De Boutray, Holweck, Giorgetti, Masson and Saniga~\cite{deBoutray22} proposed to measure it by the \emph{contextuality degree} $d$: the least number of constraints that an assignment of predetermined outcomes $\pm1$ to the observables must violate.
 The degree has a direct physical meaning.
-If the configuration has $L$ contexts, the sum of the $L$ signed correlators equals $L$ in every quantum state, whereas every noncontextual hidden-variable model gives at most $L-2d$~\cite{Cabello10,Kelleher24}; equivalently, a classical player of the associated Mermin-type game wins with probability at most $1-d/L$~\cite{Arkhipov12,Kelleher24,Bodor26}.
+If the configuration has $L$ contexts, the sum of the $L$ signed correlators equals $L$ in every quantum state, whereas every noncontextual hidden-variable model gives at most $L-2d$~\cite{Cabello10,Kelleher24}; equivalently, a context-independent assignment satisfies the constraint of a context chosen uniformly at random with probability at most $1-d/L$. The degree also fixes the classical value of the associated Mermin-type games~\cite{Arkhipov12,Kelleher24,Bodor26}: when one player receives a context and the other one of its three observables, this value is $1-d/(3L)$~\cite{Bodor26}.
 So the degree is the exact classical bound of a noncontextuality inequality, and $d/L$ is the fraction of contexts on which the best classical model must fail.
 Computing it is hard: it is a maximum-satisfiability problem for parity constraints, and exact values were known only for small configurations, namely the two-qubit ``doily'' ($d=3$ of $15$ contexts), the full three-qubit Pauli space ($63$ of $315$) and its two kinds of quadric ($21$ of $105$ and $9$ of $45$)~\cite{deBoutray22,Muller22doilies,Muller23,Saniga24hex}.
 
@@ -148,13 +149,13 @@ We prove this conjecture and determine the degrees of three neighbouring configu
 \item \emph{The four-qubit hyperbolic quadric has degree $315$} (\cref{thm:main}). The classical bound of its noncontextuality inequality is therefore exactly $945$, against the quantum value $1575$, and the best classical strategy fails on exactly a fifth of the contexts (\cref{cor:inequality}). The proof is by hand. It combines the parity argument of the Peres--Mermin square, the structure of the doily, and the symmetry of the quadric.
 \item \emph{The optimal classical models} (\cref{prop:ruling,thm:dw}). In an optimal model the failures are spread perfectly evenly: every doily of the quadric fails on exactly three mutually compatible contexts. There are exactly $240$ possible sets of violated contexts, all equivalent under the symmetry group of the quadric, and each is a $DW(5,2)$.
 \item \emph{A bound for any number of qubits} (\cref{thm:general}). Every quadric of $N\ge3$ qubits with $L$ contexts has degree at least $\lceil L/5\rceil$.
-\item \emph{The elliptic quadric, the full four-qubit space and five qubits} (\cref{thm:elliptic,thm:ratio,cor:fivequbit}). The four-qubit elliptic quadric has degree $315$ of $1071$ contexts, a fraction $5/17$ instead of $1/5$. Consequently the full four-qubit Pauli space $W(7,2)$ has degree $1575$, the five-qubit hyperbolic quadric has degree $6975$, and every larger quadric or Pauli space has degree at least $\lceil5L/17\rceil$. For these configurations the classical-to-quantum ratio of the inequality is $7/17\approx0.41$ instead of $3/5$, so that the inequality is violated at lower measurement visibility (\cref{sec:physics}).
+\item \emph{The elliptic quadric, the full four-qubit space and five qubits} (\cref{thm:elliptic,thm:ratio,cor:fivequbit}). The four-qubit elliptic quadric has degree $315$ of $1071$ contexts, a fraction $5/17$ instead of $1/5$. Consequently the full four-qubit Pauli space $W(7,2)$ has degree $1575$, the five-qubit hyperbolic quadric has degree $6975$, and every larger quadric or Pauli space has degree at least $\lceil5L/17\rceil$. For the larger ones a spectral bound of Jonah~\cite{JonahStructure} is stronger, and it shows that $d/L$ tends to $1/2$ as the number of qubits grows (\cref{sec:larger}). For the three configurations with a known degree the classical-to-quantum ratio of the inequality is $7/17\approx0.41$ instead of $3/5$. In particular, the four-qubit inequality proposed by Cabello~\cite{Cabello10}, whose contexts are all the lines of $W(7,2)$, has the exact classical bound $2205$, and not the value $1539$ that follows from counting negative contexts (\cref{sec:physics}).
 \end{itemize}
 The three values $315$, $1575$ and $6975$ of the last item were also obtained by Jonah~\cite{JonahAnswers,JonahSection}, independently and shortly before us, by a different computer-assisted proof; the priority for them is his.
 We describe both proofs in \cref{sec:beyond}.
 
 \begin{table}[ht]
-\caption{What was known about each configuration before the first version of this paper, and what is established here. The last five rows rest on the computer-assisted \cref{thm:elliptic}; the values for $\Qm(7,2)$, $W(7,2)$ and $\Qp(9,2)$ were obtained independently, and shortly before, by Jonah~\cite{JonahAnswers,JonahSection}.}
+\caption{What was known about each configuration before the first version of this paper, and what is established here. The last five rows rest on the computer-assisted \cref{thm:elliptic}; the values for $\Qm(7,2)$, $W(7,2)$ and $\Qp(9,2)$ were obtained independently, and shortly before, by Jonah~\cite{JonahAnswers,JonahSection}. The bounds in the last two rows are weaker than the spectral bound of Jonah~\cite{JonahStructure}, which appeared after our first version; see \cref{tab:general}.}
 \label{tab:contributions}
 \centering
 \begin{tabular}{@{}lrll@{}}
@@ -175,7 +176,7 @@ quadrics and spaces, $N\ge5$ & $L$ & upper bounds~\cite{Muller24} & $\ge\lceil5L
 \begin{figure}[ht]
 \centering
 \input{\jpadir figures/fig_ratios.tex}
-\caption{The minimum violated fraction $\dg/L$ of the quadrics of $N=3$ to $7$ qubits and of the spaces $W(5,2)$ and $W(7,2)$. A dot is an exact degree; a bar is the interval between our lower bound (\cref{thm:ratio}) and the best known upper bound. Up to $\Qp(7,2)$, every configuration sits on the doily bound $1/5$ (\cref{thm:general}). Every configuration that contains a four-qubit elliptic quadric sits at or above $5/17$. The three exact values at $5/17$ were also obtained by Jonah~\cite{JonahAnswers,JonahSection}.}
+\caption{The minimum violated fraction $\dg/L$ of the quadrics of $N=3$ to $7$ qubits and of the spaces $W(5,2)$ and $W(7,2)$. A dot is an exact degree; a bar is the interval between the spectral lower bound~\eqref{eq:spectral} of Jonah~\cite{JonahStructure} and the upper bound of~\cite{Muller24}. Up to $\Qp(7,2)$, every configuration sits on the doily bound $1/5$ (\cref{thm:general}). Every configuration that contains a four-qubit elliptic quadric sits at or above $5/17$. The three exact values at $5/17$ were also obtained by Jonah~\cite{JonahAnswers,JonahSection}.}
 \label{fig:ratios}
 \end{figure}
 
@@ -189,7 +190,7 @@ As far as we know it had not been applied to the quadrics, where it turns out to
 The equality case gives more than the value: it characterises all optimal assignments locally, which makes their classification an easy computation.
 
 \paragraph{How the results are established.}
-\Cref{thm:main,thm:general,thm:ratio} are proved by hand.
+\Cref{thm:main,thm:general} are proved by hand, and so is the deduction of \cref{thm:ratio} from \cref{thm:elliptic}.
 \Cref{thm:dw,thm:elliptic} are computer-assisted, and we have taken care that a reader need not trust our programs: each computation produces a certificate that is verified by a separate, much simpler program, and \cref{thm:elliptic} has two independent proofs.
 In addition, \cref{thm:main} has been checked by a proof assistant, a program that verifies every logical step of a proof down to the axioms of mathematics.
 \Cref{sec:verification} summarises this in a page, and the \SM\ gives the details; neither is needed to follow the rest of the paper.
@@ -206,13 +207,15 @@ Jonah answered these questions in two notes dated 20 October 2026~\cite{JonahAns
 We found \cref{thm:elliptic} independently, by a different search, and learned of his notes afterwards.
 The two proofs have no computational step in common, so they are independent checks of the value; we also re-implemented his proof and reproduce his numbers (\cref{sec:census}).
 Jonah further reports classifications of the optimal assignments of $\Qm(7,2)$, $W(7,2)$ and $\Qp(9,2)$, which we have not verified.
-Donahue~\cite{Donahue26} formalises a spectral bound due to Jonah and reports a further independent computation of the three values, and Bodor \emph{et al.}~\cite{Bodor26} study the nonlocal games built on these configurations, leaving the degree of $\Qm(7,2)$ between $215$ and $315$.
+In a further note, dated 21 October 2026, Jonah~\cite{JonahStructure} gives a spectral lower bound for the degree of every quadric and symplectic space; for the configurations beyond the three values above it is stronger than our \cref{thm:ratio}, and we state it in \cref{sec:larger}.
+His note was public before the second version of this paper (11 December 2026), in which \cref{thm:ratio} first appeared.
+Donahue~\cite{Donahue26} formalises this bound and reports a separate implementation of his census, with the same three values, and Bodor \emph{et al.}~\cite{Bodor26} study the nonlocal games built on these configurations, leaving the degree of $\Qm(7,2)$ between $215$ and $315$.
 
 \paragraph{Outline.}
 \Cref{sec:prelim} sets up the geometry.
 \Cref{sec:doily} proves that a doily has degree at least $3$, \cref{sec:main} proves the main theorem, \cref{sec:optimal} classifies the optimal assignments and \cref{sec:general} extends the bound to all quadrics.
 \Cref{sec:beyond} treats the elliptic quadric, the full four-qubit space and five qubits.
-\Cref{sec:physics} gives the noncontextuality inequalities, \cref{sec:verification} says how the results are verified, and \cref{sec:open} lists open problems.
+\Cref{sec:physics} gives the noncontextuality inequalities, \cref{sec:verification} says how the results are verified, and \cref{sec:open} gives the conclusions and lists open problems.
 
 \section{Pauli observables, quadrics and the contextuality degree}\label{sec:prelim}
 
@@ -247,13 +250,13 @@ It \emph{violates} $C$ if $x(u)+x(v)+x(u+v)\neq s(C)$, and the \emph{contextuali
 
 A noncontextual hidden-variable model assigns to each observable a fixed outcome, and quantum mechanics requires the outcomes of $P(u),P(v),P(u+v)$ to multiply to $(-1)^{s(C)}$; so $\dg\mathcal C$ is the least number of these constraints that any such model must break.
 
-Two kinds of symmetry leave the degree unchanged, and a third leaves every violated context unchanged.
+Re-signing the observables and transport by Clifford unitaries leave the degree unchanged, and adding a cocycle leaves every violated context unchanged.
 
 \begin{lemma}[Re-signing]\label{lem:resign}
 Replacing the observable $P(p)$ by $-P(p)$ toggles the sign of every context through $p$. The assignment $x+\delta_p$ (which changes the value at $p$ only) violates, after the replacement, exactly the contexts that $x$ violates before it. Hence the replacement preserves the degree.
 \end{lemma}
 
-A third, simpler freedom is the \emph{gauge}. A \emph{cocycle} of a configuration is a function $g$ from its points to $\F_2$ with $g(u)+g(v)+g(u+v)=0$ on every context; adding a cocycle to an assignment changes no violated context. The restriction of a linear functional on $V$ is a cocycle.
+We call the second freedom the \emph{gauge}. A \emph{cocycle} of a configuration is a function $g$ from its points to $\F_2$ with $g(u)+g(v)+g(u+v)=0$ on every context; adding a cocycle to an assignment changes no violated context. The restriction of a linear functional on $V$ is a cocycle.
 
 \begin{lemma}[Clifford transport]\label{lem:clifford}
 Let $U$ be a Clifford unitary, with $UP(v)U^\dagger=(-1)^{\tau(v)}P(gv)$ for a symplectic map $g$ of $V$ and a function $\tau$.
@@ -472,38 +475,39 @@ The number of lines follows from the fact that the lines of a quadric through a 
 
 \begin{table}[ht]
 \centering\small
-\begin{tabular}{@{}rlrrrrr@{}}
+\begin{tabular}{@{}rlrrrrrr@{}}
 \toprule
-$N$ & configuration & points & lines $L$ & $\lceil L/5\rceil$ & $\lceil 5L/17\rceil$ & known value or upper bound \\
+$N$ & configuration & points & lines $L$ & $\lceil L/5\rceil$ & $\lceil 5L/17\rceil$ & spectral & value or upper bound \\
 \midrule
-3 & $\Qp(5,2)$ & 35 & 105 & 21 & -- & $=21$~\cite{deBoutray22} \\
-3 & $\Qm(5,2)$ & 27 & 45 & 9 & -- & $=9$~\cite{deBoutray22} \\
-3 & $W(5,2)$ & 63 & 315 & 63 & -- & $=63$~\cite{Muller23,Saniga24hex} \\
-4 & $\Qp(7,2)$ & 135 & 1\,575 & 315 & -- & $=315$ (\cref{thm:main}) \\
-4 & $\Qm(7,2)$ & 119 & 1\,071 & 215 & 315 & $=315$ (\cref{thm:elliptic}) \\
-4 & $W(7,2)$ & 255 & 5\,355 & 1\,071 & 1\,575 & $=1\,575$ (\cref{thm:elliptic}) \\
-5 & $\Qp(9,2)$ & 527 & 23\,715 & 4\,743 & 6\,975 & $=6\,975$ (\cref{cor:fivequbit}) \\
-5 & $\Qm(9,2)$ & 495 & 19\,635 & 3\,927 & 5\,775 & $\le7\,087$~\cite{Muller24} \\
-6 & $\Qp(11,2)$ & 2\,079 & 365\,211 & 73\,043 & 107\,415 & $\le132\,391$~\cite{Muller24} \\
-6 & $\Qm(11,2)$ & 2\,015 & 332\,475 & 66\,495 & 97\,787 & $\le131\,700$~\cite{Muller24} \\
-7 & $\Qp(13,2)$ & 8\,255 & 5\,720\,715 & 1\,144\,143 & 1\,682\,564 & $\le2\,331\,191$~\cite{Muller24} \\
-7 & $\Qm(13,2)$ & 8\,127 & 5\,458\,635 & 1\,091\,727 & 1\,605\,481 & $\le2\,294\,580$~\cite{Muller24} \\
+3 & $\Qp(5,2)$ & 35 & 105 & 21 & -- & 14 & $=21$~\cite{deBoutray22} \\
+3 & $\Qm(5,2)$ & 27 & 45 & 9 & -- & 9 & $=9$~\cite{deBoutray22} \\
+3 & $W(5,2)$ & 63 & 315 & 63 & -- & 63 & $=63$~\cite{Muller23,Saniga24hex} \\
+4 & $\Qp(7,2)$ & 135 & 1\,575 & 315 & -- & 315 & $=315$ (\cref{thm:main}) \\
+4 & $\Qm(7,2)$ & 119 & 1\,071 & 215 & 315 & 291 & $=315$ (\cref{thm:elliptic}) \\
+4 & $W(7,2)$ & 255 & 5\,355 & 1\,071 & 1\,575 & 1\,451 & $=1\,575$ (\cref{thm:elliptic}) \\
+5 & $\Qp(9,2)$ & 527 & 23\,715 & 4\,743 & 6\,975 & 6\,426 & $=6\,975$ (\cref{cor:fivequbit}) \\
+5 & $\Qm(9,2)$ & 495 & 19\,635 & 3\,927 & 5\,775 & 6\,501 & $\le7\,087$~\cite{Muller24} \\
+5 & $W(9,2)$ & 1\,023 & 86\,955 & 17\,391 & 25\,575 & 28\,786 & $\le31\,479$~\cite{Muller24} \\
+6 & $\Qp(11,2)$ & 2\,079 & 365\,211 & 73\,043 & 107\,415 & 120\,901 & $\le132\,391$~\cite{Muller24} \\
+6 & $\Qm(11,2)$ & 2\,015 & 332\,475 & 66\,495 & 97\,787 & 125\,624 & $\le131\,700$~\cite{Muller24} \\
+7 & $\Qp(13,2)$ & 8\,255 & 5\,720\,715 & 1\,144\,143 & 1\,682\,564 & 2\,161\,542 & $\le2\,331\,191$~\cite{Muller24} \\
+7 & $\Qm(13,2)$ & 8\,127 & 5\,458\,635 & 1\,091\,727 & 1\,605\,481 & 2\,252\,409 & $\le2\,294\,580$~\cite{Muller24} \\
 \bottomrule
 \end{tabular}
-\caption{The doily bound of \cref{thm:general} and the bound of \cref{thm:ratio} against the known values. The bounds $\lceil L/5\rceil$ for the quadrics with $N\ge5$ were, to our knowledge, the first lower bounds stated for these configurations. The values for $\Qm(7,2)$, $W(7,2)$ and $\Qp(9,2)$ and the bounds $\lceil 5L/17\rceil$ rest on the computer-assisted \cref{thm:elliptic}. The table omits $W(2N-1,2)$ for $N\ge5$, for which \cref{thm:ratio} gives, for example, $\dg W(9,2)\ge25\,575$.}
+\caption{The doily bound of \cref{thm:general}, the bound of \cref{thm:ratio} and the spectral bound~\eqref{eq:spectral} of Jonah~\cite{JonahStructure} against the known values. The values for $\Qm(7,2)$, $W(7,2)$ and $\Qp(9,2)$ and the bounds $\lceil 5L/17\rceil$ rest on the computer-assisted \cref{thm:elliptic}. The table omits $W(2N-1,2)$ for $N\ge6$.}
 \label{tab:general}
 \end{table}
 
 The doily bound is tight for the three configurations with $N=3$ and for $\Qp(7,2)$.
 \Cref{sec:beyond} shows that it is not tight for $\Qm(7,2)$, $W(7,2)$ or any configuration with $N\ge5$: the degrees of $\Qm(7,2)$, $W(7,2)$ and $\Qp(9,2)$ are $5/17$ of their lines, and every larger configuration has degree at least $\lceil 5L/17\rceil$.
-In the remaining cases the heuristic upper bounds are still much larger, between $0.36L$ and $0.42L$.
+In the remaining cases the best lower bound is the spectral one, and the heuristic upper bounds, between $0.36L$ and $0.42L$, exceed it by at most a tenth.
 
 \section{Beyond the doily bound: the elliptic quadric and five qubits}\label{sec:beyond}
 
 The averaging argument of \cref{thm:main} works with any family of sub-configurations that covers the lines uniformly, provided the degree of the sub-configurations is known.
 In this section we determine the degree of the four-qubit elliptic quadric, the smallest configuration for which the doily bound fails, and then use it as the sub-configuration.
 Muller \emph{et al.}~\cite{Muller24} found upper bounds for $\Qm(7,2)$, $W(7,2)$ and $\Qp(9,2)$ by heuristic search, all equal to $5/17$ of the number of lines.
-Jonah proved that these three values are exact~\cite{JonahAnswers,JonahSection}; we prove the same, independently and shortly after him, and add the lower bound $\lceil 5L/17\rceil$ for every larger configuration.
+Jonah proved that these three values are exact~\cite{JonahAnswers,JonahSection}; we prove the same, independently and shortly after him, and deduce the lower bound $\lceil 5L/17\rceil$ for every larger configuration. We compare it with a spectral bound of Jonah, which is stronger for five or more qubits except for $\Qp(9,2)$.
 For five qubits, the optimum is attained by a configuration invariant under the CNOT group, built on the point--hyperplane incidence graph that~\cite{Muller24} conjectured to be the core of the unsatisfied configurations.
 
 \subsection{The four-qubit elliptic quadric}\label{sec:elliptic}
@@ -546,7 +550,7 @@ So only the $y$ with $f(y)\le251$ can give fewer than $315$ violated lines.
 The $56$ outside points form $28$ pairs $\{b,b+v\}$.
 We write $y$ in terms of the $28$ parities $z_k=y(b_k)+y(b_k+v)$ and the $28$ values $r_k=y(b_k)$ on representatives.
 The $12$ lines at $a$ form $6$ pairs $\{a,b,c\}$, $\{a,b+v,c+v\}$; for fixed $z$, each pair is either \emph{split} (exactly one of the two lines is violated, whatever $r$ is) or \emph{doubled} (both or neither).
-So $f=P(z)+2G(z,r)$, where $P(z)$ counts the split pairs and $G$ is a two-variable XOR problem in $r$.
+Let $m_a$ be the number of doubled pairs at $a$, and let $g_a$ be the number of them whose two lines are violated when $x(a)=0$; then $k_a=(6-m_a)+2g_a$. So $f=P(z)+2G(z,r)$, where $P(z)=\sum_a(6-m_a)$ counts the split pairs and $G(z,r)=\sum_a\min(g_a,m_a-g_a)$.
 Adding a linear functional to an assignment changes no violated line; the functionals that vanish at $v$ fix $7$ of the $28$ bits of $r$, and one that does not vanish at $v$ complements $z$.
 The stabiliser of $v$ in $\GO(Q)$, with the sign corrections of \cref{lem:clifford}, acts on $z$.
 By \cref{lem:clifford} these symmetries preserve the number of violated lines, so it suffices to treat one $z$ from each orbit.
@@ -596,7 +600,7 @@ Since $40\cdot314<136\cdot93$, an assignment of $E$ with at most $314$ violated 
 Call an assignment $\sigma$ of $S$ a \emph{carrier}, let $n(\sigma)$ be its number of violated lines, and let $F(\sigma)$ be the least number of violated lines, among the $756$ lines of $E$ not in $S$, over all extensions of $\sigma$.
 
 \begin{proposition}[Jonah~\cite{JonahSection}; computer-assisted]\label{prop:census}
-Up to the symmetries of $E$ that fix $S$, and up to cocycles, the carriers with $n\le92$ form $42$ classes.
+Up to the symmetries of $E$ that fix $S$, and up to cocycles, the carriers with $n\le92$ form $42$ orbits.
 Each of them has $n+F\ge315$, with equality for exactly two: one with $n=63$, $F=252$ and one with $n=87$, $F=228$.
 \end{proposition}
 
@@ -604,13 +608,13 @@ The carriers are found by an exhaustive enumeration: a second averaging shows th
 For the bound on $F$, write $X_a=\pm1$ for the outcomes at the outside points; an extension violates $378-\tfrac14X^{\mathsf T}MX$ outside lines for a symmetric $56\times56$ matrix $M$ that depends on $\sigma$, and an upper bound on $X^{\mathsf T}MX$ over sign vectors is certified by an exact positive-definite matrix, as in a semidefinite relaxation.
 Our checker repeats the enumeration with other choices and verifies the $42$ certificates in rational arithmetic; all counts agree with those of Jonah (\SMcensus).
 
-The lower bound of \cref{thm:elliptic} follows: an assignment with at most $314$ violated lines would have a carrier in one of the $42$ classes and would then violate at least $n+F\ge315$ lines.
+The lower bound of \cref{thm:elliptic} follows: an assignment with at most $314$ violated lines would have a carrier in one of the $42$ orbits and would then violate at least $n+F\ge315$ lines.
 Every optimal assignment has a section whose carrier is one of the two tight ones; the one with $n=63$ consists of the optimal assignments of the section, a copy of $W(5,2)$, whose violated lines form a split Cayley hexagon~\cite{Saniga24hex}.
 The first proof enumerates the assignments of the outside points and bounds what remains on the section by Lagrangian decomposition over doilies; the census enumerates the assignments of the section and bounds what remains outside by a semidefinite relaxation.
 They share \cref{lem:clifford} and the gauge, but neither the enumerations nor the bounds have a step in common.
 The proof of \cref{thm:elliptic} given above does not depend on the census.
 
-\subsection{A lower bound for all larger configurations}
+\subsection{Lower bounds for all larger configurations}\label{sec:larger}
 
 \begin{theorem}\label{thm:ratio}
 Let $\mathcal C$ be one of the following configurations with $L$ lines: an elliptic quadric $\Qm(2N-1,2)$ with $N\ge4$, a hyperbolic quadric $\Qp(2N-1,2)$ with $N\ge5$, or the whole space $W(2N-1,2)$ with $N\ge4$. Then $\dg\mathcal C\ge\lceil 5L/17\rceil$.
@@ -618,7 +622,7 @@ Let $\mathcal C$ be one of the following configurations with $L$ lines: an ellip
 \begin{proof}
 For a quadric $Q$ of type $\varepsilon$ on $V=\F_2^{2N}$, call a nondegenerate $8$-dimensional subspace $S$ \emph{elliptic} if $Q|_S$ is elliptic.
 Then $S^\perp$ is nondegenerate of dimension $2N-8$ and of type $-\varepsilon$, since the types multiply; such an $S$ exists when $N=4$ and $\varepsilon=-$, and for every $\varepsilon$ when $N\ge5$, by taking for $S^\perp$ an orthogonal sum of $N-4$ planes, all hyperbolic except at most one elliptic plane.
-By Witt's theorem, $\GO(Q)$ is transitive on the elliptic subspaces and on the lines of $Q$, so every line lies in the same number $r$ of the sections $Q\cap S$.
+By Witt's theorem, $\GO(Q)$ is transitive on the elliptic subspaces and on the lines of $Q$, so every line lies in the same number $r\ge1$ of the sections $Q\cap S$.
 Each section, with its inherited signs, has degree $315$.
 Indeed, choose a symplectic map $g$ of $V$ with $g(S)=\F_2^8\oplus0$, the span of the first four qubits, and a Clifford unitary inducing it.
 By \cref{lem:clifford} the section is carried, with an equivalent signing, onto the lines of the four-qubit quadric $Q\circ g^{-1}$ restricted to the first four qubits, with the signs of $W(7,2)$; this is an elliptic quadric of $W(7,2)$, and \cref{thm:elliptic} together with \cref{cor:allquadrics} applies.
@@ -640,9 +644,35 @@ The averaging gives $\sum_S|\mathcal V\cap S|=896\,|\mathcal V|$ with every term
 
 So the doily bound $4743$ is far from tight for $\Qp(9,2)$, and the ratio $\dg/L$ of the hyperbolic quadrics jumps from $1/5$ for $N\le4$ to $5/17$ for $N=5$: the elliptic sections one dimension down carry the obstruction, as the doilies do for $N\le4$.
 
+\paragraph{The spectral bound.}
+For the remaining configurations a different argument, due to Jonah~\cite[Theorem~6]{JonahStructure}, gives more.
+We include it because it is short.
+Let $\mathcal C$ be a quadric or the whole space, with $n$ points and $L$ lines, let $x$ be an assignment with violated set $\mathcal V$, and put $A=\sum_p(-1)^{x(p)}P(p)$, a Hermitian matrix of size $D=2^N$.
+Then $\operatorname{tr}A=0$ and $\operatorname{tr}A^2=Dn$.
+In $\operatorname{tr}A^3$ the products of anticommuting pairs cancel, and each line contributes six equal terms, so that $\operatorname{tr}A^3=6D\,(L-2|\mathcal V|)$.
+Among $m$ real numbers with sum $0$ and sum of squares $mn$, the sum of the cubes is largest when $m-1$ of them are equal and negative, and is then $m(m-2)n^{3/2}/\sqrt{m-1}$.
+With $m=D$, applied to the eigenvalues of $A$, this gives
+\begin{equation}\label{eq:spectral}
+\dg\mathcal C\ \ge\ \frac L2-\frac{(m-2)\,n^{3/2}}{12\sqrt{m-1}}.
+\end{equation}
+For an elliptic quadric the observables commute with an antiunitary operator of square $-1$, so every eigenvalue of $A$ has even multiplicity, and \eqref{eq:spectral} holds with $m=D/2$.
+Inserting the numbers of points and lines, one finds
+\begin{equation}\label{eq:phi}
+\frac{\dg\mathcal C}{L}\ \ge\
+\begin{cases}
+\varphi(D) & \text{for } W(2N-1,2) \text{ and } \Qm(2N-1,2),\\
+\varphi(D/2) & \text{for } \Qp(2N-1,2),
+\end{cases}
+\end{equation}
+where $\varphi(D)=\tfrac12-\sqrt{D+1}/(D+2)$, so that $\varphi(8)=1/5$, $\varphi(16)\approx0.271$ and $\varphi(32)\approx0.331$.
+Since $\varphi(16)<5/17<\varphi(32)$, \cref{thm:ratio} is the stronger bound exactly for $\Qm(7,2)$, $W(7,2)$ and $\Qp(9,2)$, where it is attained, and \eqref{eq:spectral} is the stronger one for all larger configurations (\cref{tab:general}).
+A uniformly random assignment violates half of the contexts on average, so $\dg\mathcal C\le L/2$, and \eqref{eq:phi} shows that $\dg\mathcal C/L$ tends to $1/2$ in all three families as $N\to\infty$; this limit is also formalised by Donahue~\cite{Donahue26}.
+For $\Qp(7,2)$ the right-hand side of \eqref{eq:spectral} is exactly $315$, which gives a second proof by hand of the lower bound in \cref{thm:main}; Jonah shows that, apart from a case without lines, the bound is attained only for $W(5,2)$, $\Qp(7,2)$ and $\Qm(5,2)$~\cite[Theorem~8]{JonahStructure}.
+The doily argument also gives the local structure of the optimal assignments in \cref{prop:ruling}, on which \cref{thm:dw} rests.
+
 \subsection{The five-qubit hyperbolic quadric}
 
-Muller \emph{et al.}~\cite[Fig.~15]{Muller24} conjectured that the core of an unsatisfied configuration of $\Qp(2N-1,2)$, $N\ge3$, is the point--hyperplane incidence graph of $\mathrm{PG}(N-1,2)$.
+Muller \emph{et al.}~\cite[\S5.2]{Muller24} conjectured that the core of an unsatisfied configuration of $\Qp(2N-1,2)$, $N\ge3$, is the point--hyperplane incidence graph of $\mathrm{PG}(N-1,2)$.
 In Pauli terms this structure is explicit.
 The $X$-type observables (those with $z=0$) and the $Z$-type observables ($x=0$) span two disjoint generators $U$ and $W$ of the real quadric $Q_0$, each a copy of $\mathrm{PG}(N-1,2)$, and $B$ identifies $W$ with the dual of $U$.
 A point $X^a$ of $U$ and a point $Z^b$ of $W$ are collinear on $Q_0$ exactly when $a\cdot b=0$, that is when the hyperplane $b^\perp$ contains $a$; the line through them is $\{X^a,Z^b,X^aZ^b\}$, and its third point is a \emph{midpoint}.
@@ -683,8 +713,8 @@ The pattern does not continue: for $N=6$ the smallest $\mathrm{GL}(6,2)$-invaria
 For a configuration with contexts $C=\{u,v,u+v\}$, consider the sum of the signed correlators
 \[\chi=\sum_C(-1)^{s(C)}\bigl\langle P(u)P(v)P(u+v)\bigr\rangle,\]
 where each correlator is estimated by measuring the three commuting observables of $C$ jointly or in sequence~\cite{Cabello08,Cabello10}.
-Quantum mechanics gives $\chi=N_C$, the number of contexts, in every state, because $(-1)^{s(C)}P(u)P(v)P(u+v)=I$.
-A noncontextual model that assigns the outcomes $(-1)^{x(p)}$ satisfies the constraints of the non-violated contexts and violates the others, so $\chi\le N_C-2\dg\mathcal C$, and mixtures of such models do no better~\cite{Kelleher24}.
+Quantum mechanics gives $\chi=L$, the number of contexts, in every state, because $(-1)^{s(C)}P(u)P(v)P(u+v)=I$.
+A noncontextual model that assigns the outcomes $(-1)^{x(p)}$ satisfies the constraints of the non-violated contexts and violates the others, so $\chi\le L-2\dg\mathcal C$, and mixtures of such models do no better, because their value of $\chi$ is an average.
 
 \begin{corollary}\label{cor:inequality}
 For the $1575$ contexts of a four-qubit hyperbolic quadric, every noncontextual hidden-variable model satisfies $\chi\le945$, the bound is attained, and quantum mechanics gives $\chi=1575$ in every four-qubit state.
@@ -695,18 +725,44 @@ $4/5$, whereas ideal quantum measurements satisfy the
 context constraint with certainty.
 \end{corollary}
 
-The inequality is exact, but it is not stronger than known ones: the ratio of the classical to the quantum value, $945/1575=3/5$, is the same as for the doily ($9/15$), the three-qubit hyperbolic quadric ($63/105$) and the generalised quadrangle $GQ(2,4)=\Qm(5,2)$ ($27/45$)~\cite{Kelleher24}.
-Although $\Qp(7,2)$ has $105$ times as many contexts as the
-doily, the two configurations have the same minimum violated
-fraction, $1/5$.
-If measurement noise uniformly scales every ideal signed
-correlator by a visibility $\eta$, the inequality is violated
-exactly when $\eta>3/5$, as for the doily.
-Its interest is rather that the classical bound is known exactly for a configuration this large, and that for $Q_0$ all observables are real, so the test needs only real-amplitude (rebit) measurements.
+\Cref{tab:inequalities} lists the exact bounds obtained in this paper, next to that of the doily.
+
+\begin{table}[ht]
+\caption{Exact noncontextuality inequalities $\chi\le L-2\dg\mathcal C$. The quantum value is $L$, the number of contexts, in every state. The last column is the ratio of the classical bound to the quantum value. The last three rows rest on the computer-assisted \cref{thm:elliptic}, and Jonah~\cite{JonahAnswers} states the same bounds.}
+\label{tab:inequalities}
+\centering
+\begin{tabular}{@{}lrrrl@{}}
+\toprule
+configuration & quantum value $L$ & $\dg\mathcal C$ & classical bound & ratio \\
+\midrule
+doily $W(3,2)$ & 15 & 3 & 9 & $3/5$ \\
+$\Qp(7,2)$ & 1\,575 & 315 & 945 & $3/5$ \\
+$\Qm(7,2)$ & 1\,071 & 315 & 441 & $7/17$ \\
+$W(7,2)$ & 5\,355 & 1\,575 & 2\,205 & $7/17$ \\
+$\Qp(9,2)$ & 23\,715 & 6\,975 & 9\,765 & $7/17$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For $\Qp(7,2)$ the ratio is that of the doily, of the three-qubit hyperbolic quadric ($63/105$)~\cite{deBoutray22} and of the generalised quadrangle $GQ(2,4)=\Qm(5,2)$ ($27/45$)~\cite{Kelleher24}, although $\Qp(7,2)$ has $105$ times as many contexts as the doily.
+All observables of $Q_0$ are real, so its test needs only real-amplitude (rebit) measurements.
 By \cref{thm:general}, every quadric of $N\ge3$ qubits violates at least a fifth of its contexts in every noncontextual model, so its ratio is at most $3/5$.
 Among the quadrics and the spaces $W(2N-1,2)$, \cref{sec:beyond} shows that the violated fraction is strictly larger exactly when the configuration contains an elliptic $\Qm(7,2)$, that is for all of them except $\Qp(5,2)$, $\Qm(5,2)$, $W(5,2)$ and $\Qp(7,2)$.
-For $\Qm(7,2)$, $W(7,2)$ and $\Qp(9,2)$ it is exactly $5/17$, so the classical bounds are $441$, $2205$ and $9765$ for $1071$, $5355$ and $23\,715$ contexts: a ratio of $7/17\approx0.41$ instead of $3/5$, and a violation for every visibility $\eta>7/17$; Jonah states the same bounds~\cite{JonahAnswers}.
-For all larger quadrics and symplectic spaces, \cref{thm:ratio} bounds the ratio by $7/17$ from above.
+For $\Qm(7,2)$, $W(7,2)$ and $\Qp(9,2)$ the ratio is exactly $7/17\approx0.41$. For all larger quadrics and symplectic spaces it is smaller, by \eqref{eq:phi} at most $1-2\varphi(32)\approx0.34$, and it tends to zero as $N$ grows.
+
+\paragraph{The full Pauli space and Cabello's inequality.}
+For $\mathcal C=W(2N-1,2)$, $\chi$ is the left-hand side of the $N$-qubit inequality that Cabello proposed as a test of macroscopic contextuality~\cite{Cabello10}.
+The classical bound given there is the value of the assignment $x=0$, that is $L$ minus twice the number of negative contexts.
+Muller \emph{et al.}~\cite{Muller23} found that this is not the maximum for three qubits: the classical bound is $315-2\cdot63=189$, and not $315-2\cdot90=135$.
+For four qubits, $1908$ of the $5355$ contexts are negative~\cite{Muller24}, which would give the bound $1539$; by \cref{thm:elliptic} the exact bound is $2205$.
+The tolerated error per correlation defined in~\cite{Cabello10}, which equals $2\dg\mathcal C/L$, is therefore $10/17\approx0.59$ for four qubits instead of $424/595\approx0.71$, and by \eqref{eq:phi} it is at least $1-2\sqrt{2^N+1}/(2^N+2)$ for every $N\ge3$.
+So the conclusions of~\cite{Cabello10}, that the ratio of the quantum to the classical value grows exponentially with $N$ and that the tolerated error tends to $1$, remain true with the correct classical bounds.
+
+\paragraph{Noise.}
+If measurement noise scales every ideal signed correlator by the same visibility $\eta$, the inequality is violated exactly when $\eta>1-2\dg\mathcal C/L$.
+The threshold is $3/5$ for $\Qp(7,2)$, as for the doily, and $7/17$ for the last three rows of \cref{tab:inequalities}.
+This comparison is at equal visibility per correlator, and it does not say that the larger tests are easier to perform: when every qubit carries its own noise, the visibility decreases with $N$.
+For the nonlocal games played with independently noisy entangled pairs, Bodor \emph{et al.}~\cite{Bodor26} find that no line--point game on all observables of three or more qubits tolerates noticeably more noise than the doily.
 
 \paragraph{Where the contextuality sits.}
 \Cref{prop:ruling} says that in every optimal noncontextual model, the failures are spread perfectly evenly: each doily of the quadric fails on exactly one ruling of one of its grids.
@@ -719,7 +775,7 @@ This section is for the reader who wants to know how much of the paper rests on 
 It can be skipped without loss for the physics.
 
 \paragraph{Proofs by hand.}
-\Cref{prop:doily,thm:main,prop:ruling,thm:general,thm:ratio,cor:fivequbit} and the reductions inside the proofs of \cref{thm:elliptic} are ordinary mathematical proofs.
+\Cref{prop:doily,thm:main,prop:ruling,thm:general,thm:ratio,cor:fivequbit} and the reductions inside the proofs of \cref{thm:elliptic} are ordinary mathematical proofs; \cref{thm:ratio,cor:fivequbit} take the computer-assisted \cref{thm:elliptic} as input.
 The only computed fact in \cref{thm:main} is that one explicit assignment violates $315$ contexts (\cref{app:witness}).
 
 \paragraph{A machine-checked proof of the main theorem.}
@@ -728,40 +784,51 @@ We wrote \cref{thm:main} in the proof assistant Lean~\cite{Lean4,Mathlib}, first
 The same development checks \cref{lem:resign,lem:mermin}, the upper bounds $315$ and $1575$ of \cref{thm:elliptic}, and the step from the elliptic quadric to $W(7,2)$; it does not check the lower bound of \cref{thm:elliptic} (\SMlean).
 
 \paragraph{Computations with certificates.}
-The other computer-assisted statements are established in the following way: a program produces not only an answer but a certificate, a file from which a second, independently written and much simpler program can confirm the answer.
+\Cref{thm:dw,thm:elliptic} are established in the following way: a program produces not only an answer but a certificate, a file from which a second, separately written and much simpler program can confirm the answer.
 \begin{itemize}[leftmargin=*]
 \item \emph{\Cref{thm:dw}.} By \cref{prop:ruling} the optimal assignments are the solutions of a system of local constraints. A satisfiability solver lists $240$ violated sets and then reports that there are no others; this last statement comes with a proof file that is verified by a checker which has itself been proved correct~\cite{DRATtrim,cakeLPR} (\SMcomp).
 \item \emph{\Cref{thm:elliptic}, first proof.} The search of \cref{sec:elliptic} outputs integer multipliers for each of its $425\,298$ cases, and a separate program recomputes every bound in exact arithmetic (\SMcert).
 \item \emph{\Cref{thm:elliptic}, second proof.} The census of \cref{sec:census} outputs $42$ rational matrices, and a separate program repeats the enumeration and checks that each matrix is positive definite (\SMcensus).
 \end{itemize}
 Every checker rebuilds the Pauli observables, their commutation relations and the signs of the contexts from the $2\times2$ Pauli matrices, so that an error in our tables of contexts would be detected.
+The other computed statements, \cref{prop:ellinvariant,prop:invariant} and the remark on quadratic assignments in \cref{sec:optimal}, rest on linear algebra over $\F_2$ or on an exhaustive search, without a separate certificate of minimality. No lower bound depends on them, and \cref{cor:fivequbit} uses only the explicit assignment with $6975$ violated lines.
 
 \paragraph{What has to be trusted.}
 For \cref{thm:main}: the proof assistant.
-For \cref{thm:dw}: the translation of \cref{prop:ruling} into constraints, which is proved by hand, and the verified checker.
-For \cref{thm:elliptic} and its consequences: the reductions proved in \cref{sec:beyond} and two independent checkers of a few hundred lines each; the agreement of two proofs that share no computation, and of our numbers with those of Jonah, is the main safeguard.
-All programs, certificates and formal proofs are public (see the data availability statement), and all computations but one rerun in minutes on a laptop; the search of the first proof of \cref{thm:elliptic} takes about an hour and a half.
+For \cref{thm:dw}: the translation of \cref{prop:ruling} into constraints, which is proved by hand, the verified checker, and a short program for the orbit and the isomorphisms with $DW(5,2)$.
+For \cref{thm:elliptic} and its consequences: the reductions proved in \cref{sec:beyond} and either of two separately written checkers of a few hundred lines each; the agreement of two proofs that share no computation, and of our numbers with those of Jonah, is the main safeguard.
+Separate programs do not exclude a misreading of the definitions that is common to all of them; for this reason the signs of the contexts are also derived in Lean from the products of the $16\times16$ Pauli matrices.
+All programs, certificates and formal proofs are public (see the data availability statement), and most computations rerun in minutes on a laptop; for the first proof of \cref{thm:elliptic}, the search takes about an hour and a half and the check of its certificate more than an hour.
+The programs, the checkers and the formal proofs were written and tested with the assistance of an AI tool and reviewed by the authors (see the AI disclosure in the acknowledgments).
 
-\section{Open problems}\label{sec:open}
+\section{Conclusions and open problems}\label{sec:open}
+
+The contextuality degree of the four-qubit hyperbolic quadric is $315$, as Muller \emph{et al.}\ conjectured, and its optimal noncontextual models are classified: they violate one of $240$ equivalent copies of $DW(5,2)$.
+Two sub-configurations account for all the exact values in \cref{tab:general}.
+The doily gives the bound $L/5$, which is attained by the three-qubit configurations and by $\Qp(7,2)$.
+The four-qubit elliptic quadric gives the bound $5L/17$, which is attained by $\Qm(7,2)$, $W(7,2)$ and $\Qp(9,2)$.
+For larger configurations the spectral bound~\eqref{eq:spectral} of Jonah is stronger.
+The smallest quadrics and spaces whose degree is not known are the five-qubit $\Qm(9,2)$ and $W(9,2)$, for which \eqref{eq:spectral} and~\cite{Muller24} give $6501\le\dg\Qm(9,2)\le7087$ and $28\,786\le\dg W(9,2)\le31\,479$; Jonah has announced slightly larger lower bounds, quoted in~\cite{Donahue26}.
+We end with four problems.
 \begin{enumerate}[leftmargin=*]
 \item \emph{A conceptual proof of \cref{thm:elliptic}.} Both proofs of the lower bound $315$ for the elliptic quadric are exhaustive searches. Is there a family of sub-configurations of ratio $5/17$, whose degree is known, that covers the lines of $\Qm(7,2)$ uniformly, as the doilies do for $\Qp(7,2)$? Short of that, a machine-checked proof of the lower bound is open: the proof assistant derives \cref{thm:elliptic} from the bound for one elliptic quadric, and that bound from a statement about the assignments of one hyperplane of one section, but the enumeration itself is not formalised (\SMlean).
-\item \emph{Five qubits.} Are the optimal configurations of $\Qp(9,2)$, as for $N=4$, a single orbit, here of the configuration of \cref{prop:invariant}? Jonah reports a single orbit of $2\,350\,080$ classes, from exploratory computations~\cite{JonahAnswers}; a certified classification is open. What is the geometric meaning of its orbit of $6510$ lines? For the elliptic quadric, $5775\le\dg\Qm(9,2)\le7087$.
+\item \emph{Five qubits.} Are the optimal configurations of $\Qp(9,2)$, as for $N=4$, a single orbit, here of the configuration of \cref{prop:invariant}? Jonah reports a single orbit of $2\,350\,080$ classes, from exploratory computations~\cite{JonahAnswers}; a certified classification is open. What is the geometric meaning of its orbit of $6510$ lines? What is $\dg\Qm(9,2)$?
 \item \emph{A conceptual proof of \cref{thm:dw}.} \Cref{prop:ruling} characterises the optimal violated sets by local conditions on doilies. Is there a direct proof that these conditions force a $DW(5,2)$, for instance through the Lagrangian Grassmannian map from the planes of $W(5,2)$ to the points of $\Qp(7,2)$~\cite{Holweck14,Muller24}?
-\item \emph{Higher rank.} The ratio $\dg/L$ of the hyperbolic quadrics jumps from $1/5$ for $N\le4$ to $5/17$ for $N=5$, and the known upper bounds suggest that it keeps growing. Averaging over elliptic sections gives $\dg\Qp(2N+1,2)/L\ge\dg\Qm(2N-1,2)/L'$ for the respective numbers of lines; is this always an equality, with every optimal assignment optimal on every elliptic section, as for $N=3$ ($1/5$) and $N=4$ ($5/17$)? For $N=5$ the best known upper bounds, $7087/19\,635\approx0.361$ and $132\,391/365\,211\approx0.363$, do not match, and equality would require $5\mid\dg\Qm(9,2)$. What is the limit of the ratio?
+\item \emph{Higher rank.} The ratio $\dg/L$ tends to $1/2$ by \eqref{eq:phi}, but its exact value is known only up to $\Qp(9,2)$. Averaging over elliptic sections gives $\dg\Qp(2N+1,2)/L\ge\dg\Qm(2N-1,2)/L'$ for the respective numbers of lines; is this always an equality, with every optimal assignment optimal on every elliptic section, as for $N=3$ ($1/5$) and $N=4$ ($5/17$)? For $N=5$ the best known upper bounds, $7087/19\,635\approx0.361$ and $132\,391/365\,211\approx0.363$, do not match, and equality would require $5\mid\dg\Qm(9,2)$. By \eqref{eq:phi} the difference $\tfrac12-\dg/L$ is at most of order $2^{-N/2}$; is this the correct order?
 \end{enumerate}
 
 
 \ack{We thank Metod Saniga for his comments on an earlier version of this paper. In particular, he pointed us to the conjecture of~\cite{Muller24} that the point--hyperplane incidence graph of $\mathrm{PG}(N-1,2)$ underlies the unsatisfied configurations of $\Qp(2N-1,2)$, which led to \cref{prop:invariant}, and he contributed the counting argument of \cref{sec:beyond} on the case $N=5$. He also brought the work of Jonah, Donahue and Bodor \emph{et al.}\ to our attention.
 
-\emph{AI disclosure.} During the preparation of this work the authors used Claude (Anthropic), through the Claude Code tool, to write and test the programs and the checkers, to write the formal proofs in Lean, to draft and revise parts of the text, and to prepare the figures. \todoauthors{confirm that this describes the use of AI tools accurately, and add the model versions.} The authors reviewed and edited the output and take full responsibility for the content of the publication. The formal proofs are checked by the Lean proof assistant, and the computer-assisted results by the independent checkers described in \cref{sec:verification}.
+\emph{AI disclosure.} During the preparation of this work the authors used Claude Opus~5.5 (Anthropic), through the Claude Code tool, to write and test the programs and the checkers, to write the formal proofs in Lean, to draft and revise parts of the text, and to prepare the figures. They also used Claude Opus~5.6 (Anthropic), through Claude in Chrome, to review the manuscript, to recheck numerical statements, and to revise parts of the text. The authors reviewed and edited the output and take full responsibility for the content of the publication; the formal proofs and the computer-assisted results are checked as described in \cref{sec:verification}.
 
-\emph{Conflict of interest.} \todoauthors{confirm: The authors declare that they have no conflicts of interest.}}
+\emph{Conflict of interest.} The authors declare that they have no conflicts of interest.}
 
-\funding{\todoauthors{funding sources and grant numbers, or a statement that the work received no specific funding.}}
+\funding{This research received no specific grant from any funding agency.}
 
-\roles{\todoauthors{author contributions, for example in the CRediT taxonomy.}}
+\roles{Zhengyu Li and Amandeep Gupta developed the computational framework used in this work (methodology, software). Zhengyu Li validated the results and wrote the manuscript (validation, writing -- original draft). Vijay Ganesh supervised the project (supervision).}
 
-\data{All data that support the findings of this study are openly available: the programs, the certificates, the witnesses and the formal proofs are at \repo. \todoauthors{consider depositing a fixed snapshot, for example on Zenodo, and citing its DOI here.}}
+\data{All data that support the findings of this study are openly available: the programs, the certificates, the witnesses and the formal proofs are at \repo.}
 
 \suppdata{The \SM\ contains the description of the formal proof (S1), the encodings, certificates and running times of the computations (S2), the certificate of the first proof of \cref{thm:elliptic} (S3), the second proof in full (S4), instructions for reproducing every computation (S5), and a dependency graph of all results with the way each is established (S6).}
 

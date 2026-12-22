@@ -97,6 +97,10 @@
 \begin{document}
 \maketitle
 
+\noindent\textbf{Title:} Supplementary material\\
+\textbf{Description:} Verification details: the Lean formal proof, encodings and certificates of the computations, the second proof of the elliptic-quadric theorem, reproduction instructions and a dependency graph of all results.
+
+\medskip
 \noindent This document gives the details of the verification of the results of the paper.
 Numbers with the prefix S refer to this document; all other numbers of sections, theorems, figures and tables refer to the paper.
 Section~S1 describes the formal proof in Lean, section~S2 the computations behind the classification of the optimal assignments and all running times, section~S3 the certificate of the first proof of the theorem on the elliptic quadric, section~S4 its second proof in full, section~S5 the commands that reproduce every computation, and section~S6 a dependency graph of all results.
@@ -372,7 +376,7 @@ It verifies the following:
   \end{itemize}
 \end{itemize}
 To leave room for rounding, the certificate run requires each bound to exceed $314$ by $2\cdot10^{-4}$.
-What remains trusted is the reduction itself: \eqref{M-eq:split}, the gauge argument and the Lagrangian identity, all proved above, together with about $450$ lines of Python and C.
+What remains trusted is the reduction itself: \eqref{M-eq:split}, the gauge argument and the Lagrangian identity, all proved in the paper, together with about $450$ lines of Python and C.
 
 Before the certificate, we cross-checked the search in three ways, which we keep as independent evidence:
 \begin{itemize}[leftmargin=*]
@@ -387,7 +391,7 @@ Every doily of both families has degree exactly $3$, by enumeration.
 Jonah~\cite{JonahAnswers,JonahSection} proved the lower bound of \cref{M-thm:elliptic} before us, by a different reduction.
 We re-implemented his proof from the definitions, without his code, and wrote a separate checker for it.
 This gives a second proof of \cref{M-thm:elliptic} and an independent confirmation of his census.
-The statements of this subsection are his; the programs, the certificate and the checker are ours.
+The statements of this section are his; the programs, the certificate and the checker are ours.
 
 Let $E$ be the elliptic quadric $Q_c$ with $c=\obs{YIII}$.
 For a point $p$ with $Q_c(p)=1$ let $S_p=p^\perp\cap E$ be the parabolic section, with $63$ points and $315$ lines.
@@ -474,9 +478,9 @@ Each of eight faults injected into the list makes the checker fail (\texttt{chec
 All these numbers agree with those of Jonah~\cite{JonahAnswers,JonahSection}: the counts $18\,752$, $18$, $34\,224$, $42$, $17\,652\,160$ and $9\,017\,680$, the size of each of the $42$ orbits, the kind of certificate each orbit needs, and the two tight orbits.
 For each orbit, the best extension found by a local search has exactly the number of violated lines that he reports as the exact minimum.
 
-What remains trusted is \cref{M-lem:clifford}, the argument of this subsection, and about $700$ lines of Python and C.
+What remains trusted is \cref{M-lem:clifford}, the argument of this section, and about $700$ lines of Python and C.
 Like \cref{M-thm:elliptic}, this proof is not formalised.
-The programs of this subsection were written with an AI assistant (Claude, Anthropic), and Jonah reports the same for his notes.
+The programs of this section were written with an AI assistant (Claude, Anthropic), and Jonah reports the same for his notes.
 The implementations are separate, but a misreading of the definitions shared by all of them would not be caught by their agreement.
 The proof of \cref{M-thm:elliptic} given above does not depend on the census.
 
@@ -494,7 +498,7 @@ command & reproduces \\
 \texttt{sh drat/check.sh} & the DRAT proof, its check, and the LRAT check by \texttt{cake\_lpr} (needs CaDiCaL and \texttt{drat-trim}; \texttt{cake\_lpr} if present) \\
 \texttt{python optimal\_structure.py} & \cref{M-thm:dw}: orbit, realisability, isomorphisms with $DW(5,2)$ \\
 \texttt{sh sat\_ablation.sh}, \texttt{sh sat\_direct.sh} & \cref{tab:ablation} \\
-\texttt{python general\_bounds.py} & \cref{M-tab:general} \\
+\texttt{python general\_bounds.py} & \cref{M-tab:general}, except the spectral column \\
 \texttt{sh quadratic/run.sh} & the remark on quadratic assignments \\
 \texttt{sh elliptic/run.sh} & the orbits and the bound $\dg C_v=216$ (needs a C compiler) \\
 \texttt{sh elliptic/run\_exact.sh} & \cref{M-thm:elliptic}, both runs and the separately written checks \\
@@ -511,7 +515,7 @@ In the folder \texttt{lean}, run \texttt{lake exe cache get} to download the com
 Every script exits with a non-zero status if a check fails.
 
 \section{Proof blueprint}\label{app:blueprint}
-This appendix gives the blueprint of \cref{sec:lean} in full: for every node of the dependency graph of \cref{fig:blueprint}, \cref{tab:blueprint} says how it is established.
+This section gives the blueprint of \cref{sec:lean} in full: for every node of the dependency graph of \cref{fig:blueprint}, \cref{tab:blueprint} says how it is established.
 Of the $45$ nodes, $31$ are checked by the Lean kernel, $9$ are proved by hand, and $5$ rest on a computation whose result is checked by a separately written program.
 Nodes $1$--$7$ are the definitions of \cref{M-sec:prelim} as they are stated in Lean, with the two facts that tie the signs to the Pauli matrices; nodes $17$ and $20$--$25$ are the steps of the Lean proof of \cref{M-thm:main} for $Q_0$, where $17$ and $20$ replace the general statement $18$ by checks on the $2520$ doilies of the cover; nodes $14$, $15$ and $19$ are the general statements that Lean proves for four qubits; nodes $10$--$12$ carry the theorem to all quadrics of the same type, which gives node $26$; nodes $31$--$34$, $39$ and $40$ are the formalised part of \cref{M-thm:elliptic}, whose remaining input is the lower bound established by nodes $35$--$37$ and, independently, $38$, $41$ and $42$.
 The figure and the table are generated from the source of the blueprint (\texttt{figures/make\_blueprint.py}), which is also available with full statements, proof sketches and an interactive version of the graph at \url{https://brianli009.github.io/four-qubit-hyperbolic-quadric/}, and as \texttt{lean/blueprint/blueprint.pdf}.
