@@ -4,26 +4,21 @@ This folder holds the journal version of the paper. The full version, as on arXi
 
 | File | Content |
 |---|---|
-| `paper.tex`, `paper.pdf` | The article: 23 pages in the IOP class at 12 pt, about 10 000 words, abstract under 300 words. Written for physicists: the introduction leads with the physical meaning of the degree, and the verification is one section in plain language |
+| `paper.tex`, `paper.pdf` | The article: 26 pages in the IOP class at 12 pt, about 10 000 words, abstract under 300 words. Written for physicists: the introduction leads with the physical meaning of the degree, and the verification is one section in plain language |
 | `supplement.tex`, `supplement.pdf` | Supplementary material (15 pages): the Lean proof, the computations and their certificates, the second proof of the elliptic theorem in full, how to reproduce everything, and the blueprint |
 | `cover_letter.tex`, `cover_letter.pdf` | Draft cover letter |
 | `build.sh` | Builds the three PDFs and `jpa-submission.zip` (the sources the journal asks for at revision) |
 | `jpa-submission.zip`, `readme.txt` | The sources as one zip with a readme, as the journal asks for at revision |
 | `paper.aux`, `paper.bbl` | Kept so that the supplement and the zip build without a first pass |
 | `iopjournal.cls`, `orcid.pdf` | The IOP class, from the publisher's template |
-| `figures/`, `refs.bib` | Copies of the figures and the bibliography used by this version |
+| `figures/`, `refs.bib` | The figures and the bibliography used by this version. `fig_ratios.tex` differs from the arXiv one: its open bars start at the spectral bound. `../figures/make_figures.py` writes both |
 
 ## Before submitting
 
-The PDFs contain red notes marked "Authors to complete". They are:
-
-1. ORCID identifiers of the three authors (the title block has placeholders).
-2. The AI disclosure in the acknowledgements: confirm the wording and add the model versions. IOP requires this statement when AI tools contribute materially.
-3. Conflict of interest statement.
-4. Funding statement.
-5. Author contributions.
-6. Data availability: consider a Zenodo snapshot of the repository and cite its DOI.
-7. Cover letter: date, and referees to suggest or exclude, if any.
+1. All authors read the abstract and Section 7.3 (the spectral bound of Jonah), which changed last.
+2. An author opens every entry of the reference list, `JonahStructure` included, and checks it against the original.
+3. The authors confirm the author contributions. Amandeep Gupta has no ORCID in the title block.
+4. Optional: a Zenodo snapshot of the repository, with its DOI in the data statement.
 
 IOP's policy does not allow AI tools to generate or modify reference lists. The entries added for the second version
 (Jonah, Donahue, Bodor et al., CVXPY, Clarabel, leanblueprint) were checked against Zenodo, arXiv and the publishers'

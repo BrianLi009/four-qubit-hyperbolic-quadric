@@ -31,7 +31,8 @@ Ad{\'a}n Cabello.
 \newblock {\em Physical Review Letters}, 101:210401, 2008.
 
 \bibitem{Kirchmair09}
-G.~Kirchmair, F.~Z{\"a}hringer, R.~Gerritsma, M.~Kleinmann, O.~G{\"u}hne, A.~Cabello, R.~Blatt, and C.~F. Roos.
+G.~Kirchmair, F.~Z{\"a}hringer, R.~Gerritsma, M.~Kleinmann, O.~G{\"u}hne,
+  A.~Cabello, R.~Blatt, and C.~F. Roos.
 \newblock State-independent experimental test of quantum contextuality.
 \newblock {\em Nature}, 460:494--497, 2009.
 
@@ -42,7 +43,8 @@ Elias Amselem, Magnus R{\aa}dmark, Mohamed Bourennane, and Ad{\'a}n Cabello.
 
 \bibitem{Holweck21}
 Fr{\'e}d{\'e}ric Holweck.
-\newblock Testing quantum contextuality of binary symplectic polar spaces on a noisy intermediate scale quantum computer.
+\newblock Testing quantum contextuality of binary symplectic polar spaces on a
+  noisy intermediate scale quantum computer.
 \newblock {\em Quantum Information Processing}, 20(7):247, 2021.
 
 \bibitem{Raussendorf13}
@@ -56,19 +58,25 @@ Mark Howard, Joel Wallman, Victor Veitch, and Joseph Emerson.
 \newblock {\em Nature}, 510:351--355, 2014.
 
 \bibitem{BermejoVega17}
-Juan Bermejo-Vega, Nicolas Delfosse, Dan~E. Browne, Cihan Okay, and Robert Raussendorf.
-\newblock Contextuality as a resource for models of quantum computation with qubits.
+Juan Bermejo-Vega, Nicolas Delfosse, Dan~E. Browne, Cihan Okay, and Robert
+  Raussendorf.
+\newblock Contextuality as a resource for models of quantum computation with
+  qubits.
 \newblock {\em Physical Review Letters}, 119:120505, 2017.
 
 \bibitem{Budroni22}
-Costantino Budroni, Ad{\'a}n Cabello, Otfried G{\"u}hne, Matthias Kleinmann, and Jan-{\AA}ke Larsson.
+Costantino Budroni, Ad{\'a}n Cabello, Otfried G{\"u}hne, Matthias Kleinmann,
+  and Jan-{\AA}ke Larsson.
 \newblock Kochen-{S}pecker contextuality.
 \newblock {\em Reviews of Modern Physics}, 94:045007, 2022.
 
 \bibitem{deBoutray22}
-Henri de~Boutray, Fr{\'e}d{\'e}ric Holweck, Alain Giorgetti, Pierre-Alain Masson, and Metod Saniga.
-\newblock Contextuality degree of quadrics in multi-qubit symplectic polar spaces.
-\newblock {\em Journal of Physics A: Mathematical and Theoretical}, 55(47):475301, 2022.
+Henri de~Boutray, Fr{\'e}d{\'e}ric Holweck, Alain Giorgetti, Pierre-Alain
+  Masson, and Metod Saniga.
+\newblock Contextuality degree of quadrics in multi-qubit symplectic polar
+  spaces.
+\newblock {\em Journal of Physics A: Mathematical and Theoretical},
+  55(47):475301, 2022.
 
 \bibitem{Cabello10}
 Ad{\'a}n Cabello.
@@ -77,7 +85,10 @@ Ad{\'a}n Cabello.
 
 \bibitem{Kelleher24}
 Colm Kelleher, Fr{\'e}d{\'e}ric Holweck, and P{\'e}ter L{\'e}vay.
-\newblock Exploiting finite geometries for better quantum advantages in {M}ermin-like games, 2024.
+\newblock Exploiting finite geometries for better quantum advantages in
+  {M}ermin-like games.
+\newblock {\em Journal of Physics A: Mathematical and Theoretical},
+  57(24):245303, 2024.
 \newblock arXiv:2403.09512.
 
 \bibitem{Arkhipov12}
@@ -86,23 +97,30 @@ Alex Arkhipov.
 \newblock arXiv:1209.3819.
 
 \bibitem{Bodor26}
-Andr{\'a}s Bodor, G{\'a}bor Homa, P{\'e}ter Naszvadi, and M{\'a}ty{\'a}s Koniorczyk.
-\newblock Quantum advantage and its robustness to noise in doily-like nonlocal games, 2026.
+Andr{\'a}s Bodor, G{\'a}bor Homa, P{\'e}ter Naszvadi, and M{\'a}ty{\'a}s
+  Koniorczyk.
+\newblock Quantum advantage and its robustness to noise in doily-like nonlocal
+  games, 2026.
 \newblock arXiv:2612.12092.
 
 \bibitem{Muller22doilies}
-Axel Muller, Metod Saniga, Alain Giorgetti, Henri de~Boutray, and Fr{\'e}d{\'e}ric Holweck.
-\newblock Multi-qubit doilies: Enumeration for all ranks and classification for ranks four and five.
+Axel Muller, Metod Saniga, Alain Giorgetti, Henri de~Boutray, and
+  Fr{\'e}d{\'e}ric Holweck.
+\newblock Multi-qubit doilies: Enumeration for all ranks and classification for
+  ranks four and five.
 \newblock {\em Journal of Computational Science}, 64:101853, 2022.
 
 \bibitem{Muller23}
-Axel Muller, Metod Saniga, Alain Giorgetti, Henri de~Boutray, and Fr{\'e}d{\'e}ric Holweck.
-\newblock New and improved bounds on the contextuality degree of multi-qubit configurations.
+Axel Muller, Metod Saniga, Alain Giorgetti, Henri de~Boutray, and
+  Fr{\'e}d{\'e}ric Holweck.
+\newblock New and improved bounds on the contextuality degree of multi-qubit
+  configurations.
 \newblock {\em Mathematical Structures in Computer Science}, 34:322--343, 2024.
 \newblock arXiv:2305.10225.
 
 \bibitem{Saniga24hex}
-Metod Saniga, Fr{\'e}d{\'e}ric Holweck, Colm Kelleher, Axel Muller, Alain Giorgetti, and Henri de~Boutray.
+Metod Saniga, Fr{\'e}d{\'e}ric Holweck, Colm Kelleher, Axel Muller, Alain
+  Giorgetti, and Henri de~Boutray.
 \newblock Hexagons govern three-qubit contextuality.
 \newblock {\em Quantum}, 9:1601, 2025.
 \newblock arXiv:2312.07738.
@@ -115,65 +133,90 @@ Metod Saniga and Michel Planat.
 \bibitem{Havlicek09}
 Hans Havlicek, Boris Odehnal, and Metod Saniga.
 \newblock Factor-group-generated polar spaces and (multi-)qudits.
-\newblock {\em SIGMA. Symmetry, Integrability and Geometry: Methods and Applications}, 5:096, 2009.
+\newblock {\em SIGMA. Symmetry, Integrability and Geometry: Methods and
+  Applications}, 5:096, 2009.
 
 \bibitem{Thas09}
 Koen Thas.
-\newblock The geometry of generalized {P}auli operators of {$N$}-qudit {H}ilbert space, and an application to {MUB}s.
+\newblock The geometry of generalized {P}auli operators of {$N$}-qudit
+  {H}ilbert space, and an application to {MUB}s.
 \newblock {\em EPL (Europhysics Letters)}, 86:60005, 2009.
 
 \bibitem{Holweck17}
 Fr{\'e}d{\'e}ric Holweck and Metod Saniga.
 \newblock Contextuality with a small number of observables.
-\newblock {\em International Journal of Quantum Information}, 15(4):1750026, 2017.
+\newblock {\em International Journal of Quantum Information}, 15(4):1750026,
+  2017.
 
 \bibitem{Muller24}
-Axel Muller, Metod Saniga, Alain Giorgetti, Fr{\'e}d{\'e}ric Holweck, and Colm Kelleher.
-\newblock A new heuristic approach for contextuality degree estimates and its four- to six-qubit portrayals.
-\newblock {\em Journal of Physics A: Mathematical and Theoretical}, 58:215302, 2025.
+Axel Muller, Metod Saniga, Alain Giorgetti, Fr{\'e}d{\'e}ric Holweck, and Colm
+  Kelleher.
+\newblock A new heuristic approach for contextuality degree estimates and its
+  four- to six-qubit portrayals.
+\newblock {\em Journal of Physics A: Mathematical and Theoretical}, 58:215302,
+  2025.
 \newblock arXiv:2407.02928.
 
 \bibitem{MullerGiorgetti24}
 Axel Muller and Alain Giorgetti.
-\newblock An abstract structure determines the contextuality degree of observable-based {K}ochen-{S}pecker proofs, 2024.
+\newblock An abstract structure determines the contextuality degree of
+  observable-based {K}ochen-{S}pecker proofs.
+\newblock {\em Journal of Mathematical Physics}, 66(8):082203, 2025.
 \newblock arXiv:2410.14463.
 
 \bibitem{MullerThesis}
 Axel Muller.
 \newblock {\em Algorithmic studies of contextual quantum configurations}.
-\newblock PhD thesis, Universit{\'e} Marie et Louis Pasteur (Franche-Comt{\'e}), 2025.
+\newblock PhD thesis, Universit{\'e} Marie et Louis Pasteur
+  (Franche-Comt{\'e}), 2025.
 \newblock HAL tel-05351702.
+
+\bibitem{JonahStructure}
+Brent~W. Jonah.
+\newblock Structure theorems for hyperplane completions in {P}auli
+  contextuality.
+\newblock Preprint v0.3, 21 October 2026, Zenodo, 2026.
+\newblock doi:10.5281/zenodo.23538829.
 
 \bibitem{JonahAnswers}
 Brent~W. Jonah.
-\newblock Answers to two open problems of {L}i, {G}upta and {G}anesh on multi-qubit contextuality degrees.
+\newblock Answers to two open problems of {L}i, {G}upta and {G}anesh on
+  multi-qubit contextuality degrees.
 \newblock Preprint v0.6, 20 October 2026, Zenodo, 2026.
 \newblock doi:10.5281/zenodo.23518323.
 
 \bibitem{JonahSection}
 Brent~W. Jonah.
-\newblock A section--square law for {P}auli quadrics, and an independently regenerated proof that the four-qubit elliptic quadric has contextuality degree 315.
+\newblock A section--square law for {P}auli quadrics, and an independently
+  regenerated proof that the four-qubit elliptic quadric has contextuality
+  degree 315.
 \newblock Preprint v0.7, 20 October 2026, Zenodo, 2026.
 \newblock doi:10.5281/zenodo.23510634.
 
 \bibitem{Holweck22hex}
 Fr{\'e}d{\'e}ric Holweck, Henri de~Boutray, and Metod Saniga.
-\newblock Three-qubit-embedded split {C}ayley hexagon is contextuality sensitive.
+\newblock Three-qubit-embedded split {C}ayley hexagon is contextuality
+  sensitive.
 \newblock {\em Scientific Reports}, 12:8915, 2022.
 
 \bibitem{SanigaLevayPracna12}
 Metod Saniga, P{\'e}ter L{\'e}vay, and Petr Pracna.
-\newblock Charting the real four-qubit {P}auli group via ovoids of a hyperbolic quadric of {PG}(7,2).
-\newblock {\em Journal of Physics A: Mathematical and Theoretical}, 45:295304, 2012.
+\newblock Charting the real four-qubit {P}auli group via ovoids of a hyperbolic
+  quadric of {PG}(7,2).
+\newblock {\em Journal of Physics A: Mathematical and Theoretical}, 45:295304,
+  2012.
 
 \bibitem{Holweck14}
 Fr{\'e}d{\'e}ric Holweck, Metod Saniga, and P{\'e}ter L{\'e}vay.
-\newblock A notable relation between {$N$}-qubit and {$2^{N-1}$}-qubit {P}auli groups via binary {LGr}$(n,2n)$.
-\newblock {\em SIGMA. Symmetry, Integrability and Geometry: Methods and Applications}, 10:041, 2014.
+\newblock A notable relation between {$N$}-qubit and {$2^{N-1}$}-qubit {P}auli
+  groups via binary {LGr}$(n,2n)$.
+\newblock {\em SIGMA. Symmetry, Integrability and Geometry: Methods and
+  Applications}, 10:041, 2014.
 
 \bibitem{Levay13}
 P{\'e}ter L{\'e}vay, Michel Planat, and Metod Saniga.
-\newblock Grassmannian connection between three- and four-qubit observables, {M}ermin's contextuality and black holes.
+\newblock Grassmannian connection between three- and four-qubit observables,
+  {M}ermin's contextuality and black holes.
 \newblock {\em Journal of High Energy Physics}, 2013(9):037, 2013.
 
 \bibitem{PayneThas09}
@@ -198,8 +241,10 @@ Bart De~Bruyn.
 
 \bibitem{Donahue26}
 Alexander~S. Donahue.
-\newblock Spectral bounds and their limits in {P}auli contextuality: exact configurations and a proof of {J}onah's {C}onjecture {E}.
-\newblock Preprint, Pauli Contextuality Lab, version 3.3.0, 27 November 2026, 2026.
+\newblock Spectral bounds and their limits in {P}auli contextuality: exact
+  configurations and a proof of {J}onah's {C}onjecture {E}.
+\newblock Preprint, Pauli Contextuality Lab, version 3.3.0, 27 November 2026,
+  2026.
 \newblock \url{https://github.com/0thernes/pauli-contextuality-lab}.
 
 \bibitem{Gottesman98}
@@ -209,27 +254,35 @@ Daniel Gottesman.
 
 \bibitem{DehaeneDeMoor03}
 Jeroen Dehaene and Bart De~Moor.
-\newblock Clifford group, stabilizer states, and linear and quadratic operations over {GF}(2).
+\newblock Clifford group, stabilizer states, and linear and quadratic
+  operations over {GF}(2).
 \newblock {\em Physical Review A}, 68:042318, 2003.
 
 \bibitem{DRATtrim}
 Nathan Wetzler, Marijn J.~H. Heule, and Warren~A. Hunt, Jr.
-\newblock {DRAT-trim}: Efficient checking and trimming using expressive clausal proofs.
-\newblock In {\em Theory and Applications of Satisfiability Testing (SAT 2014)}, volume 8561 of {\em Lecture Notes in Computer Science}, pages 422--429. Springer, 2014.
+\newblock {DRAT-trim}: Efficient checking and trimming using expressive clausal
+  proofs.
+\newblock In {\em Theory and Applications of Satisfiability Testing (SAT
+  2014)}, volume 8561 of {\em Lecture Notes in Computer Science}, pages
+  422--429. Springer, 2014.
 
 \bibitem{cakeLPR}
 Yong~Kiam Tan, Marijn J.~H. Heule, and Magnus~O. Myreen.
 \newblock cake\_lpr: Verified propagation redundancy checking in {CakeML}.
-\newblock In {\em Tools and Algorithms for the Construction and Analysis of Systems (TACAS 2021)}, volume 12652 of {\em Lecture Notes in Computer Science}, pages 223--241. Springer, 2021.
+\newblock In {\em Tools and Algorithms for the Construction and Analysis of
+  Systems (TACAS 2021)}, volume 12652 of {\em Lecture Notes in Computer
+  Science}, pages 223--241. Springer, 2021.
 
 \bibitem{Lean4}
 Leonardo de~Moura and Sebastian Ullrich.
 \newblock The {L}ean 4 theorem prover and programming language.
-\newblock In {\em Automated Deduction -- CADE 28}, volume 12699 of {\em Lecture Notes in Computer Science}, pages 625--635. Springer, 2021.
+\newblock In {\em Automated Deduction -- CADE 28}, volume 12699 of {\em Lecture
+  Notes in Computer Science}, pages 625--635. Springer, 2021.
 
 \bibitem{Mathlib}
 {The mathlib Community}.
 \newblock The {L}ean mathematical library.
-\newblock In {\em Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020)}, pages 367--381, 2020.
+\newblock In {\em Proceedings of the 9th ACM SIGPLAN International Conference
+  on Certified Programs and Proofs (CPP 2020)}, pages 367--381, 2020.
 
 \end{thebibliography}
